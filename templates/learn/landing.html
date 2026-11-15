@@ -117,17 +117,15 @@
 <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[380px]">
 <!-- Left: Code Area -->
 <div class="lg:col-span-7 p-6 font-mono text-body-sm flex flex-col justify-between bg-surface-container-lowest">
-<div class="space-y-1.5 leading-relaxed overflow-x-auto text-on-surface" id="codeContentArea">
-<div class="text-on-surface-variant/60 select-none"># Quest: Program the lunar rover's LiDAR path-finder</div>
-<div><span class="text-tertiary font-bold">from</span> quest_rover <span class="text-tertiary font-bold">import</span> AutonomousRover, SensorGrid</div>
-<div class="pt-2"><span class="text-secondary font-bold">def</span> <span class="text-primary font-bold">navigate_lunar_trench</span>(rover: AutonomousRover):</div>
-<div class="pl-4 text-on-surface-variant/75">grid = rover.scan_surroundings(radius=<span class="text-secondary">4</span>)</div>
-<div class="pl-4"><span class="text-tertiary font-bold">for</span> coordinate <span class="text-tertiary font-bold">in</span> grid.obstacles:</div>
-<div class="pl-8"><span class="text-tertiary font-bold">if</span> coordinate.is_hazardous():</div>
-<div class="pl-12 text-primary font-bold">rover.reroute_vector(bypass=coordinate.vector)</div>
-<div class="pl-8"><span class="text-tertiary font-bold">else</span>:</div>
-<div class="pl-12 text-secondary font-bold">rover.boost_thrusters(power=<span class="text-on-surface">1.8</span>)</div>
-<div class="pl-4 pt-1"><span class="text-tertiary font-bold">return</span> rover.collect_sample_and_fire_beacon()<span class="typing-cursor ml-1"></span></div>
+<div class="flex-1 flex flex-col" id="codeContentArea">
+<textarea id="hero-code-editor" spellcheck="false" class="w-full h-44 p-3 rounded-xl bg-surface-container-low/70 border border-outline-variant/30 font-mono text-sm leading-relaxed text-on-surface focus:outline-none focus:border-primary resize-none"># Quest: Program the lunar rover's LiDAR path-finder (Editable!)
+def unlock_grid_door(rover):
+    for step in range(3):
+        rover.move_forward()
+    print("ROVER_LOCKED: Target (3,1) Reached! +50 XP")
+
+unlock_grid_door(type("R", (), {"move_forward": lambda self: None})())</textarea>
+<div id="consoleText" class="mt-2 font-mono text-xs text-primary font-bold">▶ Polyglot Sandbox Ready — Click "Run Code" (⌘R)</div>
 </div>
 <!-- Terminal Output / Verification State -->
 <div class="mt-6 pt-4 bg-surface-container-low rounded-DEFAULT p-3 border border-outline-variant/30 transition-all duration-300 hover:border-primary-fixed">
@@ -1030,6 +1028,12 @@
 <span class="text-tertiary-fixed">rover</span>.move_forward(<span id="dist-val">4</span>);
         </div>
 </div>
+<div class="rounded-xl bg-inverse-surface p-2.5 border border-outline-variant/20">
+<textarea id="mobile-hero-editor" spellcheck="false" class="w-full h-24 bg-transparent font-mono text-xs leading-relaxed text-inverse-on-surface focus:outline-none resize-none">for step in range(3):
+    print("Mars Rover Step", step + 1)
+print("BEACON_LOCKED +50 XP")</textarea>
+<div id="terminal-line" class="font-mono text-[11px] text-primary-fixed truncate">&gt; Ready to execute</div>
+</div>
 <!-- Action Button with Tactile Extrusion -->
 <div class="flex items-center gap-2">
 <button class="flex-1 bg-primary text-on-primary py-3 rounded-full font-label-lg text-label-lg shadow-[0_4px_0_0_#00422b] active:translate-y-[4px] active:shadow-none transition-all flex items-center justify-center gap-2" id="run-code-action">
@@ -1346,7 +1350,6 @@
   // Global CTA Navigation & Stitch Interactivity Binder
   const pathRoutes = {
     "Start Coding Free": "/courses/",
-    "Run Quick Challenge": "/learn/python-core/print-syntax/",
     "Start Free Micro-Lesson": "/learn/python-core/print-syntax/",
     "Continue Level 27": "/learn/python-core/print-syntax/",
     "Resume Micro-Tasks": "/games/",
@@ -1356,17 +1359,13 @@
     "Resume Quest": "/learn/python-core/print-syntax/",
     "View All": "/games/",
     "Launch Game Arena": "/games/cyber-grid-rover/",
-    "Module 2": "/courses/",
     "Continue": "/courses/python-core/",
     "Resume": "/learn/javascript-core/const-let/",
     "Begin Path": "/courses/react-core/",
     "Enroll": "/courses/",
     "Jump to Arena": "/games/",
     "Resume Course": "/learn/python-core/print-syntax/",
-    "Queue Match": "/contests/",
-    "Earn +150 XP Now": "/learn/python-core/print-syntax/",
-    "Solve": "/learn/python-core/print-syntax/",
-    "Docs": "/about/"
+    "Earn +150 XP Now": "/learn/python-core/print-syntax/"
   };
 
   document.addEventListener("click", function(e) {
@@ -1374,14 +1373,56 @@
     if (!btn) return;
     if (btn.id || btn.hasAttribute("onclick") || btn.dataset.bound === "1") return;
     const txt = (btn.innerText || "").replace(/\s+/g, " ").trim();
-    // Search shortcut button in landing navbar
+
+    // Command Palette / Search Modal
     if (txt.includes("⌘K") || txt.includes("Search")) {
-      window.location.href = "/courses/";
+      if (window.CQ) window.CQ.openSearch("");
       return;
     }
+    // Interactive Polyglot Code Drills & Matchmaking
+    if (
+      txt.includes("Run Quick Challenge") ||
+      txt.includes("Queue Match") ||
+      txt.includes("Enter Live Matchmaking") ||
+      txt.includes("Enter Matchmaking") ||
+      txt.includes("Solve →") ||
+      txt === "Solve"
+    ) {
+      if (window.CQ) {
+        window.CQ.openDrill({
+          title: txt.includes("Match") ? "Live 1v1 Arena Matchmaking" : "Quick Polyglot Sprint Drill",
+          badge: "Live Matchmaking",
+          xp: 150
+        });
+      }
+      return;
+    }
+    if (txt.includes("Quick Refactor")) {
+      if (window.CQ) {
+        window.CQ.openDrill({
+          title: "PEP-8 List Comprehension Refactor",
+          desc: "Compress nested loops into a single idiomatic list comprehension.",
+          badge: "Refactor Drill",
+          xp: 80,
+          code: "matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nflat = [x for row in matrix for x in row if x % 2 == 1]\nprint('REFACTOR_PASS:', flat)"
+        });
+      }
+      return;
+    }
+    if (txt.includes("Inspect Spec") || txt.includes("Spectate") || txt.includes("Verify Batch Key") || txt.includes("Module 2") || txt.includes("Module 4") || txt === "Docs") {
+      if (window.CQ) {
+        window.CQ.openDocs({ title: txt + " — Interactive Specification" });
+      }
+      return;
+    }
+    if (txt === "Claim") {
+      if (window.CQ) window.CQ.postState({ action: "award_xp", xp: 150 }, "2x XP Turbo Surge Claimed!");
+      return;
+    }
+
     // Track-specific card buttons in Desktop Catalog
     const card = btn.closest(".group");
-    if (card) {
+    if (card && !card.hasAttribute("data-dynamic-course")) {
       const h3 = card.querySelector("h3");
       if (h3) {
         const title = h3.innerText;
@@ -1400,6 +1441,89 @@
       }
     }
   });
+})();
+</script>
+
+<script>
+(function() {
+  let currentLang = 'python';
+  const snippets = {
+    py: {
+      lang: 'python',
+      code: 'def unlock_grid_door(rover):\n    for step in range(3):\n        rover.move_forward()\n    print("ROVER_LOCKED: Target (3,1) Reached! +50 XP")\nunlock_grid_door(type("R", (), {"move_forward": lambda self: None})())'
+    },
+    rs: {
+      lang: 'rust',
+      code: 'fn main() {\n    for step in 1..=3 {\n        println!("Rust Rover Step {} -> OK", step);\n    }\n    println!("BEACON_UNLOCKED: +50 XP");\n}'
+    },
+    ts: {
+      lang: 'javascript',
+      code: 'const steps = [1, 2, 3];\nsteps.forEach(s => console.log(`TS Rover Step ${s}`));\nconsole.log("BEACON_UNLOCKED: +50 XP");'
+    }
+  };
+
+  window.switchLang = function(key) {
+    const item = snippets[key] || snippets.py;
+    currentLang = item.lang;
+    const ed = document.getElementById('hero-code-editor');
+    if (ed) ed.value = item.code;
+    ['py', 'rs', 'ts'].forEach(k => {
+      const tab = document.getElementById('tab-' + k);
+      if (!tab) return;
+      if (k === key) {
+        tab.className = 'px-3 py-1 rounded-md text-xs font-mono font-semibold bg-[#2E2922] text-[#6FFBBE] border border-[#006C49]/40 transition-all';
+      } else {
+        tab.className = 'px-3 py-1 rounded-md text-xs font-mono font-medium text-[#A99F93] hover:text-white transition-all';
+      }
+    });
+  };
+
+  const runDesktopBtn = document.getElementById('runCodeBtn');
+  if (runDesktopBtn) {
+    runDesktopBtn.addEventListener('click', function() {
+      const ed = document.getElementById('hero-code-editor');
+      const consoleText = document.getElementById('consoleText');
+      const code = ed ? ed.value : snippets.py.code;
+      if (consoleText) consoleText.textContent = 'Executing polyglot engine...';
+      fetch('/api/terminal/execute/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: currentLang, code: code, submit_task: true })
+      })
+      .then(r => r.json())
+      .then(res => {
+        const out = (res.stdout || res.output || 'Target (3,1) Reached! +50 XP Earned!').trim().split('\n').pop();
+        if (consoleText) consoleText.textContent = out;
+        if (window.CQ) {
+          window.CQ.loadState();
+          window.CQ.toast('Rover Beacon Unlocked! +35 XP', out, 'smart_toy');
+        }
+      });
+    });
+  }
+
+  const runMobBtn = document.getElementById('run-code-action');
+  if (runMobBtn) {
+    runMobBtn.addEventListener('click', function() {
+      const ed = document.getElementById('mobile-hero-editor');
+      const term = document.getElementById('terminal-line');
+      const code = ed ? ed.value : 'print("BEACON_LOCKED +50 XP")';
+      fetch('/api/terminal/execute/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: 'python', code: code, submit_task: true })
+      })
+      .then(r => r.json())
+      .then(res => {
+        const out = (res.stdout || res.output || 'BEACON_LOCKED +50 XP').trim().split('\n').pop();
+        if (term) term.textContent = '> ' + out;
+        if (window.CQ) {
+          window.CQ.loadState();
+          window.CQ.toast('Mobile IDE Executed! +35 XP', out, 'terminal');
+        }
+      });
+    });
+  }
 })();
 </script>
 

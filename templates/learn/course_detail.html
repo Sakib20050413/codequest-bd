@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Courses Catalog — CodeQuest LMS{% endblock %}
+{% block title %}{{ course.title|default:'Course Roadmap' }} — CodeQuest LMS{% endblock %}
 
 {% block stitch_full_page %}
 <div class="hidden md:block">
@@ -366,7 +366,39 @@
 <span class="material-symbols-outlined text-[15px]">play_arrow</span>
 </button>
 </div>
-</div></div>
+</div>
+{% for c in courses %}
+<div data-dynamic-course="1" class="cq-d2-card bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between group border border-outline-variant/20" data-cat="{% if c.language.slug in 'html,css,javascript,react' %}frontend{% elif c.language.slug in 'sql,mysql,mongodb' %}database{% else %}backend{% endif %}" data-lvl="{{ c.level|default:'beginner' }}">
+  <div class="flex flex-col gap-space-sm">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-space-sm">
+        <div class="w-12 h-12 rounded-xl bg-primary-fixed/50 flex items-center justify-center text-primary shadow-xs">
+          <span class="material-symbols-outlined text-[26px]">terminal</span>
+        </div>
+        <div class="flex flex-col">
+          <h3 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">{{ c.title }}</h3>
+          <span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+            <span class="material-symbols-outlined text-[13px] text-primary">bolt</span> {{ c.language.name }} Track
+          </span>
+        </div>
+      </div>
+      <span class="px-space-xs py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold capitalize">{{ c.level }}</span>
+    </div>
+    <p class="font-body-sm text-xs text-on-surface-variant line-clamp-2">{{ c.description|truncatewords:18 }}</p>
+  </div>
+  <div class="pt-space-sm flex items-center justify-between gap-space-sm mt-space-sm border-t border-surface-container-high/60">
+    <div class="flex items-center gap-1 text-primary font-label-md text-label-md font-bold">
+      <span class="material-symbols-outlined text-[16px]">workspace_premium</span>
+      <span>+{{ c.xp_reward }} XP</span>
+    </div>
+    <a href="/courses/{{ c.slug }}/" class="px-space-md py-1.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm shadow-[0_3px_0_0_#005236] hover:translate-y-[-1px] transition-all flex items-center gap-1">
+      <span>Open Track</span>
+      <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+    </a>
+  </div>
+</div>
+{% endfor %}
+</div>
 <!-- Curriculum Roadmap & Module Breakdown (Detailed Python 3 View) -->
 <div class="mt-space-lg flex flex-col gap-space-md">
 <!-- Module Banner Header -->
@@ -608,6 +640,28 @@
 
 <div class="block md:hidden">
 <header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0"><div class="w-9 h-9 rounded-DEFAULT bg-primary-container text-on-primary flex items-center justify-center shadow-[0_3px_0_0_#006c49]"><span class="material-symbols-outlined text-[20px]">terminal</span></div><div class="flex flex-col min-w-0"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight truncate">CodeQuest</span><span class="text-[9px] font-label-sm uppercase tracking-wider text-primary font-bold -mt-1">LMS</span></div></div><div class="flex items-center gap-space-xs"><div class="flex items-center gap-1 bg-secondary-fixed text-on-secondary-fixed px-2.5 py-1 rounded-full shadow-[0_2px_0_0_#fea619]"><span class="material-symbols-outlined text-[16px] text-secondary">local_fire_department</span><span class="font-label-sm text-label-sm font-bold text-on-secondary-fixed">12</span></div><div class="flex items-center gap-1 bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-1 rounded-full shadow-[0_2px_0_0_#23acf1]"><span class="material-symbols-outlined text-[15px] text-tertiary">bolt</span><span class="font-label-sm text-label-sm font-bold text-on-tertiary-fixed">2.4k</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full pb-8">
+
+{% if course %}
+<section class="px-gutter pt-3">
+  <div class="bg-surface-container-lowest rounded-2xl p-4 border-2 border-primary/30 shadow-sm space-y-3">
+    <div class="flex items-center justify-between">
+      <a href="/courses/" class="font-label-sm text-xs text-primary font-bold">← All Courses</a>
+      <span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-mono-code text-[11px] font-bold">+{{ course.xp_reward }} XP</span>
+    </div>
+    <h2 class="font-headline-md text-lg font-bold text-on-surface">{{ course.title }}</h2>
+    <p class="font-body-sm text-xs text-on-surface-variant">{{ course.description|truncatewords:24 }}</p>
+    <div class="space-y-2 pt-1">
+      {% for les in lessons %}
+      <a href="/learn/{{ course.slug }}/{{ les.slug }}/" class="p-2.5 rounded-xl bg-surface-container-low flex items-center justify-between text-xs font-bold text-on-surface">
+        <span>Part {{ les.order }}: {{ les.title }}</span>
+        <span class="text-primary font-mono-code">+{{ les.xp }} XP →</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <!-- Search & Category Header -->
 <section class="px-gutter pt-4 pb-2">
 <div class="flex flex-col gap-1 mb-3">
@@ -853,6 +907,23 @@
 </div>
 <!-- Course Cards Vertical Stack -->
 <div class="flex flex-col gap-3.5" id="courses-catalog-container">
+{% for c in courses %}
+<article class="course-card w-full bg-surface-container-lowest rounded-lg p-4 shadow-[0_4px_0_0_#cbdbf5] flex flex-col gap-3" data-category="{% if c.language.slug in 'html,css,javascript,react' %}frontend{% elif c.language.slug in 'sql,mysql,mongodb' %}database{% else %}backend{% endif %}">
+  <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-11 h-11 rounded-DEFAULT bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[22px]">terminal</span>
+      </div>
+      <div class="min-w-0">
+        <h3 class="font-headline-sm text-sm font-bold text-on-surface truncate">{{ c.title }}</h3>
+        <span class="font-label-sm text-[11px] text-on-surface-variant">{{ c.language.name }} • +{{ c.xp_reward }} XP</span>
+      </div>
+    </div>
+    <a href="/courses/{{ c.slug }}/" class="px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary font-label-sm text-xs font-bold shadow-[0_3px_0_0_#006c49] shrink-0">Start →</a>
+  </div>
+</article>
+{% endfor %}
+
 <!-- Course 1: Modern JS ES6+ (Turret Defense) -->
 <article class="course-card w-full bg-surface-container-lowest rounded-lg p-4 shadow-[0_4px_0_0_#cbdbf5] flex flex-col gap-3 active:scale-[0.99] transition-transform" data-category="frontend">
 <div class="flex gap-3">
@@ -1072,7 +1143,6 @@
   // Global CTA Navigation & Stitch Interactivity Binder
   const pathRoutes = {
     "Start Coding Free": "/courses/",
-    "Run Quick Challenge": "/learn/python-core/print-syntax/",
     "Start Free Micro-Lesson": "/learn/python-core/print-syntax/",
     "Continue Level 27": "/learn/python-core/print-syntax/",
     "Resume Micro-Tasks": "/games/",
@@ -1082,17 +1152,13 @@
     "Resume Quest": "/learn/python-core/print-syntax/",
     "View All": "/games/",
     "Launch Game Arena": "/games/cyber-grid-rover/",
-    "Module 2": "/courses/",
     "Continue": "/courses/python-core/",
     "Resume": "/learn/javascript-core/const-let/",
     "Begin Path": "/courses/react-core/",
     "Enroll": "/courses/",
     "Jump to Arena": "/games/",
     "Resume Course": "/learn/python-core/print-syntax/",
-    "Queue Match": "/contests/",
-    "Earn +150 XP Now": "/learn/python-core/print-syntax/",
-    "Solve": "/learn/python-core/print-syntax/",
-    "Docs": "/about/"
+    "Earn +150 XP Now": "/learn/python-core/print-syntax/"
   };
 
   document.addEventListener("click", function(e) {
@@ -1100,14 +1166,56 @@
     if (!btn) return;
     if (btn.id || btn.hasAttribute("onclick") || btn.dataset.bound === "1") return;
     const txt = (btn.innerText || "").replace(/\s+/g, " ").trim();
-    // Search shortcut button in landing navbar
+
+    // Command Palette / Search Modal
     if (txt.includes("⌘K") || txt.includes("Search")) {
-      window.location.href = "/courses/";
+      if (window.CQ) window.CQ.openSearch("");
       return;
     }
+    // Interactive Polyglot Code Drills & Matchmaking
+    if (
+      txt.includes("Run Quick Challenge") ||
+      txt.includes("Queue Match") ||
+      txt.includes("Enter Live Matchmaking") ||
+      txt.includes("Enter Matchmaking") ||
+      txt.includes("Solve →") ||
+      txt === "Solve"
+    ) {
+      if (window.CQ) {
+        window.CQ.openDrill({
+          title: txt.includes("Match") ? "Live 1v1 Arena Matchmaking" : "Quick Polyglot Sprint Drill",
+          badge: "Live Matchmaking",
+          xp: 150
+        });
+      }
+      return;
+    }
+    if (txt.includes("Quick Refactor")) {
+      if (window.CQ) {
+        window.CQ.openDrill({
+          title: "PEP-8 List Comprehension Refactor",
+          desc: "Compress nested loops into a single idiomatic list comprehension.",
+          badge: "Refactor Drill",
+          xp: 80,
+          code: "matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nflat = [x for row in matrix for x in row if x % 2 == 1]\nprint('REFACTOR_PASS:', flat)"
+        });
+      }
+      return;
+    }
+    if (txt.includes("Inspect Spec") || txt.includes("Spectate") || txt.includes("Verify Batch Key") || txt.includes("Module 2") || txt.includes("Module 4") || txt === "Docs") {
+      if (window.CQ) {
+        window.CQ.openDocs({ title: txt + " — Interactive Specification" });
+      }
+      return;
+    }
+    if (txt === "Claim") {
+      if (window.CQ) window.CQ.postState({ action: "award_xp", xp: 150 }, "2x XP Turbo Surge Claimed!");
+      return;
+    }
+
     // Track-specific card buttons in Desktop Catalog
     const card = btn.closest(".group");
-    if (card) {
+    if (card && !card.hasAttribute("data-dynamic-course")) {
       const h3 = card.querySelector("h3");
       if (h3) {
         const title = h3.innerText;
@@ -1131,7 +1239,6 @@
 
 <script>
 (function() {
-  // Desktop 2 interactive track filter, difficulty filter, and search bar
   const cards = document.querySelectorAll('.cq-d2-card');
   const searchInput = document.querySelector('.hidden.md\\:block input[placeholder*="Search track"]');
   let currentCat = 'all';
@@ -1141,7 +1248,7 @@
     const q = searchInput ? searchInput.value.toLowerCase().trim() : '';
     cards.forEach(card => {
       const cat = card.getAttribute('data-cat') || '';
-      const lvl = card.getAttribute('data-lvl') || '';
+      const lvl = (card.getAttribute('data-lvl') || '').toLowerCase();
       const txt = card.innerText.toLowerCase();
       const matchCat = (currentCat === 'all' || cat === currentCat);
       const matchLvl = (currentLvl === 'all' || lvl === currentLvl || (currentLvl === 'advanced' && (lvl === 'advanced' || lvl === 'intermediate')));
@@ -1176,8 +1283,19 @@
     }
   });
 
-  if (searchInput) {
-    searchInput.addEventListener('input', applyFilters);
+  if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+  const voiceBtn = document.querySelector('button[aria-label="Voice search"]');
+  if (voiceBtn) {
+    voiceBtn.dataset.bound = "1";
+    voiceBtn.addEventListener('click', function() {
+      const mobInput = document.getElementById('course-search-input');
+      if (mobInput) {
+        mobInput.value = 'Python';
+        mobInput.dispatchEvent(new Event('input'));
+      }
+      if (window.CQ) window.CQ.toast('Voice Filter Activated', 'Filtered curriculum for "Python"', 'mic');
+    });
   }
 })();
 </script>

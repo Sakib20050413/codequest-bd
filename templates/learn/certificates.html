@@ -271,6 +271,34 @@
 </div>
 </div>
 </div>
+
+<div id="cq-claim-cert-bar" class="mb-space-lg p-space-lg rounded-2xl bg-surface-container-lowest border-2 border-primary/30 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <div>
+    <div class="flex items-center gap-2">
+      <span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-xs font-bold uppercase">Instant Database Issuance</span>
+      <span class="font-mono-code text-xs text-primary font-bold">SHA-256 Ledger Active</span>
+    </div>
+    <h3 class="font-headline-sm text-lg font-bold text-on-surface mt-1">Claim Your Official Track Diploma</h3>
+    <p class="font-body-sm text-xs text-on-surface-variant">Select any completed or active engineering track below to mint a verifiable certificate in the database.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2.5">
+    <select id="cq-claim-course-select" class="bg-surface-container-low border border-outline-variant/40 rounded-xl px-3.5 py-2 font-label-md text-xs font-bold text-on-surface">
+      {% for item in course_progress %}
+      <option value="{{ item.course.id }}">{{ item.course.title }} ({{ item.pct }}%)</option>
+      {% empty %}
+      <option value="1">Python 3: Core to Systems</option>
+      <option value="2">JavaScript ES2024 Mastery</option>
+      <option value="5">React 19 &amp; Hooks Architecture</option>
+      <option value="10">SQL Detective &amp; Query Planner</option>
+      {% endfor %}
+    </select>
+    <button type="button" onclick="window.claimSelectedCertificate && window.claimSelectedCertificate()" class="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-xs font-bold shadow-[0_3px_0_0_#00422b] active:translate-y-0.5 flex items-center gap-1.5">
+      <span class="material-symbols-outlined text-[18px]">workspace_premium</span>
+      <span>Mint &amp; Verify Diploma</span>
+    </button>
+  </div>
+</div>
+
 <!-- Exam-Gated Verifiable Certificate Showcase -->
 <div class="flex flex-col gap-space-lg">
 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-space-xs">
@@ -824,7 +852,6 @@ function setDailyGoal(minutes, btn) {
   // Global CTA Navigation & Stitch Interactivity Binder
   const pathRoutes = {
     "Start Coding Free": "/courses/",
-    "Run Quick Challenge": "/learn/python-core/print-syntax/",
     "Start Free Micro-Lesson": "/learn/python-core/print-syntax/",
     "Continue Level 27": "/learn/python-core/print-syntax/",
     "Resume Micro-Tasks": "/games/",
@@ -834,17 +861,13 @@ function setDailyGoal(minutes, btn) {
     "Resume Quest": "/learn/python-core/print-syntax/",
     "View All": "/games/",
     "Launch Game Arena": "/games/cyber-grid-rover/",
-    "Module 2": "/courses/",
     "Continue": "/courses/python-core/",
     "Resume": "/learn/javascript-core/const-let/",
     "Begin Path": "/courses/react-core/",
     "Enroll": "/courses/",
     "Jump to Arena": "/games/",
     "Resume Course": "/learn/python-core/print-syntax/",
-    "Queue Match": "/contests/",
-    "Earn +150 XP Now": "/learn/python-core/print-syntax/",
-    "Solve": "/learn/python-core/print-syntax/",
-    "Docs": "/about/"
+    "Earn +150 XP Now": "/learn/python-core/print-syntax/"
   };
 
   document.addEventListener("click", function(e) {
@@ -852,14 +875,56 @@ function setDailyGoal(minutes, btn) {
     if (!btn) return;
     if (btn.id || btn.hasAttribute("onclick") || btn.dataset.bound === "1") return;
     const txt = (btn.innerText || "").replace(/\s+/g, " ").trim();
-    // Search shortcut button in landing navbar
+
+    // Command Palette / Search Modal
     if (txt.includes("⌘K") || txt.includes("Search")) {
-      window.location.href = "/courses/";
+      if (window.CQ) window.CQ.openSearch("");
       return;
     }
+    // Interactive Polyglot Code Drills & Matchmaking
+    if (
+      txt.includes("Run Quick Challenge") ||
+      txt.includes("Queue Match") ||
+      txt.includes("Enter Live Matchmaking") ||
+      txt.includes("Enter Matchmaking") ||
+      txt.includes("Solve →") ||
+      txt === "Solve"
+    ) {
+      if (window.CQ) {
+        window.CQ.openDrill({
+          title: txt.includes("Match") ? "Live 1v1 Arena Matchmaking" : "Quick Polyglot Sprint Drill",
+          badge: "Live Matchmaking",
+          xp: 150
+        });
+      }
+      return;
+    }
+    if (txt.includes("Quick Refactor")) {
+      if (window.CQ) {
+        window.CQ.openDrill({
+          title: "PEP-8 List Comprehension Refactor",
+          desc: "Compress nested loops into a single idiomatic list comprehension.",
+          badge: "Refactor Drill",
+          xp: 80,
+          code: "matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nflat = [x for row in matrix for x in row if x % 2 == 1]\nprint('REFACTOR_PASS:', flat)"
+        });
+      }
+      return;
+    }
+    if (txt.includes("Inspect Spec") || txt.includes("Spectate") || txt.includes("Verify Batch Key") || txt.includes("Module 2") || txt.includes("Module 4") || txt === "Docs") {
+      if (window.CQ) {
+        window.CQ.openDocs({ title: txt + " — Interactive Specification" });
+      }
+      return;
+    }
+    if (txt === "Claim") {
+      if (window.CQ) window.CQ.postState({ action: "award_xp", xp: 150 }, "2x XP Turbo Surge Claimed!");
+      return;
+    }
+
     // Track-specific card buttons in Desktop Catalog
     const card = btn.closest(".group");
-    if (card) {
+    if (card && !card.hasAttribute("data-dynamic-course")) {
       const h3 = card.querySelector("h3");
       if (h3) {
         const title = h3.innerText;
@@ -876,6 +941,76 @@ function setDailyGoal(minutes, btn) {
         window.location.href = dest;
         return;
       }
+    }
+  });
+})();
+</script>
+
+<script>
+(function() {
+  // Wrap setDailyGoal so it persists to /api/profile/daily-goal/
+  const origSetGoal = window.setDailyGoal;
+  window.setDailyGoal = function(mins) {
+    if (typeof origSetGoal === 'function') origSetGoal(mins);
+    fetch('/api/profile/daily-goal/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ minutes: mins })
+    })
+    .then(r => r.json())
+    .then(res => {
+      if (window.CQ) {
+        window.CQ.loadState();
+        window.CQ.toast('Daily Goal Saved: ' + mins + 'm / day', 'Target XP: +' + (res.goal_xp || 200) + ' XP stored in DB.', 'timer');
+      }
+    });
+  };
+
+  // Claim Certificate handler -> POST /api/certificates/claim/
+  window.claimSelectedCertificate = function() {
+    const sel = document.getElementById('cq-claim-course-select');
+    const courseId = sel ? sel.value : 1;
+    fetch('/api/certificates/claim/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ course_id: courseId })
+    })
+    .then(r => r.json())
+    .then(res => {
+      if (res && res.success) {
+        if (window.CQ) window.CQ.toast('Certificate Minted: ' + res.credential_id, 'Opening public verification ledger...', 'workspace_premium');
+        setTimeout(() => { window.location.href = res.verify_url; }, 900);
+      }
+    });
+  };
+
+  // Wire Download PDF & Share LinkedIn & Copy URL buttons on Desktop & Mobile
+  const dlBtn = document.getElementById('btnDownload');
+  if (dlBtn) {
+    dlBtn.addEventListener('click', function() {
+      if (window.CQ) window.CQ.toast('Preparing Official PDF Diploma', 'Opening print-ready cryptographic credential...', 'picture_as_pdf');
+    });
+  }
+
+  document.querySelectorAll('button').forEach(btn => {
+    const txt = (btn.innerText || '').trim();
+    if (txt.includes('Copy') && txt.includes('content_copy')) {
+      btn.dataset.bound = "1";
+      btn.addEventListener('click', function() {
+        const url = window.location.origin + '/certificates/';
+        if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+        if (window.CQ) window.CQ.toast('Verification URL Copied!', url, 'link');
+      });
+    } else if (txt.includes('Share on LinkedIn') || txt.includes('Share LinkedIn')) {
+      btn.dataset.bound = "1";
+      btn.addEventListener('click', function() {
+        if (window.CQ) window.CQ.toast('LinkedIn Credential Ready', 'Copied verified credential metadata for LinkedIn.', 'share');
+      });
+    } else if (txt.includes('picture_as_pdf')) {
+      btn.dataset.bound = "1";
+      btn.addEventListener('click', function() {
+        window.print();
+      });
     }
   });
 })();

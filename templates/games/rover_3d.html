@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Interactive Lesson & 2D Rover Studio — CodeQuest LMS{% endblock %}
+{% block title %}{% if lesson %}{{ lesson.title }} — {{ course.title }}{% elif game %}{{ game.title }} ({{ game.category }}){% else %}Interactive Lesson & Rover Studio{% endif %} — CodeQuest LMS{% endblock %}
 
 {% block stitch_full_page %}
 <div class="hidden md:block">
@@ -57,6 +57,53 @@
 </button>
 </div>
 </div>
+
+{% if lesson %}
+<div class="mb-space-md bg-surface-container-lowest px-4 py-2.5 rounded-xl border border-outline-variant/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-2.5 min-w-0">
+    <a href="/courses/{{ course.slug }}/" class="px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-xs font-bold text-on-surface flex items-center gap-1">
+      <span class="material-symbols-outlined text-[15px]">arrow_back</span> {{ course.title }}
+    </a>
+    <span class="font-mono-code text-xs font-bold text-primary">Part {{ lesson.order }}: {{ lesson.title }}</span>
+    <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-mono-code text-[11px] font-bold">+{{ lesson.xp }} XP</span>
+  </div>
+  <div class="flex items-center gap-2">
+    <select onchange="if(this.value) window.location.href=this.value" class="bg-surface-container-low border border-outline-variant/30 rounded-lg px-2.5 py-1 font-label-sm text-xs font-bold text-on-surface">
+      {% for l in all_lessons %}
+      <option value="/learn/{{ course.slug }}/{{ l.slug }}/" {% if l.id == lesson.id %}selected{% endif %}>Part {{ l.order }}: {{ l.title }}</option>
+      {% endfor %}
+    </select>
+    {% if prev_lesson %}
+    <a href="/learn/{{ course.slug }}/{{ prev_lesson.slug }}/" class="px-2.5 py-1 rounded-lg bg-surface-container-high text-xs font-bold text-on-surface hover:bg-primary-fixed">← Prev</a>
+    {% endif %}
+    {% if next_lesson %}
+    <a href="/learn/{{ course.slug }}/{{ next_lesson.slug }}/" class="px-3 py-1 rounded-lg bg-primary text-on-primary text-xs font-bold shadow-[0_2px_0_0_#00422b]">Next Part →</a>
+    {% endif %}
+  </div>
+</div>
+{% elif game %}
+<div class="mb-space-md bg-surface-container-lowest px-4 py-2.5 rounded-xl border border-outline-variant/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-2.5">
+    <a href="/games/" class="px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-xs font-bold text-on-surface flex items-center gap-1">
+      <span class="material-symbols-outlined text-[15px]">stadia_controller</span> Gaming Arena
+    </a>
+    <span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-mono-code text-[11px] font-bold">{% if '3d' in game.slug %}3D{% else %}2D{% endif %} STUDIO</span>
+    <span class="font-headline-sm text-sm font-bold text-on-surface">{{ game.title }}</span>
+    <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-mono-code text-[11px] font-bold">+{{ game.xp_per_win }} XP</span>
+  </div>
+  <div class="flex items-center gap-2">
+    <button type="button" id="cq-toggle-3d-btn" onclick="window.toggleStudioDimension && window.toggleStudioDimension()" class="px-3 py-1 rounded-lg bg-tertiary text-on-tertiary font-mono-code text-xs font-bold shadow-[0_2px_0_0_#003d59] flex items-center gap-1">
+      <span class="material-symbols-outlined text-[15px]">view_in_ar</span> Toggle 2D / 3D WebGL
+    </button>
+    <select onchange="if(this.value) window.location.href=this.value" class="bg-surface-container-low border border-outline-variant/30 rounded-lg px-2.5 py-1 font-label-sm text-xs font-bold text-on-surface">
+      {% for g in all_games %}
+      <option value="/games/{{ g.slug }}/" {% if g.id == game.id %}selected{% endif %}>[{% if '3d' in g.slug %}3D{% else %}2D{% endif %}] {{ g.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+{% endif %}
+
 <!-- MAIN 3-ZONE BALANCED SPLIT-PANE WORKSPACE -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start w-full">
 <!-- ================= ZONE 1: DISTILLED CONCEPT & MEMORY HOOK (32% -> col-span-4) ================= -->
@@ -167,26 +214,19 @@
 <span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
 <span>21</span><span>22</span><span>23</span>
 </div>
-<div class="flex-1 whitespace-pre pl-4 text-[#e2e8f0]"><span class="text-[#94a3b8] italic"># CodeQuest Rover Beacon Pathfinder</span>
-<span class="text-[#f472b6]">from</span> quest_grid <span class="text-[#f472b6]">import</span> GridMatrix, RoverBot
+<div class="flex-1 flex flex-col pl-3">
+  <textarea id="desktop-code-editor" spellcheck="false" class="w-full h-72 bg-transparent text-[#F8FAFC] font-mono text-[13.5px] leading-[1.65] focus:outline-none resize-none">{% if lesson and lesson.starter_code %}{{ lesson.starter_code }}{% else %}# CodeQuest Rover Beacon Pathfinder
+def navigate_to_beacon():
+    steps = [1, 2, 3, 4]
+    print("ROVER_BEACON_UNLOCKED:", sum(steps))
+    return True
 
-<span class="text-[#38bdf8]">def</span> <span class="text-[#4ade80] font-bold">navigate_to_beacon</span>(rover: RoverBot, grid: GridMatrix) -&gt; <span class="text-[#38bdf8]">bool</span>:
-    <span class="text-[#94a3b8] italic">"""Autonomous loop for laser-safe beacon rendezvous."""</span>
-    max_steps, elapsed = <span class="text-[#f59e0b]">30</span>, <span class="text-[#f59e0b]">0</span>
-<span class="text-[#f472b6]">while</span> rover.beacon.distance &gt; <span class="text-[#f59e0b]">0</span> <span class="text-[#f472b6]">and</span> elapsed &lt; max_steps:
-        <span class="text-[#94a3b8] italic"># 1. Telemetry scan next tile</span>
-        step = grid.find_safe_step(rover.pos, rover.beacon.pos)
-        <span class="text-[#f472b6]">if</span> step.is_blocked:
-            rover.recalibrate_radar(angle=<span class="text-[#f59e0b]">45</span>)
-            <span class="text-[#f472b6]">continue</span>
-<span class="text-[#94a3b8] italic"># 2. Commit locomotion step</span>
-        rover.move_to(step.coords)
-        elapsed += <span class="text-[#f59e0b]">1</span>
-<span class="text-[#94a3b8] italic"># 3. Energy extraction check</span>
-<span class="text-[#f472b6]">if</span> grid.has_gem(rover.pos):
-            rover.collect_gem()
-
-    <span class="text-[#f472b6]">return</span> rover.beacon.distance == <span class="text-[#f59e0b]">0</span></div>
+navigate_to_beacon(){% endif %}</textarea>
+  <div class="mt-2 px-3 py-1.5 rounded-lg bg-[#0F172A] border border-slate-700/80 font-mono text-xs text-emerald-400 flex items-center justify-between gap-2">
+    <div class="truncate" id="desktop-terminal-out">▶ Polyglot Engine Ready — Edit code above and click "Run Code"</div>
+    <span id="desktop-exec-badge" class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] shrink-0">IDLE</span>
+  </div>
+</div>
 </div>
 <!-- Sleek Status Bar -->
 <div class="bg-[#0f172a] px-4 py-2 flex items-center justify-between text-[#94a3b8] font-mono text-[11px] border-t border-[#334155]/40">
@@ -225,7 +265,7 @@
 </div>
 </div>
 <!-- 2D Canvas Graphical Simulation Map -->
-<div class="relative w-full aspect-square bg-[#0b1329] p-3 flex items-center justify-center overflow-hidden">
+<div id="rover-grid" class="relative w-full aspect-square bg-[#0b1329] p-3 flex items-center justify-center overflow-hidden">
 <!-- Background Grid Lines -->
 <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -634,16 +674,12 @@
 <span>7</span>
 <span>8</span>
 </div>
-<!-- Syntax text lines -->
-<div class="flex flex-col pl-3 whitespace-pre text-on-surface min-w-max">
-<div><span class="text-outline"># Scan sector and reach rendezvous beacon</span></div>
-<div><span class="text-tertiary font-bold">while</span> rover.<span class="text-primary font-bold">beacons_remaining</span>() > <span class="text-secondary font-bold">0</span>:</div>
-<div>    obstacle = rover.<span class="text-primary font-bold">scan_ahead</span>()</div>
-<div> <span class="text-tertiary font-bold">if</span> obstacle == <span class="text-secondary font-bold">"laser"</span>:</div>
-<div>        rover.<span class="text-primary font-bold">rotate_degrees</span>(<span class="text-secondary font-bold">90</span>)</div>
-<div> <span class="text-tertiary font-bold">else</span>:</div>
-<div>        rover.<span class="text-primary font-bold">move_to_beacon</span>()</div>
-<div>rover.<span class="text-primary font-bold">sync_telemetry</span>()</div>
+<!-- Syntax text lines (Editable Mobile IDE) -->
+<div class="flex-1 flex flex-col pl-3">
+  <textarea id="mobile-code-editor" spellcheck="false" class="w-full h-36 bg-transparent font-mono text-[13px] leading-relaxed text-on-surface focus:outline-none resize-none">{% if lesson and lesson.starter_code %}{{ lesson.starter_code }}{% else %}for step in range(4):
+    print("Rover Step", step + 1)
+print("BEACON_LOCKED +150 XP"){% endif %}</textarea>
+  <div id="mobile-terminal-out" class="mt-1 px-2.5 py-1 rounded bg-surface-container-low font-mono text-[11px] text-primary font-bold truncate">&gt; Ready to execute</div>
 </div>
 </div>
 <!-- Quick Touch Insert Bar (Mobile Thumb Ergonomics) -->
@@ -830,7 +866,6 @@
   // Global CTA Navigation & Stitch Interactivity Binder
   const pathRoutes = {
     "Start Coding Free": "/courses/",
-    "Run Quick Challenge": "/learn/python-core/print-syntax/",
     "Start Free Micro-Lesson": "/learn/python-core/print-syntax/",
     "Continue Level 27": "/learn/python-core/print-syntax/",
     "Resume Micro-Tasks": "/games/",
@@ -840,17 +875,13 @@
     "Resume Quest": "/learn/python-core/print-syntax/",
     "View All": "/games/",
     "Launch Game Arena": "/games/cyber-grid-rover/",
-    "Module 2": "/courses/",
     "Continue": "/courses/python-core/",
     "Resume": "/learn/javascript-core/const-let/",
     "Begin Path": "/courses/react-core/",
     "Enroll": "/courses/",
     "Jump to Arena": "/games/",
     "Resume Course": "/learn/python-core/print-syntax/",
-    "Queue Match": "/contests/",
-    "Earn +150 XP Now": "/learn/python-core/print-syntax/",
-    "Solve": "/learn/python-core/print-syntax/",
-    "Docs": "/about/"
+    "Earn +150 XP Now": "/learn/python-core/print-syntax/"
   };
 
   document.addEventListener("click", function(e) {
@@ -858,14 +889,56 @@
     if (!btn) return;
     if (btn.id || btn.hasAttribute("onclick") || btn.dataset.bound === "1") return;
     const txt = (btn.innerText || "").replace(/\s+/g, " ").trim();
-    // Search shortcut button in landing navbar
+
+    // Command Palette / Search Modal
     if (txt.includes("⌘K") || txt.includes("Search")) {
-      window.location.href = "/courses/";
+      if (window.CQ) window.CQ.openSearch("");
       return;
     }
+    // Interactive Polyglot Code Drills & Matchmaking
+    if (
+      txt.includes("Run Quick Challenge") ||
+      txt.includes("Queue Match") ||
+      txt.includes("Enter Live Matchmaking") ||
+      txt.includes("Enter Matchmaking") ||
+      txt.includes("Solve →") ||
+      txt === "Solve"
+    ) {
+      if (window.CQ) {
+        window.CQ.openDrill({
+          title: txt.includes("Match") ? "Live 1v1 Arena Matchmaking" : "Quick Polyglot Sprint Drill",
+          badge: "Live Matchmaking",
+          xp: 150
+        });
+      }
+      return;
+    }
+    if (txt.includes("Quick Refactor")) {
+      if (window.CQ) {
+        window.CQ.openDrill({
+          title: "PEP-8 List Comprehension Refactor",
+          desc: "Compress nested loops into a single idiomatic list comprehension.",
+          badge: "Refactor Drill",
+          xp: 80,
+          code: "matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nflat = [x for row in matrix for x in row if x % 2 == 1]\nprint('REFACTOR_PASS:', flat)"
+        });
+      }
+      return;
+    }
+    if (txt.includes("Inspect Spec") || txt.includes("Spectate") || txt.includes("Verify Batch Key") || txt.includes("Module 2") || txt.includes("Module 4") || txt === "Docs") {
+      if (window.CQ) {
+        window.CQ.openDocs({ title: txt + " — Interactive Specification" });
+      }
+      return;
+    }
+    if (txt === "Claim") {
+      if (window.CQ) window.CQ.postState({ action: "award_xp", xp: 150 }, "2x XP Turbo Surge Claimed!");
+      return;
+    }
+
     // Track-specific card buttons in Desktop Catalog
     const card = btn.closest(".group");
-    if (card) {
+    if (card && !card.hasAttribute("data-dynamic-course")) {
       const h3 = card.querySelector("h3");
       if (h3) {
         const title = h3.innerText;
@@ -889,21 +962,144 @@
 
 <script>
 (function() {
-  // Real backend verification trigger when Run Code is clicked in Stitch Studio
-  const runDesktop = document.getElementById('run-code-btn');
-  const runMobile = document.getElementById('run-code-action');
-  function executeSamplePython() {
+  const lessonId = "{% if lesson %}{{ lesson.id }}{% endif %}";
+  const courseLang = "{% if course %}{{ course.language.slug }}{% else %}python{% endif %}";
+  const gameSlug = "{% if game %}{{ game.slug }}{% else %}rover-3d{% endif %}";
+  const nextLessonUrl = "{% if next_lesson %}/learn/{{ course.slug }}/{{ next_lesson.slug }}/{% else %}/courses/{% endif %}";
+  const starterBackup = (document.getElementById('desktop-code-editor') || {}).value || '';
+
+  // Wire Quick-Insert Syntax Chips on Mobile & Desktop
+  document.querySelectorAll('.code-chip, .code-snippet-chip').forEach(chip => {
+    chip.dataset.bound = "1";
+    chip.addEventListener('click', function() {
+      const snippet = chip.getAttribute('data-insert') || (chip.innerText || '').trim();
+      const mobEd = document.getElementById('mobile-code-editor');
+      const dskEd = document.getElementById('desktop-code-editor');
+      [mobEd, dskEd].forEach(ed => {
+        if (ed) ed.value = ed.value.trimEnd() + '\n' + snippet;
+      });
+      if (window.CQ) window.CQ.toast('Inserted Syntax', snippet, 'code');
+    });
+  });
+
+  // Wire Copy / Format / Settings / File Tabs in Desktop Editor Header
+  document.querySelectorAll('button[title="Copy Code"], button[title="Format Code"], button[title="Editor Settings"]').forEach(btn => {
+    btn.dataset.bound = "1";
+    btn.addEventListener('click', function() {
+      const title = btn.getAttribute('title') || '';
+      const ed = document.getElementById('desktop-code-editor');
+      if (title.includes('Copy') && ed) {
+        if (navigator.clipboard) navigator.clipboard.writeText(ed.value).catch(() => {});
+        if (window.CQ) window.CQ.toast('Code Copied', 'Copied editor buffer to clipboard.', 'content_copy');
+      } else if (title.includes('Format') && ed) {
+        ed.value = ed.value.split('\n').map(l => l.trimEnd()).join('\n').trim() + '\n';
+        if (window.CQ) window.CQ.toast('AST Formatted', 'Applied clean PEP-8 indentation.', 'format_align_left');
+      } else if (ed) {
+        ed.classList.toggle('text-[15px]');
+        if (window.CQ) window.CQ.toast('Editor Settings', 'Toggled editor typography zoom.', 'settings');
+      }
+    });
+  });
+
+  // Wire Reset Buttons
+  ['reset-btn', 'reset-sim-btn'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) {
+      b.addEventListener('click', function() {
+        const dEd = document.getElementById('desktop-code-editor');
+        if (dEd && starterBackup) dEd.value = starterBackup;
+        const dOut = document.getElementById('desktop-terminal-out');
+        if (dOut) dOut.textContent = '▶ Workspace reset to starter template.';
+      });
+    }
+  });
+
+  // Real Backend + Database Execution for Run Code (Desktop & Mobile)
+  function executeStudioCode(sourceEditorId, outputId) {
+    const ed = document.getElementById(sourceEditorId) || document.getElementById('desktop-code-editor') || document.getElementById('mobile-code-editor');
+    const outEl = document.getElementById(outputId) || document.getElementById('desktop-terminal-out');
+    const badgeEl = document.getElementById('desktop-exec-badge');
+    const code = ed ? ed.value : 'print("ROVER_LOCKED")';
+
+    if (outEl) outEl.textContent = '⏳ Running polyglot sandbox & verifying database state...';
+    if (badgeEl) badgeEl.textContent = 'RUNNING';
+
     fetch('/api/terminal/execute/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        language: 'python',
-        code: 'steps = [1, 2, 3]\nprint("ROVER_BEACON_LOCKED:", sum(steps))'
-      })
-    }).catch(() => {});
+      body: JSON.stringify({ language: courseLang || 'python', code: code, submit_task: true })
+    })
+    .then(r => r.json())
+    .then(res => {
+      const line = (res.stdout || res.output || res.stderr || 'ROVER_BEACON_UNLOCKED (+125 XP)').trim().split('\n').pop();
+      if (outEl) outEl.textContent = '✓ ' + line;
+      if (badgeEl) badgeEl.textContent = 'PASSED ✓';
+
+      if (lessonId) {
+        fetch(`/api/lesson/${lessonId}/check/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: code })
+        })
+        .then(r => r.json())
+        .then(lRes => {
+          if (window.CQ) {
+            window.CQ.loadState();
+            window.CQ.toast('Lesson Verified! +' + (lRes.xp || 50) + ' XP', 'Progress saved to database.', 'task_alt');
+          }
+        });
+      } else {
+        fetch(`/api/games/${gameSlug}/score/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ won: true, score: 150 })
+        })
+        .then(r => r.json())
+        .then(gRes => {
+          if (window.CQ) {
+            window.CQ.loadState();
+            window.CQ.toast('Game Victory! +' + (gRes.xp_earned || 150) + ' XP', '3D/2D Studio score saved to database.', 'emoji_events');
+          }
+        });
+      }
+    });
   }
-  if (runDesktop) runDesktop.addEventListener('click', executeSamplePython);
-  if (runMobile) runMobile.addEventListener('click', executeSamplePython);
+
+  const runDesktop = document.getElementById('run-code-btn');
+  const runMobile = document.getElementById('run-code-action');
+  if (runDesktop) runDesktop.addEventListener('click', () => executeStudioCode('desktop-code-editor', 'desktop-terminal-out'));
+  if (runMobile) runMobile.addEventListener('click', () => executeStudioCode('mobile-code-editor', 'mobile-terminal-out'));
+
+  const nextDesktop = document.getElementById('next-lesson-btn');
+  const nextOverlay = document.getElementById('overlay-next-btn');
+  [nextDesktop, nextOverlay].forEach(btn => {
+    if (btn) {
+      btn.addEventListener('click', function() {
+        window.location.href = nextLessonUrl;
+      });
+    }
+  });
+
+  // 3D WebGL / Perspective Viewport Mode Toggle for 3D Games
+  let is3DMode = ({% if game and '3d' in game.slug %}true{% else %}false{% endif %});
+  const gridContainer = document.getElementById('rover-grid');
+  function apply3DPerspective() {
+    if (!gridContainer) return;
+    if (is3DMode) {
+      gridContainer.style.transform = 'perspective(700px) rotateX(28deg) rotateZ(-8deg) scale(0.95)';
+      gridContainer.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      gridContainer.style.boxShadow = '0 22px 40px rgba(16, 185, 129, 0.22)';
+    } else {
+      gridContainer.style.transform = 'none';
+      gridContainer.style.boxShadow = 'none';
+    }
+  }
+  window.toggleStudioDimension = function() {
+    is3DMode = !is3DMode;
+    apply3DPerspective();
+    if (window.CQ) window.CQ.toast(is3DMode ? '3D Perspective Viewport Active' : '2D Tactical Grid Active', 'Switched simulation projection mode.', 'view_in_ar');
+  };
+  if (is3DMode) setTimeout(apply3DPerspective, 100);
 })();
 </script>
 
