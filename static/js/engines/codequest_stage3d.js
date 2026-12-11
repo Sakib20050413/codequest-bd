@@ -55,6 +55,7 @@ function createMainMonitorPainter() {
   c.height = 512;
   const ctx = c.getContext("2d");
   const tex = new THREE.CanvasTexture(c);
+  tex.flipY = false;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
 
@@ -204,6 +205,7 @@ function createSideMonitorPainter() {
   c.height = 860;
   const ctx = c.getContext("2d");
   const tex = new THREE.CanvasTexture(c);
+  tex.flipY = false;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
 
@@ -342,8 +344,8 @@ function initHero3DStage() {
 
   // Workstation Master Group positioned cleanly on the RIGHT side on desktop (zero overlap on left headline!)
   const deskGroup = new THREE.Group();
-  deskGroup.position.set(IS_MOBILE ? 0.0 : 1.05, IS_MOBILE ? -0.34 : -0.18, 0.0);
-  deskGroup.rotation.y = IS_MOBILE ? -0.22 : -0.34;
+  deskGroup.position.set(IS_MOBILE ? 0.0 : 1.24, IS_MOBILE ? -0.34 : -0.18, 0.0);
+  deskGroup.rotation.y = IS_MOBILE ? -0.22 : -0.32;
   scene.add(deskGroup);
 
   const mainPainter = createMainMonitorPainter();
@@ -492,13 +494,13 @@ function initHero3DStage() {
     }
 
     // Smooth camera choreography around the dual-monitor workstation
-    const baseCamX = IS_MOBILE ? 0.18 : 0.45;
-    const baseCamY = IS_MOBILE ? 0.96 : 0.86;
-    const baseCamZ = IS_MOBILE ? 4.35 : 3.25;
+    const baseCamX = IS_MOBILE ? 0.18 : 0.42;
+    const baseCamY = IS_MOBILE ? 0.96 : 0.88;
+    const baseCamZ = IS_MOBILE ? 4.35 : 3.45;
     camera.position.x = baseCamX + pointer.x * 0.28 + scrollProg * 0.72;
     camera.position.y = baseCamY - pointer.y * 0.18 - scrollProg * 0.32;
     camera.position.z = baseCamZ - scrollProg * 0.82;
-    camera.lookAt(IS_MOBILE ? 0.0 : 0.68 + scrollProg * 0.18, 0.14 - scrollProg * 0.12, 0.0);
+    camera.lookAt(IS_MOBILE ? 0.0 : 0.56 + scrollProg * 0.18, 0.14 - scrollProg * 0.12, 0.0);
 
     renderer.render(scene, camera);
   }

@@ -158,6 +158,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const cm = window.CodeMirror.fromTextArea(ta, {
       mode: cmMode,
       lineNumbers: true,
+      lineWrapping: true,
       indentUnit: 4,
       tabSize: 4,
       extraKeys: {
