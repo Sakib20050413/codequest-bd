@@ -66,7 +66,7 @@
           </span>
           <span class="px-2 py-0.5 rounded-full bg-primary-soft text-primary font-mono text-[10px] font-bold">HD 720p &bull; Narrated</span>
         </div>
-        <div class="aspect-video bg-[#06080D]">
+        <div class="aspect-video bg-[#070709]">
           <video controls preload="metadata" playsinline class="w-full h-full object-cover">
             <source src="{{ lesson.video_url|default:course.video_url|default:'/static/videos/02_python_loops_rover.mp4' }}" type="video/mp4" />
             Your browser does not support HTML5 video playback.
@@ -160,12 +160,12 @@
           <span class="text-[11px] font-bold text-ink-subtle shrink-0">Insert:</span>
         </div>
 
-        <div class="bg-[#06080D] p-4">
+        <div class="bg-[#070709] p-4">
           <label for="lesson-code-editor" class="sr-only">Lesson code editor</label>
-          <textarea id="lesson-code-editor" rows="14" spellcheck="false" class="w-full bg-transparent text-[#F1F5F9] font-mono text-sm leading-relaxed focus:outline-none resize-y">{{ lesson.starter_code }}</textarea>
+          <textarea id="lesson-code-editor" rows="14" spellcheck="false" class="w-full bg-transparent text-[#EDEBE6] font-mono text-sm leading-relaxed focus:outline-none resize-y">{{ lesson.starter_code }}</textarea>
         </div>
 
-        <div class="px-5 py-4 bg-[#090C12] border-t border-[#232C3F] space-y-2.5">
+        <div class="px-5 py-4 bg-[#0C0C10] border-t border-[#24242D] space-y-2.5">
           <div class="flex items-center justify-between text-xs font-mono">
             <span class="text-slate-400">CONSOLE OUTPUT</span>
             <span id="lesson-status-pill" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold tabular-nums">Ready</span>
@@ -214,7 +214,7 @@
   }
   function formatCleanMarkdown(md) {
     let safe = escapeHtml(md);
-    safe = safe.replace(/```[\w]*\n([\s\S]*?)```/g, '<pre class="p-3.5 rounded-xl bg-[#06080D] border border-[#232C3F] text-[#34D399] font-mono text-xs overflow-x-auto my-2">$1</pre>');
+    safe = safe.replace(/```[\w]*\n([\s\S]*?)```/g, '<pre class="p-3.5 rounded-lg bg-[#070709] border border-[#24242D] text-[#22C55E] font-mono text-xs overflow-x-auto my-2">$1</pre>');
     safe = safe.replace(/^###\s+(.+)$/gm, '<h3 class="font-display text-sm font-bold text-ink pt-1.5">$1</h3>');
     safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-extrabold text-ink">$1</strong>');
     safe = safe.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded-md bg-surface-low border border-stroke font-mono text-xs text-primary font-bold">$1</code>');

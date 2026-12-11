@@ -39,7 +39,7 @@
     const canvas = document.createElement("canvas");
     canvas.width = 680;
     canvas.height = 400;
-    canvas.className = "w-full h-full object-contain rounded-xl bg-[#090C12]";
+    canvas.className = "w-full h-full object-contain rounded-lg bg-[#070709] border border-[#24242D]";
     mount.innerHTML = "";
     mount.appendChild(canvas);
     const ctx = canvas.getContext("2d");
@@ -127,10 +127,10 @@
       requestAnimationFrame(frame);
       if (!visible) return;
       tick++;
-      ctx.fillStyle = "#090C12";
+      ctx.fillStyle = "#070709";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.10)";
+      ctx.strokeStyle = "rgba(255, 92, 40, 0.08)";
       ctx.lineWidth = 1;
       for (let gx = 0; gx < canvas.width; gx += 40) {
         ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
@@ -139,32 +139,32 @@
         ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
       }
 
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+      ctx.strokeStyle = "rgba(255, 92, 40, 0.22)";
       ctx.lineWidth = 18;
       ctx.beginPath(); ctx.moveTo(0, 130); ctx.lineTo(590, 200); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, 270); ctx.lineTo(590, 200); ctx.stroke();
 
       const pulse = 30 + Math.sin(tick * 0.08) * 3;
       const grad = ctx.createRadialGradient(600, 200, 6, 600, 200, pulse + 16);
-      grad.addColorStop(0, "#7DD3FC");
-      grad.addColorStop(0.6, "#38BDF8");
-      grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+      grad.addColorStop(0, "#FFB088");
+      grad.addColorStop(0.55, "#FF5C28");
+      grad.addColorStop(1, "rgba(255, 92, 40, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.arc(600, 200, pulse + 16, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#090C12";
+      ctx.fillStyle = "#070709";
       ctx.font = "bold 12px monospace";
       ctx.textAlign = "center";
       ctx.fillText(`CORE ${coreHp}%`, 600, 204);
 
       const turrets = [{ x: 340, y: 76 }, { x: 340, y: 324 }];
       turrets.forEach((tr) => {
-        ctx.fillStyle = "#181F2F";
+        ctx.fillStyle = "#14141A";
         ctx.beginPath(); ctx.arc(tr.x, tr.y, 20, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#38BDF8";
+        ctx.strokeStyle = "#FF5C28";
         ctx.lineWidth = 3;
         ctx.stroke();
-        ctx.fillStyle = "#34D399";
-        ctx.beginPath(); ctx.arc(tr.x, tr.y, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#EDEBE6";
+        ctx.beginPath(); ctx.arc(tr.x, tr.y, 6, 0, Math.PI * 2); ctx.fill();
       });
 
       if (active) {
@@ -227,7 +227,7 @@
 
       beams = beams.filter((b) => b.life > 0);
       beams.forEach((b) => {
-        ctx.strokeStyle = `rgba(56, 189, 248, ${b.life / 10})`;
+        ctx.strokeStyle = `rgba(255, 92, 40, ${b.life / 10})`;
         ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
         b.life--;
@@ -269,7 +269,7 @@
   }
 
   const FLEX_LEVELS = [
-    { title: "Level 1: Center the Crossing", objective: "Align the sky-blue bridge platform horizontally to the center using justify-content: center.", targetStyle: "justify-content: center; align-items: center;", check: (s) => /justify-content\s*:\s*center/i.test(s), starter: ".bridge-lane {\n  display: flex;\n  /* TODO: Center horizontally with justify-content */\n  align-items: center;\n}" },
+    { title: "Level 1: Center the Crossing", objective: "Align the signal-orange bridge platform horizontally to the center using justify-content: center.", targetStyle: "justify-content: center; align-items: center;", check: (s) => /justify-content\s*:\s*center/i.test(s), starter: ".bridge-lane {\n  display: flex;\n  /* TODO: Center horizontally with justify-content */\n  align-items: center;\n}" },
     { title: "Level 2: Anchor to East Pier", objective: "Push the bridge platform to the far right pier using justify-content: flex-end.", targetStyle: "justify-content: flex-end; align-items: center;", check: (s) => /justify-content\s*:\s*(flex-end|end)/i.test(s), starter: ".bridge-lane {\n  display: flex;\n  justify-content: flex-start;\n  align-items: center;\n}" },
     { title: "Level 3: Twin Span Distribution", objective: "Spread two floating bridge pads evenly to opposite edges using justify-content: space-between.", targetStyle: "justify-content: space-between; align-items: center;", pads: 2, check: (s) => /justify-content\s*:\s*space-between/i.test(s), starter: ".bridge-lane {\n  display: flex;\n  /* TODO: Distribute pads with space-between */\n  align-items: center;\n}" },
     { title: "Level 4: South Canyon Drop", objective: "Align the bridge to the bottom-center of the canyon using align-items: flex-end.", targetStyle: "justify-content: center; align-items: flex-end;", check: (s) => /align-items\s*:\s*(flex-end|end)/i.test(s), starter: ".bridge-lane {\n  display: flex;\n  justify-content: center;\n  align-items: flex-start;\n}" },
@@ -293,23 +293,23 @@
       const lvl = FLEX_LEVELS[levelIdx];
       const pads = lvl.pads || 1;
       const padHtml = Array.from({ length: pads }, (_, i) => `
-        <div class="w-24 h-16 rounded-xl bg-gradient-to-br from-[#38BDF8] to-[#1D4ED8] border border-[#7DD3FC] shadow-lg flex flex-col items-center justify-center text-white font-mono text-xs font-bold transition-all duration-300">
+        <div class="w-24 h-16 rounded-lg bg-gradient-to-br from-[#FF5C28] to-[#C83B12] border border-[#FF9470] shadow-lg flex flex-col items-center justify-center text-[#070709] font-mono text-xs font-extrabold transition-all duration-300">
           <span class="material-symbols-outlined text-[20px]">directions_run</span>
           <span>PAD ${i + 1}</span>
         </div>
       `).join("");
 
       const targetHtml = Array.from({ length: pads }, () => `
-        <div class="w-24 h-16 rounded-xl border-2 border-dashed border-[#FBBF24] bg-[#FBBF24]/15 flex items-center justify-center text-[#FBBF24] font-mono text-[10px] font-bold">
+        <div class="w-24 h-16 rounded-lg border-2 border-dashed border-[#F59E0B] bg-[#F59E0B]/12 flex items-center justify-center text-[#F59E0B] font-mono text-[10px] font-bold">
           TARGET
         </div>
       `).join("");
 
       mount.innerHTML = `
-        <div class="relative w-full h-full min-h-[360px] rounded-xl overflow-hidden bg-[#090C12] border border-[#232C3F] p-6">
-          <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 20px 20px;"></div>
+        <div class="relative w-full h-full min-h-[380px] rounded-lg overflow-hidden bg-[#0B0B0F] border border-[#24242D] p-6">
+          <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#FF5C28 1px, transparent 1px); background-size: 22px 22px;"></div>
           <div id="cq-flex-target-layer" class="absolute inset-6 flex pointer-events-none">${targetHtml}</div>
-          <div id="cq-flex-user-layer" class="relative z-10 w-full h-full min-h-[310px] flex">${padHtml}</div>
+          <div id="cq-flex-user-layer" class="relative z-10 w-full h-full min-h-[330px] flex">${padHtml}</div>
         </div>
       `;
       const targetLayer = mount.querySelector("#cq-flex-target-layer");
@@ -395,24 +395,24 @@
         tableHtml = `
           <div class="overflow-x-auto">
             <table class="w-full text-left font-mono text-xs">
-              <thead class="bg-[#181F2F] text-[#38BDF8]">
+              <thead class="bg-[#16161D] text-[#FF5C28]">
                 <tr>${headers.map((h) => `<th class="px-3 py-2">${escapeHtml(h)}</th>`).join("")}</tr>
               </thead>
-              <tbody class="divide-y divide-[#232C3F] text-slate-200">
-                ${rows.map((r) => `<tr class="hover:bg-[#181F2F]/60">${headers.map((h) => `<td class="px-3 py-2">${escapeHtml(r[h])}</td>`).join("")}</tr>`).join("")}
+              <tbody class="divide-y divide-[#24242D] text-[#EDEBE6]">
+                ${rows.map((r) => `<tr class="hover:bg-[#16161D]/60">${headers.map((h) => `<td class="px-3 py-2">${escapeHtml(r[h])}</td>`).join("")}</tr>`).join("")}
               </tbody>
             </table>
           </div>
         `;
       }
       mount.innerHTML = `
-        <div class="w-full h-full min-h-[360px] rounded-xl bg-[#090C12] border border-[#232C3F] p-4 flex flex-col gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#232C3F]">
-            <span class="font-mono text-xs font-bold text-[#38BDF8]">LIVE SQLITE EVIDENCE LEDGER</span>
-            <span class="font-mono text-[11px] text-[#FBBF24]">Tables: access_logs • evidence_items • students</span>
+        <div class="w-full h-full min-h-[380px] rounded-lg bg-[#0C0C10] border border-[#24242D] p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#24242D]">
+            <span class="font-mono text-xs font-bold text-[#FF5C28]">LIVE SQLITE EVIDENCE LEDGER</span>
+            <span class="font-mono text-[11px] text-[#F59E0B]">Tables: access_logs • evidence_items • students</span>
           </div>
-          <div class="flex-1 rounded-lg bg-[#06080D] border border-[#232C3F] overflow-hidden">${tableHtml}</div>
-          <div class="font-mono text-xs text-[#34D399]">${escapeHtml(statusMsg || "Ready to query.")}</div>
+          <div class="flex-1 rounded-md bg-[#070709] border border-[#24242D] overflow-hidden">${tableHtml}</div>
+          <div class="font-mono text-xs text-[#22C55E]">${escapeHtml(statusMsg || "Ready to query.")}</div>
         </div>
       `;
     }

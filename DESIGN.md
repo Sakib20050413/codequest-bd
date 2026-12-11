@@ -1,45 +1,43 @@
-# CodeQuest Interactive LMS — 2026–2027 Visual & Spatial Design System
+# CodeQuest Interactive LMS — 2026–2027 Design System ("Carbon Studio")
 
-> **Evidence Base:** Synthesized from 115 real active websites (26 interactive LMS platforms, 22 coding games/WebGL worlds, 29 Awwwards 2024–2026 SOTD/SOTM/FWA winners, 21 modern developer tools, and 17 career/credential hubs).
-> **Anti-Slop Contract:** Zero `#F3ECE1` cream copycatting, zero purple-to-cyan AI gradients, zero `#39FF14` matrix green, zero `Inter`-only typography, zero nested `border-2` SaaS card walls, zero primitive orange `ConeGeometry` hazards.
-
----
-
-## 1. Dual Theme Token Architecture ("Polar Blueprint" Light + "Obsidian Telemetry" Dark)
-
-| Semantic Token | Light Mode ("Polar Blueprint") | Light OKLCH | Dark Mode ("Obsidian Telemetry") | Dark OKLCH | Usage |
-|---|---|---|---|---|---|
-| `--bg-canvas` | `#F6F8FB` | `oklch(97.6% 0.006 250)` | `#090C12` | `oklch(14.5% 0.015 260)` | Root viewport & open scrollytelling stage |
-| `--bg-surface` | `#FFFFFF` | `oklch(100% 0 0)` | `#111622` | `oklch(19.5% 0.021 260)` | Studio workspaces, panes, panels |
-| `--bg-elevated` | `#EEF2F7` | `oklch(95.2% 0.010 250)` | `#181F2F` | `oklch(24.0% 0.026 260)` | Modals, command bar, active tabs |
-| `--bg-code` | `#0F172A` | `oklch(20.5% 0.032 255)` | `#06080D` | `oklch(11.5% 0.014 260)` | 10-language IDE & terminal (always dark) |
-| `--border-hairline` | `#DCE3EE` | `oklch(90.5% 0.016 250)` | `#232C3F` | `oklch(29.5% 0.028 260)` | 1px Swiss grid hairlines (never heavy borders) |
-| `--text-primary` | `#0B1220` | `oklch(17.5% 0.028 258)` | `#F1F5F9` | `oklch(96.5% 0.008 250)` | Headings & primary text (`>= 12:1` contrast) |
-| `--text-secondary` | `#475569` | `oklch(44.5% 0.032 255)` | `#94A3B8` | `oklch(71.0% 0.025 255)` | Metadata & labels (`>= 4.8:1` contrast) |
-| `--accent-primary` | `#1D4ED8` | `oklch(49.5% 0.215 262)` | `#38BDF8` | `oklch(76.5% 0.145 230)` | Primary CTAs, focus rings, active telemetry |
-| `--accent-hover` | `#1E40AF` | `oklch(43.0% 0.205 262)` | `#7DD3FC` | `oklch(84.0% 0.115 225)` | Hover/active interactive feedback |
-| `--signal-xp` | `#D97706` | `oklch(67.5% 0.168 64)` | `#FBBF24` | `oklch(82.5% 0.165 80)` | XP counters, streaks, rank badges |
-| `--signal-pass` | `#059669` | `oklch(58.5% 0.155 162)` | `#34D399` | `oklch(78.0% 0.155 162)` | Passing unit tests, unlocked modules |
-| `--signal-fail` | `#DC2626` | `oklch(57.5% 0.215 27)` | `#F87171` | `oklch(70.5% 0.185 24)` | Compiler/runtime errors, lockouts |
+> **Visual Identity:** Teenage Engineering × Nothing Tech × Raycast × Studio 3D Editorial  
+> **Anti-Slop Guarantee:** ZERO generic dark-navy `#090C12` + electric cyan/purple SaaS slop. ZERO cartoon rounded-full candy buttons. ZERO spinning abstract grey circles.
 
 ---
 
-## 2. Typography & Swiss 12-Column Grid
-- **Display:** `Space Grotesk` (`600–700`, `letter-spacing: -0.025em`, `line-height: 1.08`, fluid `clamp()`).
-- **UI & Bilingual Body:** `Plus Jakarta Sans` + `Noto Sans Bengali` (`400–600`, `15–16px`, `line-height: 1.6`, max prose measure `65ch`).
-- **Code & Telemetry:** `JetBrains Mono` with `font-variant-numeric: tabular-nums`.
-- **Grid & Rhythm:** 12-column Swiss grid (`max-width: 1340px`, `24px` gutter desktop, `16px` mobile), strict `8px` spatial spacing multiples, zero horizontal overflow at `360px–390px`.
+## 1. Color Architecture (Dual Theme, WCAG 2.2 AA/AAA Verified)
+
+### Default Mode — **Carbon Obsidian (`html.dark`)**
+| Role | Token | Hex | Contrast / Usage |
+|:---|:---|:---|:---|
+| Primary Canvas | `--cq-surface` | `#070709` | True matte carbon black |
+| Elevated Panel | `--cq-card` | `#0F0F13` | Brushed anodized studio surface |
+| Recessed Bay / IDE | `--cq-low` | `#16161C` | Inset controls, secondary strip |
+| Deep Code Stage | `--cq-ide` | `#0A0A0D` | CodeMirror 5 syntax canvas |
+| Hairline Grid Rule | `--cq-stroke` | `#24242D` | 1px crisp architectural divider |
+| Primary Ink | `--cq-ink` | `#EDEBE6` | Sculptural warm bone ivory (`16.8:1`) |
+| Secondary Ink | `--cq-muted` | `#A1A1AA` | Brushed titanium gray (`7.4:1`) |
+| Subtle Telemetry | `--cq-subtle` | `#71717A` | Coordinates & labels (`4.6:1`) |
+| **Focal Hardware Accent** | `--cq-primary` | `#FF5C28` | **Signal Hardware Orange** (CTAs, active switches, 3D rim light) |
+| Signal Amber (XP/Streak) | `--cq-secondary` | `#F59E0B` | Telemetry amber badges |
+| Phosphor Pass | `--cq-pass` | `#22C55E` | Verified test pass, online pulse |
+| Signal Fail | `--cq-fail` | `#EF4444` | Errors, shield damage |
+
+### Day Mode Toggle — **Alabaster Hardware Studio (`:root`)**
+| Role | Token | Hex |
+|:---|:---|:---|
+| Paper Canvas | `--cq-surface` | `#F2F0EB` |
+| Elevated Card | `--cq-card` | `#FFFFFF` |
+| Recessed Surface | `--cq-low` | `#E8E5DE` |
+| Hairline Border | `--cq-stroke` | `#D6D2C9` |
+| Carbon Ink | `--cq-ink` | `#0C0C0E` |
+| Hardware Vermilion CTA | `--cq-primary` | `#D94616` (`4.7:1` white text) |
 
 ---
 
-## 3. Spatial 3D Scroll Choreography & Performance Guardrails
-- **Smooth Scroll:** `Lenis` (`smoothTouch: false` so mobile stays native) synchronized with `GSAP ScrollTrigger` (`gsap.ticker.lagSmoothing(0)`).
-- **WebGL2 PBR Rig:** `THREE.ACESFilmicToneMapping` (`exposure: 1.08`), `PCFSoftShadowMap`, 3-point Cool Key (`#E0F2FE`) + Warm Amber Rim (`#FCD34D`) + Sky/Cobalt Fill.
-- **Blender 5.3 Sculpted Assets (`static/models/`):** `hero_orbital_core.glb`, `mars_rover.glb`, `cyber_drone.glb`, `beacon_crystal.glb`, `mars_crater_hazard.glb`, `drone_skyway_ring.glb`, `skyline_relay_tower.glb`.
-- **Hard 60 FPS Guardrails:** `renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2))`, `IntersectionObserver` pausing `requestAnimationFrame` when off-screen, and `prefers-reduced-motion: reduce` static fallback.
-
----
-
-## 4. Accessibility & Behavioral Laws
-- **WCAG 2.2 AA:** `>= 4.5:1` text contrast, `>= 44×44px` mobile touch targets, `:focus-visible` `2px` offset ring, `scroll-margin-top` for sticky headers, semantic HTML landmarks.
-- **UX Laws Applied:** Fitts's Law, Hick's Law (`5` top nav links), Jakob's Law (`Ctrl+K`, `Ctrl+Enter`), Zeigarnik Effect (completion rings & unlocked module matrix), Peak-End Rule (tactile pass celebrations & verified credentials), Doherty Threshold (`< 400ms` optimistic UI).
+## 2. Typography & Motion Grammar
+- **Display:** `Space Grotesk` (`700`, tight tracking `-0.035em`, dramatic `clamp(2.8rem, 6vw, 5.2rem)` scale)
+- **UI & Bilingual Body:** `Plus Jakarta Sans` + `Noto Sans Bengali`
+- **Telemetry & Code:** `JetBrains Mono` (`tabular-nums`)
+- **3D Engine Standard:** Three.js `0.170.0` native ESM `<script type="importmap">` + `RoomEnvironment` PBR IBL + `PCFSoftShadowMap` + sculptural Blender 5.3 `coding_workstation_hero.glb` + live `CanvasTexture` monitor code + Lenis + GSAP ScrollTrigger camera choreography.
+- **Game Engine Standard:** Full-Viewport `calc(100vh - 64px)` atmospheric 3D/2D world (Martian canyon terrain / Cyber skyline / bloom glow / cast shadows) + translucent collapsible **CodeMirror 5 syntax-highlighted code drawer** + floating top telemetry HUD.

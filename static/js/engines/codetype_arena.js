@@ -61,21 +61,21 @@
 
     mount.innerHTML = `
       <div class="w-full flex flex-col gap-4">
-        <div class="relative rounded-2xl overflow-hidden bg-[#0b1324] border border-slate-700">
+        <div class="relative rounded-lg overflow-hidden bg-[#070709] border border-[#24242D]">
           <canvas id="cq-type-canvas" width="680" height="140" class="w-full h-[140px] block"></canvas>
           <div class="absolute top-3 left-3 flex items-center gap-2">
-            <span id="cq-type-wpm" class="px-2.5 py-1 rounded-full bg-slate-900/90 text-[#6ffbbe] font-mono text-xs font-bold border border-emerald-500/40">0 WPM</span>
-            <span id="cq-type-acc" class="px-2.5 py-1 rounded-full bg-slate-900/90 text-sky-300 font-mono text-xs font-bold border border-sky-500/40">100% ACC</span>
-            <span id="cq-type-combo" class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 font-mono text-xs font-bold border border-amber-400/40">1x COMBO</span>
+            <span id="cq-type-wpm" class="px-2.5 py-1 rounded-md bg-[#0F0F13]/95 text-[#FF5C28] font-mono text-xs font-bold border border-[#FF5C28]/40">0 WPM</span>
+            <span id="cq-type-acc" class="px-2.5 py-1 rounded-md bg-[#0F0F13]/95 text-[#22C55E] font-mono text-xs font-bold border border-[#22C55E]/40">100% ACC</span>
+            <span id="cq-type-combo" class="px-2.5 py-1 rounded-md bg-[#F59E0B]/15 text-[#F59E0B] font-mono text-xs font-bold border border-[#F59E0B]/40">1x COMBO</span>
           </div>
-          <div class="absolute bottom-2 left-3 right-3 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-            <div id="cq-type-bar" class="h-full bg-gradient-to-r from-[#10b981] to-[#fea619] transition-all duration-150" style="width:0%"></div>
+          <div class="absolute bottom-2 left-3 right-3 h-1.5 rounded-full bg-[#1C1C24] overflow-hidden">
+            <div id="cq-type-bar" class="h-full bg-gradient-to-r from-[#FF5C28] to-[#F59E0B] transition-all duration-150" style="width:0%"></div>
           </div>
         </div>
 
-        <div id="cq-type-display" class="p-5 rounded-2xl bg-[#111827] border-2 border-slate-700 font-mono text-base leading-8 tracking-wide whitespace-pre-wrap select-none cursor-text min-h-[130px]"></div>
+        <div id="cq-type-display" class="p-5 rounded-lg bg-[#08080B] border border-[#24242D] font-mono text-base leading-8 tracking-wide whitespace-pre-wrap select-none cursor-text min-h-[130px]"></div>
 
-        <textarea id="cq-type-input" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Click here and start typing the code above to ignite thrusters..." class="w-full p-3.5 rounded-xl bg-white border-2 border-[#bbcabf] focus:border-[#006c49] focus:outline-none font-mono text-sm text-[#0b1c30]"></textarea>
+        <textarea id="cq-type-input" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Click here and start typing the code above to ignite thrusters..." class="w-full p-3.5 rounded-lg bg-[#0F0F13] border border-[#24242D] focus:border-[#FF5C28] focus:outline-none font-mono text-sm text-[#EDEBE6] placeholder:text-[#6B6B76]"></textarea>
       </div>
     `;
 
@@ -101,14 +101,14 @@
         const shown = ch === "\n" ? "↵\n" : escapeHtml(ch);
         if (i < typed.length) {
           if (typed[i] === ch) {
-            html += `<span class="text-[#4edea3] font-bold">${shown}</span>`;
+            html += `<span class="text-[#22C55E] font-bold">${shown}</span>`;
           } else {
             html += `<span class="bg-red-500/80 text-white rounded px-0.5">${shown}</span>`;
           }
         } else if (i === typed.length) {
-          html += `<span class="bg-[#fea619] text-[#0b1c30] font-bold rounded px-0.5">${shown}</span>`;
+          html += `<span class="bg-[#FF5C28] text-[#070709] font-bold rounded px-0.5">${shown}</span>`;
         } else {
-          html += `<span class="text-slate-400">${shown}</span>`;
+          html += `<span class="text-[#71717A]">${shown}</span>`;
         }
       }
       disp.innerHTML = html;
@@ -189,7 +189,7 @@
     // Starship Velocity Canvas Loop
     function drawTrack() {
       requestAnimationFrame(drawTrack);
-      ctx.fillStyle = "#0b1324";
+      ctx.fillStyle = "#070709";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       const speedBoost = 1 + boostGlow * 6 + Math.min(4, combo * 0.12);
@@ -198,7 +198,7 @@
       stars.forEach((s) => {
         s.x -= s.sp * speedBoost;
         if (s.x < 0) { s.x = canvas.width; s.y = Math.random() * canvas.height; }
-        ctx.fillStyle = boostGlow > 0.3 ? "#6ffbbe" : "rgba(148,163,184,0.6)";
+        ctx.fillStyle = boostGlow > 0.3 ? "#FF5C28" : "rgba(154,154,166,0.45)";
         ctx.fillRect(s.x, s.y, 4 + speedBoost * 2.5, 2);
       });
 
@@ -207,7 +207,7 @@
       const shipY = 76;
 
       // Thruster flame
-      ctx.fillStyle = "#fea619";
+      ctx.fillStyle = "#F59E0B";
       ctx.beginPath();
       ctx.moveTo(shipX - 18, shipY - 7);
       ctx.lineTo(shipX - 34 - boostGlow * 28, shipY);
@@ -215,8 +215,8 @@
       ctx.closePath();
       ctx.fill();
 
-      // Sleek vector starship
-      ctx.fillStyle = "#10b981";
+      // Sleek Carbon-Signal starship
+      ctx.fillStyle = "#FF5C28";
       ctx.beginPath();
       ctx.moveTo(shipX + 24, shipY);
       ctx.lineTo(shipX - 16, shipY - 13);
@@ -224,7 +224,7 @@
       ctx.lineTo(shipX - 16, shipY + 13);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#EDEBE6";
       ctx.beginPath();
       ctx.arc(shipX + 2, shipY, 4, 0, Math.PI * 2);
       ctx.fill();

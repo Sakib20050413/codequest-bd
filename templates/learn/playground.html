@@ -59,9 +59,9 @@
           <button type="button" id="pg-reset-btn" class="text-xs font-bold text-ink-muted hover:text-primary">Reset</button>
         </div>
       </div>
-      <div class="bg-[#06080D] p-4">
+      <div class="bg-[#070709] p-4">
         <label for="pg-editor" class="sr-only">Polyglot code editor</label>
-        <textarea id="pg-editor" rows="16" spellcheck="false" class="w-full bg-transparent text-[#F1F5F9] font-mono text-sm leading-relaxed focus:outline-none resize-y"></textarea>
+        <textarea id="pg-editor" rows="16" spellcheck="false" class="w-full bg-transparent text-[#EDEBE6] font-mono text-sm leading-relaxed focus:outline-none resize-y"></textarea>
       </div>
     </div>
 
@@ -71,7 +71,7 @@
           <span class="font-mono text-xs font-bold text-ink">Execution Console (stdout / stderr)</span>
           <span id="pg-runtime" class="font-mono text-xs text-primary font-bold tabular-nums">Ready</span>
         </div>
-        <pre id="pg-output" class="flex-1 p-5 bg-[#06080D] text-[#34D399] font-mono text-xs leading-relaxed whitespace-pre-wrap overflow-auto min-h-[260px]">Select any of the 10 languages and click Run Code (Ctrl+Enter).</pre>
+        <pre id="pg-output" class="flex-1 p-5 bg-[#070709] text-[#22C55E] font-mono text-xs leading-relaxed whitespace-pre-wrap overflow-auto min-h-[260px]">Select any of the 10 languages and click Run Code (Ctrl+Enter).</pre>
         <iframe id="pg-html-preview" title="Live HTML Preview" sandbox="allow-scripts" class="hidden w-full h-72 bg-white border-t border-stroke"></iframe>
       </div>
 
@@ -96,7 +96,7 @@
     python: { file: "main.py", badge: "Browser WASM (Pyodide)", code: '# Real Python 3.12 running directly in your browser via WebAssembly!\ndef shortest_path_steps(nodes):\n    return [f"Sector {n} -> Verified" for n in nodes]\n\nscores = [78, 84, 92, 96]\nprint("Path:", " | ".join(shortest_path_steps(["A", "B", "D"])))\nprint(f"Average Score: {sum(scores)/len(scores):.1f} | Top: {max(scores)}")' },
     javascript: { file: "app.js", badge: "Browser Web Worker", code: '// Real ES2024 JavaScript inside an isolated Web Worker\nconst missions = [\n  { name: "Mars Rover 3D", xp: 120 },\n  { name: "Drone Skyway 3D", xp: 130 },\n  { name: "SQL Detective", xp: 120 }\n];\nconst total = missions.reduce((sum, m) => sum + m.xp, 0);\nmissions.forEach((m, i) => console.log(`${i + 1}. ${m.name} (+${m.xp} XP)`));\nconsole.log("Total Available XP:", total);' },
     sql: { file: "query.sql", badge: "Browser WASM (sql.js)", code: '-- Real SQLite engine running directly in your browser!\nSELECT student_id, name, department, cgpa, xp\nFROM students\nWHERE xp >= 1800\nORDER BY xp DESC;' },
-    html: { file: "index.html", badge: "Live Sandboxed Iframe", code: '<div style="font-family:Plus Jakarta Sans,sans-serif;padding:24px;background:linear-gradient(135deg,#090C12,#1D4ED8);color:#fff;border-radius:16px;text-align:center;">\n  <h2 style="margin:0 0 8px;font-size:20px;">HTML5 &amp; CSS3 Live Studio</h2>\n  <p style="margin:0;opacity:.9;font-size:14px;">Edit markup or Flexbox styles and click Run Code to preview instantly.</p>\n</div>' },
+    html: { file: "index.html", badge: "Live Sandboxed Iframe", code: '<div style="font-family:Plus Jakarta Sans,sans-serif;padding:24px;background:linear-gradient(135deg,#070709,#D94616);color:#EDEBE6;border-radius:10px;text-align:center;">\n  <h2 style="margin:0 0 8px;font-size:20px;">HTML5 &amp; CSS3 Live Studio</h2>\n  <p style="margin:0;opacity:.9;font-size:14px;">Edit markup or Flexbox styles and click Run Code to preview instantly.</p>\n</div>' },
     c: { file: "main.c", badge: "Live Cloud Compiler (GCC 14)", code: '#include <stdio.h>\n\nint main() {\n    int sum = 0;\n    for (int i = 1; i <= 5; i++) {\n        sum += i * i;\n        printf("Step %d -> Running Sum = %d\\n", i, sum);\n    }\n    return 0;\n}' },
     cpp: { file: "main.cpp", badge: "Live Cloud Compiler (G++ 14)", code: '#include <iostream>\n#include <vector>\n#include <numeric>\nusing namespace std;\n\nint main() {\n    vector<int> xp = {120, 150, 200, 180};\n    int total = accumulate(xp.begin(), xp.end(), 0);\n    cout << "C++20 STL Vector Sum = " << total << " XP\\n";\n    return 0;\n}' },
     rust: { file: "main.rs", badge: "Live Cloud Compiler (Rust 1.85)", code: 'fn main() {\n    let checkpoints = [10, 20, 30, 40];\n    let total: i32 = checkpoints.iter().sum();\n    for (idx, val) in checkpoints.iter().enumerate() {\n        println!("Sector {} power: {} kW", idx + 1, val);\n    }\n    println!("Total Safe Output: {} kW", total);\n}' },

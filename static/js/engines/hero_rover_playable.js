@@ -800,7 +800,7 @@
       roverTrim: "#475569",
       roverGold: "#f59e0b",
       roverSolar: "#0369a1",
-      roverSolarLine: "#38bdf8",
+      roverSolarLine: "#ff5c28",
       roverWheel: "#0f172a",
       lidarFill: "rgba(16, 185, 129, 0.22)",
       lidarStroke: "rgba(5, 150, 105, 0.75)",
@@ -1208,7 +1208,7 @@
 
     // Outer frame border
     drawRoundedRect(ctx, 20, 20, 1160, 590, 24);
-    ctx.strokeStyle = checks.beaconReached ? "rgba(52, 211, 153, 0.5)" : "rgba(56, 189, 248, 0.4)";
+    ctx.strokeStyle = checks.beaconReached ? "rgba(34, 197, 94, 0.5)" : "rgba(255, 92, 40, 0.45)";
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -1219,12 +1219,12 @@
 
     const badgeLabel = checks.beaconReached ? "MISSION CLEARED • MARS SECTOR 7G" : "ROVER TELEMETRY REPLAY • SECTOR 7G";
     drawRoundedRect(ctx, 255, 44, 415, 34, 17);
-    ctx.fillStyle = checks.beaconReached ? "rgba(16, 185, 129, 0.2)" : "rgba(56, 189, 248, 0.2)";
+    ctx.fillStyle = checks.beaconReached ? "rgba(34, 197, 94, 0.2)" : "rgba(255, 92, 40, 0.2)";
     ctx.fill();
-    ctx.strokeStyle = checks.beaconReached ? "#34d399" : "#38bdf8";
+    ctx.strokeStyle = checks.beaconReached ? "#22c55e" : "#ff5c28";
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.fillStyle = checks.beaconReached ? "#6ffbbe" : "#7dd3fc";
+    ctx.fillStyle = checks.beaconReached ? "#6ffbbe" : "#ffb088";
     ctx.font = '700 13px "JetBrains Mono", monospace';
     ctx.fillText(badgeLabel, 275, 66);
 

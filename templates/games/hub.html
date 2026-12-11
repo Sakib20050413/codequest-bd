@@ -1,77 +1,93 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Curated 6-Game 2D &amp; 3D Studio — CodeQuest LMS{% endblock %}
+{% block title %}6 Full-Viewport 3D &amp; 2D Coding Studios — CodeQuest{% endblock %}
 
 {% block content %}
-<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-10">
-  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<section class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-10">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-stroke">
     <div class="space-y-2">
-      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-soft text-primary-deep text-xs font-extrabold">
-        <span class="material-symbols-outlined text-[15px]">stadia_controller</span>
-        <span>Curated 6-Game 2D &amp; 3D Studio</span>
+      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-primary-soft text-primary font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
+        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+        <span>Full-Viewport Game Engine Arenas</span>
       </span>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">Master Logic Through Interactive Worlds</h1>
-      <p class="text-base text-ink-muted max-w-2xl">
-        Six handcrafted 2D and 3D coding studios, each featuring <strong>6 progressive levels ({{ total_levels }} playable challenges)</strong>, sculpted Blender PBR models, and real-time code verification.
+      <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ink">Master Logic Inside Live 3D &amp; 2D Worlds</h1>
+      <p class="text-sm sm:text-base text-ink-muted max-w-2xl">
+        Six full-screen atmospheric studios featuring <strong>{{ total_levels }} real coding puzzles</strong>, CodeMirror syntax editors, sculpted Blender PBR worlds, and live telemetry verification.
       </p>
     </div>
 
-    <div class="flex items-center gap-3 shrink-0">
-      <div class="stitch-card px-4 py-2.5 flex items-center gap-2.5">
-        <span class="w-8 h-8 rounded-full bg-secondary-soft text-secondary flex items-center justify-center">
-          <span class="material-symbols-outlined text-[18px]">stars</span>
-        </span>
-        <div>
-          <p class="text-sm font-extrabold text-ink leading-none">{{ total_levels }} Total Levels</p>
-          <p class="text-[11px] font-semibold text-ink-subtle mt-0.5">{{ total_games_count }} Flagship Studios</p>
-        </div>
+    <div class="cq-panel px-4 py-3 flex items-center gap-3 shrink-0 font-mono">
+      <span class="w-9 h-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-[20px]">stadia_controller</span>
+      </span>
+      <div>
+        <p class="text-sm font-bold text-ink leading-none">{{ total_levels }} PUZZLES</p>
+        <p class="text-[11px] text-ink-subtle mt-1">{{ total_games_count }} STUDIOS</p>
       </div>
     </div>
   </div>
 
-  <!-- Clean 3x2 Stitch V2 Flagship Studio Grid -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  <!-- Asymmetric Bento Studio Grid (Row 1: 7/5 3D Cinema | Row 2: 4x Precision Arenas) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
     {% for g in games %}
-    <article class="stitch-card stitch-card-hover cq-tilt-card overflow-hidden flex flex-col justify-between group" data-cq-reveal>
-      <div class="relative h-44 bg-[#06080D] overflow-hidden border-b border-stroke">
-        {% if g.engine_type == "rover_3d" %}
-          <img src="{% static 'img/games/rover_3d.jpg' %}" alt="Mars Rover 3D Pathfinder Blender PBR render" class="w-full h-full object-cover" />
-        {% elif g.engine_type == "drone_3d" %}
-          <img src="{% static 'img/games/drone_3d.jpg' %}" alt="Autonomous Drone 3D Skyway Blender PBR render" class="w-full h-full object-cover" />
-        {% elif g.engine_type == "flexbox_2d" %}
-          <img src="{% static 'img/games/flexbox_2d.jpg' %}" alt="Flexbox and Grid Bridge Architect studio artwork" class="w-full h-full object-cover" />
-        {% elif g.engine_type == "circuit_2d" %}
-          <img src="{% static 'img/games/circuit_2d.jpg' %}" alt="Signal Tower Defense 2D radar studio artwork" class="w-full h-full object-cover" />
-        {% elif g.engine_type == "sql_detective" %}
-          <img src="{% static 'img/games/sql_detective.jpg' %}" alt="SQL Crime Scene Detective relational studio artwork" class="w-full h-full object-cover" />
-        {% else %}
-          <img src="{% static 'img/games/codetype.jpg' %}" alt="CodeType Velocity Arena starship thruster artwork" class="w-full h-full object-cover" />
-        {% endif %}
-        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#090C12]/85 backdrop-blur-md border border-white/10 text-[#F1F5F9] font-mono text-[11px] font-bold shadow-sm">
-          {{ g.total_levels }} Levels
-        </span>
-        <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-[#090C12]/85 backdrop-blur-md border border-[#FBBF24]/40 text-[#FBBF24] font-mono text-[11px] font-bold shadow-sm">
-          +{{ g.xp_per_win }} XP
-        </span>
-      </div>
-
-      <div class="p-6 flex-1 flex flex-col justify-between gap-5">
-        <div class="space-y-2">
-          <span class="text-xs font-extrabold text-primary uppercase tracking-wide">{{ g.category }}</span>
-          <h2 class="text-xl font-extrabold text-ink">{{ g.title }}</h2>
-          <p class="text-sm text-ink-muted leading-relaxed">{{ g.description }}</p>
+      {% if forloop.counter <= 2 %}
+      <article class="{% if forloop.counter == 1 %}lg:col-span-7{% else %}lg:col-span-5{% endif %} cq-panel cq-panel-hover cq-tilt-card overflow-hidden flex flex-col justify-between group">
+        <div class="relative h-56 sm:h-64 bg-[#070709] overflow-hidden border-b border-stroke">
+          {% if g.engine_type == "rover_3d" %}
+            <img src="{% static 'img/games/rover_3d.jpg' %}?v=3" alt="{{ g.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+          {% else %}
+            <img src="{% static 'img/games/drone_3d.jpg' %}?v=3" alt="{{ g.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+          {% endif %}
+          <div class="absolute inset-0 bg-gradient-to-t from-[#070709]/85 via-transparent to-transparent"></div>
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#070709]/85 border border-stroke text-[#EDEBE6] font-mono text-[11px] font-bold">{{ g.total_levels }} LEVELS</span>
+          <span class="absolute top-3 right-3 px-2.5 py-1 rounded bg-[#070709]/85 border border-primary/50 text-primary font-mono text-[11px] font-bold">+{{ g.xp_per_win }} XP</span>
         </div>
-
-        <div class="pt-4 border-t border-stroke flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-ink-subtle">{{ g.difficulty }}</span>
-          <a href="{% url 'game_play' g.slug %}" class="btn-stitch-primary px-5 py-2 min-h-[40px] rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-            <span>Launch Studio</span>
-          </a>
+        <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+          <div class="space-y-2">
+            <span class="font-mono text-[11px] font-bold text-primary uppercase tracking-wider">{{ g.category }}</span>
+            <h2 class="font-display text-2xl font-bold text-ink">{{ g.title }}</h2>
+            <p class="text-sm text-ink-muted leading-relaxed">{{ g.description }}</p>
+          </div>
+          <div class="pt-4 border-t border-stroke flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-bold text-ink-subtle">{{ g.difficulty }}</span>
+            <a href="{% url 'game_play' g.slug %}" class="btn-cq-primary px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+              <span>Launch 3D Engine</span>
+            </a>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+    {% for g in games %}
+      {% if forloop.counter > 2 %}
+      <article class="cq-panel cq-panel-hover cq-tilt-card overflow-hidden flex flex-col justify-between group">
+        <div class="relative h-40 bg-[#070709] overflow-hidden border-b border-stroke">
+          {% if g.engine_type == "flexbox_2d" %}
+            <img src="{% static 'img/games/flexbox_2d.jpg' %}?v=3" alt="{{ g.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          {% elif g.engine_type == "circuit_2d" %}
+            <img src="{% static 'img/games/circuit_2d.jpg' %}?v=3" alt="{{ g.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          {% elif g.engine_type == "sql_detective" %}
+            <img src="{% static 'img/games/sql_detective.jpg' %}?v=3" alt="{{ g.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          {% else %}
+            <img src="{% static 'img/games/codetype.jpg' %}?v=3" alt="{{ g.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          {% endif %}
+          <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-[#070709]/85 border border-stroke text-[#F59E0B] font-mono text-[10px] font-bold">+{{ g.xp_per_win }} XP</span>
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="font-mono text-[10px] font-bold text-primary uppercase tracking-wider">{{ g.total_levels }} Stages &bull; {{ g.difficulty }}</span>
+            <h2 class="font-display text-lg font-bold text-ink">{{ g.title }}</h2>
+            <p class="text-xs text-ink-muted leading-relaxed">{{ g.description }}</p>
+          </div>
+          <a href="{% url 'game_play' g.slug %}" class="btn-cq-secondary w-full py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-center">Launch Studio &rarr;</a>
+        </div>
+      </article>
+      {% endif %}
     {% endfor %}
   </div>
 </section>

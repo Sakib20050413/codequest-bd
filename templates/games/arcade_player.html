@@ -1,79 +1,102 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}{{ game.title }} — Interactive Studio — CodeQuest LMS{% endblock %}
+{% block title %}{{ game.title }} — Full-Viewport Studio — CodeQuest{% endblock %}
+{% block main_padding %}pb-16 md:pb-0{% endblock %}
+{% block global_footer %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+<style>
+  .CodeMirror {
+    height: 100%;
+    background: #08080B !important;
+    color: #EDEBE6 !important;
+    font-family: "JetBrains Mono", Consolas, monospace !important;
+    font-size: 13px !important;
+    line-height: 1.65 !important;
+    padding: 8px 0;
+  }
+  .CodeMirror-gutters { background: #0B0B0F !important; border-right: 1px solid #24242D !important; }
+  .CodeMirror-linenumber { color: #52525B !important; }
+  .CodeMirror-cursor { border-left: 2px solid #FF5C28 !important; }
+  .cm-s-default .cm-keyword { color: #FF5C28 !important; font-weight: 700; }
+  .cm-s-default .cm-property, .cm-s-default .cm-attribute { color: #F59E0B !important; }
+  .cm-s-default .cm-comment { color: #71717A !important; font-style: italic; }
+  .cm-s-default .cm-number { color: #22C55E !important; }
+  .cm-s-default .cm-string { color: #4ADE80 !important; }
+</style>
+{% endblock %}
 
 {% block content %}
-<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-6">
-  <!-- Clean Top Game Header -->
-  <div class="stitch-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3 min-w-0">
-      <a href="{% url 'games_hub' %}" class="px-3 py-1.5 rounded-full bg-surface-low hover:bg-primary-soft text-xs font-bold text-ink inline-flex items-center gap-1 shrink-0">
-        <span class="material-symbols-outlined text-[16px]">arrow_back</span> All 6 Games
+<!-- FULL-VIEWPORT CINEMATIC 2D / CSS / SQL / TYPING GAME STUDIO -->
+<section class="w-full min-h-[calc(100vh-64px)] lg:h-[calc(100vh-64px)] flex flex-col bg-[#070709] text-[#EDEBE6] overflow-x-hidden">
+  <!-- Minimal Top Telemetry Bar -->
+  <div class="px-4 py-2.5 bg-[#0F0F13] border-b border-stroke flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <a href="{% url 'games_hub' %}" class="px-2.5 py-1 rounded-md bg-surface-low hover:bg-primary-soft font-mono text-[11px] font-bold text-ink inline-flex items-center gap-1 shrink-0">
+        <span class="material-symbols-outlined text-[15px]">arrow_back</span> Arena
       </a>
-      <h1 class="text-base sm:text-lg font-extrabold text-ink truncate">{{ game.title }}</h1>
-      <span id="g2d-step" class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary-deep font-mono text-xs font-bold shrink-0">Stage 1 / 6</span>
+      <h1 class="font-display text-sm sm:text-base font-bold text-ink truncate">{{ game.title }}</h1>
+      <span id="g2d-step" class="px-2 py-0.5 rounded bg-primary-soft text-primary font-mono text-[11px] font-bold shrink-0">STAGE 1/6</span>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <select id="g2d-level-select" aria-label="Select level" class="px-3 py-1.5 rounded-full bg-surface border border-stroke text-xs font-bold text-ink"></select>
-      <button type="button" id="g2d-reset" class="px-3 py-1.5 rounded-full bg-surface-low text-xs font-bold text-ink">Reset</button>
-      <button type="button" id="g2d-next" class="btn-stitch-primary px-4 py-1.5 rounded-full text-xs font-extrabold">Next Level →</button>
-      <select aria-label="Switch studio" onchange="if(this.value) window.location.href=this.value" class="px-3 py-1.5 rounded-full bg-surface-card border border-stroke text-xs font-bold text-primary">
+      <select id="g2d-level-select" aria-label="Select level" class="px-2.5 py-1 rounded-md bg-[#0A0A0E] border border-stroke font-mono text-[11px] font-bold text-[#EDEBE6]"></select>
+      <button type="button" id="g2d-reset" class="px-2.5 py-1 rounded-md bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary">Reset</button>
+      <select aria-label="Switch studio" onchange="if(this.value) window.location.href=this.value" class="hidden sm:block px-2.5 py-1 rounded-md bg-[#0A0A0E] border border-stroke font-mono text-[11px] font-bold text-primary">
         {% for g in all_games %}
         <option value="{% url 'game_play' g.slug %}" {% if g.slug == game.slug %}selected{% endif %}>{{ g.title }}</option>
         {% endfor %}
       </select>
+      <button type="button" id="g2d-next" class="btn-cq-primary px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider">Next &rarr;</button>
     </div>
   </div>
 
   {% if game.engine_type == "codetype" %}
-  <!-- Full-Width Focused CodeType Velocity Arena (Zero Distraction!) -->
-  <div class="stitch-card p-6 space-y-4">
+  <!-- Full-Viewport CodeType Velocity Studio -->
+  <div class="flex-1 max-w-5xl w-full mx-auto p-5 sm:p-8 flex flex-col justify-center gap-5">
     <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stroke">
       <div>
-        <h2 id="g2d-level-title" class="text-lg font-extrabold text-ink">Stage 1</h2>
+        <h2 id="g2d-level-title" class="font-display text-xl font-bold text-ink">Stage 1</h2>
         <p id="g2d-objective" class="text-sm text-ink-muted"></p>
       </div>
-      <span class="px-3 py-1 rounded-full bg-secondary-soft text-[#78350f] font-mono text-xs font-extrabold">+{{ game.xp_per_win }} XP / Stage</span>
+      <span class="px-3 py-1 rounded-md bg-secondary-soft text-secondary font-mono text-xs font-bold">+{{ game.xp_per_win }} XP / STAGE</span>
     </div>
-    <div id="g2d-mount"></div>
-    <div id="g2d-output" class="font-mono text-xs font-bold text-primary bg-surface-low px-4 py-2.5 rounded-xl">Ready to type!</div>
+    <div id="g2d-mount" class="cq-panel p-6"></div>
+    <div id="g2d-output" class="font-mono text-xs font-bold text-[#22C55E] bg-[#0F0F13] border border-stroke px-4 py-3 rounded-lg">READY // Start typing to ignite plasma thrusters.</div>
   </div>
   {% else %}
-  <!-- Clean 2-Column 2D Studio: Visual Stage (7 Cols) + Code Editor (5 Cols) -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <div class="lg:col-span-7">
-      <div class="stitch-card overflow-hidden">
-        <div class="px-5 py-3 bg-surface-low border-b border-stroke flex items-center justify-between">
-          <div>
-            <h2 id="g2d-level-title" class="text-sm font-extrabold text-ink">Level 1</h2>
-            <p id="g2d-objective" class="text-xs text-ink-muted"></p>
-          </div>
-          <span class="px-2.5 py-1 rounded-full bg-primary-soft text-primary-deep font-mono text-xs font-extrabold">+{{ game.xp_per_win }} XP</span>
+  <!-- Full-Height Split Engine Studio: Translucent CodeMirror IDE Left (440px) + Full Atmospheric Stage Right -->
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 overflow-hidden">
+    <!-- Left Docked CodeMirror IDE Panel -->
+    <div class="lg:col-span-5 xl:col-span-4 flex flex-col border-b lg:border-b-0 lg:border-r border-stroke bg-[#0C0C10] min-h-[380px]">
+      <div class="px-4 py-3 border-b border-stroke space-y-1 shrink-0">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-primary">{{ game.category }}</span>
+          <span class="font-mono text-[11px] font-bold text-secondary">+{{ game.xp_per_win }} XP</span>
         </div>
-        <div id="g2d-mount" class="p-3 bg-[#0b1324] min-h-[380px] flex items-center justify-center"></div>
+        <h2 id="g2d-level-title" class="font-display text-base font-bold text-ink">Level 1</h2>
+        <p id="g2d-objective" class="text-xs text-ink-muted leading-relaxed"></p>
+      </div>
+
+      <div class="flex-1 min-h-[200px] bg-[#08080B] relative overflow-hidden">
+        <label for="g2d-editor" class="sr-only">Game code editor</label>
+        <textarea id="g2d-editor" rows="11" spellcheck="false" class="w-full h-full bg-[#08080B] text-[#EDEBE6] font-mono text-xs p-4 focus:outline-none resize-none"></textarea>
+      </div>
+
+      <div class="px-4 py-3 bg-[#0C0C10] border-t border-stroke space-y-2.5 shrink-0">
+        <pre id="g2d-output" class="font-mono text-[11px] text-[#22C55E] bg-[#070709] border border-stroke rounded-md p-2.5 whitespace-pre-wrap max-h-28 overflow-y-auto">READY // Edit code and click Run &amp; Verify.</pre>
+        <button type="button" id="g2d-run" class="btn-cq-primary w-full py-2.5 font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-[17px]">play_arrow</span>
+          <span>Run &amp; Verify (Ctrl+Enter)</span>
+        </button>
       </div>
     </div>
 
-    <div class="lg:col-span-5">
-      <div class="stitch-card overflow-hidden">
-        <div class="px-5 py-3 bg-surface-low border-b border-stroke flex items-center justify-between">
-          <span class="font-mono text-xs font-bold text-ink">Interactive Solution Editor</span>
-          <span class="text-xs font-bold text-primary">{{ game.category }}</span>
-        </div>
-        <div class="bg-[#0f172a] p-4">
-          <label for="g2d-editor" class="sr-only">Game code editor</label>
-          <textarea id="g2d-editor" rows="11" spellcheck="false" class="w-full bg-transparent text-[#f8fafc] font-mono text-sm leading-relaxed focus:outline-none resize-none"></textarea>
-        </div>
-        <div class="px-5 py-3.5 bg-[#090f1d] border-t border-slate-800 space-y-3">
-          <pre id="g2d-output" class="font-mono text-xs text-[#6ffbbe] whitespace-pre-wrap max-h-36 overflow-y-auto">Ready.</pre>
-          <button type="button" id="g2d-run" class="btn-stitch-primary w-full py-3 rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2">
-            <span class="material-symbols-outlined text-[20px]">play_arrow</span>
-            <span>Run &amp; Verify</span>
-          </button>
-        </div>
-      </div>
+    <!-- Right Full-Bleed Live Game Viewport -->
+    <div class="lg:col-span-7 xl:col-span-8 bg-[#070709] p-4 sm:p-6 flex items-center justify-center overflow-auto">
+      <div id="g2d-mount" class="w-full max-w-4xl min-h-[420px] flex items-center justify-center"></div>
     </div>
   </div>
   {% endif %}
@@ -81,11 +104,19 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
 <script src="{% static 'js/engines/sound_fx.js' %}"></script>
-<script src="{% static 'js/engines/games_2d.js' %}?v=3"></script>
-<script src="{% static 'js/engines/codetype_arena.js' %}"></script>
+<script src="{% static 'js/engines/games_2d.js' %}?v=5"></script>
+<script src="{% static 'js/engines/codetype_arena.js' %}?v=3"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+  const engine = "{{ game.engine_type }}";
+  const ta = document.getElementById("g2d-editor");
+
   const cfg = {
     mountId: "g2d-mount",
     editorId: "g2d-editor",
@@ -106,32 +137,46 @@ document.addEventListener("DOMContentLoaded", function () {
       .then(r => r.json())
       .then(res => {
         if (res.requires_login_to_save) {
-          window.CQ.toast("Stage " + (idx + 1) + " Cleared!", "Sign in to bank +" + res.xp_earned + " XP on the leaderboard.", "emoji_events");
+          window.CQ.toast("Stage " + (idx + 1) + " Cleared!", "Log in to bank +" + res.xp_earned + " XP in Neon DB.", "emoji_events");
         } else {
           window.CQ.updateHeaderStats(res.total_xp, res.streak);
-          window.CQ.toast("Stage " + (idx + 1) + " Victory! +" + res.xp_earned + " XP", "Progress synced to database.", "emoji_events");
+          window.CQ.toast("Stage " + (idx + 1) + " Victory! +" + res.xp_earned + " XP", "Synced to Cloud PostgreSQL.", "emoji_events");
         }
       });
     }
   };
 
-  const engine = "{{ game.engine_type }}";
-  const ed = document.getElementById("g2d-editor");
-  if (ed) {
-    ed.addEventListener("keydown", function (e) {
-      if (e.key === "Tab") {
-        e.preventDefault();
-        const s = ed.selectionStart, end = ed.selectionEnd;
-        ed.value = ed.value.substring(0, s) + "    " + ed.value.substring(end);
-        ed.selectionStart = ed.selectionEnd = s + 4;
-      }
-    });
-  }
   if (engine === "circuit_2d") window.initCircuitDefense2D(cfg);
   else if (engine === "flexbox_2d") window.initFlexboxBridge2D(cfg);
   else if (engine === "sql_detective") window.initSqlDetective(cfg);
   else if (engine === "codetype") window.initCodeTypeArena(cfg);
   else window.initCircuitDefense2D(cfg);
+
+  // Enhance textarea with synced CodeMirror 5 syntax highlighting cleanly (preserving games_2d.js value binding!)
+  if (window.CodeMirror && ta && engine !== "codetype") {
+    const cmMode = engine === "flexbox_2d" ? "css" : (engine === "sql_detective" ? "text/x-sql" : "python");
+    const cm = window.CodeMirror.fromTextArea(ta, {
+      mode: cmMode,
+      lineNumbers: true,
+      indentUnit: 4,
+      tabSize: 4,
+      extraKeys: {
+        "Tab": (inst) => inst.replaceSelection("    "),
+        "Ctrl-Enter": () => { ta.value = cm.getValue(); document.getElementById("g2d-run")?.click(); },
+        "Cmd-Enter": () => { ta.value = cm.getValue(); document.getElementById("g2d-run")?.click(); }
+      }
+    });
+    cm.on("change", () => {
+      ta.value = cm.getValue();
+      ta.dispatchEvent(new Event("input"));
+    });
+    // Sync programmatic level switches back into CodeMirror
+    const syncFromTextarea = () => setTimeout(() => { if (cm.getValue() !== ta.value) cm.setValue(ta.value); }, 30);
+    ["g2d-level-select", "g2d-reset", "g2d-next"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(id === "g2d-level-select" ? "change" : "click", syncFromTextarea);
+    });
+  }
 });
 </script>
 {% endblock %}
