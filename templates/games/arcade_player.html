@@ -1,1106 +1,126 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}{% if lesson %}{{ lesson.title }} — {{ course.title }}{% elif game %}{{ game.title }} ({{ game.category }}){% else %}Interactive Lesson & Rover Studio{% endif %} — CodeQuest LMS{% endblock %}
+{% block title %}{{ game.title }} — Interactive Studio — CodeQuest LMS{% endblock %}
 
-{% block stitch_full_page %}
-<div class="hidden md:block">
-<header class="fixed top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 max-w-7xl mx-auto px-5 xl:px-6 flex items-center justify-between gap-3"><a href="/" class="flex items-center gap-space-sm shrink-0 group cursor-pointer"><div class="w-9 h-9 rounded-DEFAULT bg-primary flex items-center justify-center shadow-[0_3px_0_0_#00422b]"><span class="material-symbols-outlined text-on-primary text-[20px]">auto_awesome</span></div><span class="font-headline-md text-headline-md text-on-surface tracking-tight ml-space-xs">CodeQuest</span><span class="px-space-sm py-space-xs rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm uppercase tracking-wide">LMS</span></a><nav class="hidden lg:flex items-center gap-1 shrink-0" data-active-classes="bg-surface-container-high text-on-surface font-bold rounded-full"><a class="px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="overview" href="/">Overview</a><a class="px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 font-label-md text-label-md bg-surface-container-high text-on-surface font-bold transition-all" data-path="lms-courses" href="/courses/">LMS Courses</a><a class="px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="gaming-arena" href="/games/">Gaming Arena</a><a class="px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="tasks-and-contests" href="/contests/">Tasks &amp; Contests</a><a class="px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="certificates" href="/certificates/">Certificates</a><a class="px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" data-path="leaderboard" href="/contests/?tab=standings">Leaderboard</a></nav><div class="flex items-center gap-space-sm shrink-0"><div class="hidden sm:flex items-center gap-1.5 px-2.5 xl:px-3 py-space-xs whitespace-nowrap shrink-0 rounded-full bg-secondary-fixed text-on-secondary-fixed"><span class="material-symbols-outlined text-[18px] text-secondary">local_fire_department</span><span class="font-label-md text-label-md">14 Days</span></div><div class="hidden md:flex items-center gap-1.5 px-2.5 xl:px-3 py-space-xs whitespace-nowrap shrink-0 rounded-full bg-surface-container-high text-on-surface"><span class="material-symbols-outlined text-[18px] text-secondary-container">bolt</span><span class="font-label-md text-label-md">4,850 XP</span></div><div class="hidden xl:flex items-center gap-1.5 px-2.5 xl:px-3 py-space-xs whitespace-nowrap shrink-0 rounded-full bg-surface-container-low text-on-surface-variant"><span class="material-symbols-outlined text-[18px] text-tertiary">timer</span><span class="font-label-md text-label-md">25/30m</span></div><div class="relative flex items-center shrink-0"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary-container ring-2 ring-surface-container-lowest"></span></div></div></div></header><main class="w-full pt-20 bg-surface min-h-screen"><div class="flex flex-col w-full">
-<div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-4">
-<!-- TOP STUDIO TOOLBAR (Tactile & Gamified) -->
-<div class="w-full bg-surface-container-lowest rounded-DEFAULT p-3 sm:p-4 shadow-[0_4px_0_0_#dce9ff] flex flex-wrap items-center justify-between gap-3">
-<!-- Left: Breadcrumb & Level Badge -->
-<div class="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
-<div class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md">
-<span class="hover:text-primary cursor-pointer transition-colors">Python 3 Fundamentals</span>
-<span class="material-symbols-outlined text-[14px]">chevron_right</span>
-<span class="hover:text-primary cursor-pointer transition-colors">Loops &amp; Navigation</span>
-<span class="material-symbols-outlined text-[14px]">chevron_right</span>
-<span class="text-on-surface font-bold">Part 2: Rover Pathfinder</span>
-</div>
-<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">
-<span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
-<span>Level 14</span>
-<span class="text-on-surface-variant">•</span>
-<span class="text-primary font-bold">+120 XP</span>
-</div>
-</div>
-<!-- Right: Lives & Tactical Controls -->
-<div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-<!-- Shield/Heart Tracker -->
-<div class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
-<span class="material-symbols-outlined text-[18px] text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
-<span class="material-symbols-outlined text-[18px] text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
-<span class="material-symbols-outlined text-[18px] text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
-<span class="font-label-md text-label-md ml-1 font-bold">3/3</span>
-</div>
-<!-- Reference Guide Button -->
-<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all active:translate-y-0.5">
-<span class="material-symbols-outlined text-[16px] text-tertiary">menu_book</span>
-<span>Docs</span>
-</button>
-<!-- Hint Button with XP Cost -->
-<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-md text-label-md hover:opacity-95 transition-all shadow-[0_2px_0_0_#ffb95f] active:translate-y-0.5" id="hint-btn">
-<span class="material-symbols-outlined text-[16px] text-secondary">lightbulb</span>
-<span>Hint</span>
-<span class="px-1.5 py-0.5 rounded-full bg-surface-container-lowest text-on-secondary font-label-sm text-label-sm font-black">-10 XP</span>
-</button>
-<!-- Reset Code Button -->
-<button class="flex items-center justify-center p-2 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface transition-all active:rotate-180" title="Reset Code Template">
-<span class="material-symbols-outlined text-[18px]">restart_alt</span>
-</button>
-<!-- Primary Tactile Play Button -->
-<button class="flex items-center gap-2 px-5 py-2 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg shadow-[0_4px_0_0_#005236] hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_#005236] active:translate-y-1 active:shadow-none transition-all" id="run-code-btn">
-<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
-<span>Run Code &amp; Play Arena</span>
-<span class="hidden md:inline font-label-sm text-label-sm opacity-80">(Ctrl+Enter)</span>
-</button>
-</div>
-</div>
-
-{% if lesson %}
-<div class="mb-space-md bg-surface-container-lowest px-4 py-2.5 rounded-xl border border-outline-variant/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
-  <div class="flex items-center gap-2.5 min-w-0">
-    <a href="/courses/{{ course.slug }}/" class="px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-xs font-bold text-on-surface flex items-center gap-1">
-      <span class="material-symbols-outlined text-[15px]">arrow_back</span> {{ course.title }}
-    </a>
-    <span class="font-mono-code text-xs font-bold text-primary">Part {{ lesson.order }}: {{ lesson.title }}</span>
-    <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-mono-code text-[11px] font-bold">+{{ lesson.xp }} XP</span>
-  </div>
-  <div class="flex items-center gap-2">
-    <select onchange="if(this.value) window.location.href=this.value" class="bg-surface-container-low border border-outline-variant/30 rounded-lg px-2.5 py-1 font-label-sm text-xs font-bold text-on-surface">
-      {% for l in all_lessons %}
-      <option value="/learn/{{ course.slug }}/{{ l.slug }}/" {% if l.id == lesson.id %}selected{% endif %}>Part {{ l.order }}: {{ l.title }}</option>
-      {% endfor %}
-    </select>
-    {% if prev_lesson %}
-    <a href="/learn/{{ course.slug }}/{{ prev_lesson.slug }}/" class="px-2.5 py-1 rounded-lg bg-surface-container-high text-xs font-bold text-on-surface hover:bg-primary-fixed">← Prev</a>
-    {% endif %}
-    {% if next_lesson %}
-    <a href="/learn/{{ course.slug }}/{{ next_lesson.slug }}/" class="px-3 py-1 rounded-lg bg-primary text-on-primary text-xs font-bold shadow-[0_2px_0_0_#00422b]">Next Part →</a>
-    {% endif %}
-  </div>
-</div>
-{% elif game %}
-<div class="mb-space-md bg-surface-container-lowest px-4 py-2.5 rounded-xl border border-outline-variant/30 shadow-xs flex flex-wrap items-center justify-between gap-3">
-  <div class="flex items-center gap-2.5">
-    <a href="/games/" class="px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-primary-fixed text-xs font-bold text-on-surface flex items-center gap-1">
-      <span class="material-symbols-outlined text-[15px]">stadia_controller</span> Gaming Arena
-    </a>
-    <span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-mono-code text-[11px] font-bold">{% if '3d' in game.slug %}3D{% else %}2D{% endif %} STUDIO</span>
-    <span class="font-headline-sm text-sm font-bold text-on-surface">{{ game.title }}</span>
-    <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-mono-code text-[11px] font-bold">+{{ game.xp_per_win }} XP</span>
-  </div>
-  <div class="flex items-center gap-2">
-    <button type="button" id="cq-toggle-3d-btn" onclick="window.toggleStudioDimension && window.toggleStudioDimension()" class="px-3 py-1 rounded-lg bg-tertiary text-on-tertiary font-mono-code text-xs font-bold shadow-[0_2px_0_0_#003d59] flex items-center gap-1">
-      <span class="material-symbols-outlined text-[15px]">view_in_ar</span> Toggle 2D / 3D WebGL
-    </button>
-    <select onchange="if(this.value) window.location.href=this.value" class="bg-surface-container-low border border-outline-variant/30 rounded-lg px-2.5 py-1 font-label-sm text-xs font-bold text-on-surface">
-      {% for g in all_games %}
-      <option value="/games/{{ g.slug }}/" {% if g.id == game.id %}selected{% endif %}>[{% if '3d' in g.slug %}3D{% else %}2D{% endif %}] {{ g.title }}</option>
-      {% endfor %}
-    </select>
-  </div>
-</div>
-{% endif %}
-
-<!-- MAIN 3-ZONE BALANCED SPLIT-PANE WORKSPACE -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start w-full">
-<!-- ================= ZONE 1: DISTILLED CONCEPT & MEMORY HOOK (32% -> col-span-4) ================= -->
-<div class="lg:col-span-4 flex flex-col gap-4"><!-- Distilled Concept Card -->
-<div class="bg-surface-container-lowest rounded-DEFAULT p-5 shadow-[0_3px_0_0_#dce9ff] flex flex-col gap-4">
-<!-- Header pill & time -->
-<div class="flex items-center justify-between">
-<span class="px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm uppercase font-bold tracking-wide">Unit 3 • Step 2</span>
-<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
-<span class="material-symbols-outlined text-[14px]">bolt</span>
-<span>Core Rule</span>
-</div>
-</div>
-<div>
-<h2 class="font-headline-md text-headline-md text-on-surface leading-tight font-bold">Dynamic Radar Navigation</h2>
-<p class="font-body-md text-body-md text-on-surface-variant mt-1.5 leading-snug">
-      Avoid infinite loops: evaluate sensor telemetry <span class="text-primary font-bold">before</span> committing movement vectors.
-    </p>
-</div>
-<!-- Key Syntax Minimal Pill -->
-<div class="bg-surface-container-low rounded-DEFAULT p-3 flex flex-col gap-2 font-mono text-[12px] border border-surface-container">
-<div class="flex items-center justify-between text-on-surface-variant text-[11px] font-bold">
-<span class="text-primary flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">radar</span>
-        Syntax Standard
-      </span>
-<span class="text-tertiary">O(1) Scan</span>
-</div>
-<div class="bg-surface-container-lowest p-2.5 rounded text-on-surface leading-5 select-text">
-<span class="text-primary font-bold">while</span> rover.beacon.distance &gt; 0:<br/>
-        step = grid.find_safe_step(rover.pos)<br/>
-        rover.move_to(step)
+{% block content %}
+<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-6">
+  <!-- Clean Top Game Header -->
+  <div class="stitch-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <a href="{% url 'games_hub' %}" class="px-3 py-1.5 rounded-full bg-surface-low hover:bg-primary-soft text-xs font-bold text-ink inline-flex items-center gap-1 shrink-0">
+        <span class="material-symbols-outlined text-[16px]">arrow_back</span> All 6 Games
+      </a>
+      <h1 class="text-base sm:text-lg font-extrabold text-ink truncate">{{ game.title }}</h1>
+      <span id="g2d-step" class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary-deep font-mono text-xs font-bold shrink-0">Stage 1 / 6</span>
     </div>
-</div>
-<!-- Memory Hook Callout (Sleek) -->
-<div class="p-3 rounded-DEFAULT bg-secondary-fixed/50 border border-[#ffb95f]/40 flex items-start gap-2.5">
-<span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">tips_and_updates</span>
-<div class="flex flex-col gap-0.5">
-<span class="font-label-sm text-label-sm font-bold text-on-secondary-fixed">Critical Order of Ops</span>
-<p class="font-body-sm text-[12px] text-on-secondary-fixed-variant leading-snug">
-        Query <code class="font-mono font-bold text-on-secondary-fixed">find_safe_step()</code> before calling <code class="font-mono font-bold text-on-secondary-fixed">move_to()</code> to avoid boundary collision penalties.
-      </p>
-</div>
-</div>
-<!-- Interactive Checklist -->
-<div class="flex flex-col gap-2 pt-1">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">Mission Objectives</span>
-<label class="flex items-center gap-2.5 p-2 rounded-DEFAULT bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
-<div class="w-5 h-5 rounded-md bg-primary-container text-on-primary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[15px] font-bold">check</span>
-</div>
-<span class="font-body-sm text-body-sm text-on-surface line-through opacity-70">Initialize radar distance query</span>
-</label>
-<label class="flex items-center gap-2.5 p-2 rounded-DEFAULT bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
-<input class="w-5 h-5 rounded-md text-primary accent-primary shrink-0 cursor-pointer" id="chk-2" type="checkbox"/>
-<span class="font-body-sm text-body-sm text-on-surface font-medium">Construct safe <code class="font-mono text-tertiary">while</code> step loop</span>
-</label>
-<label class="flex items-center gap-2.5 p-2 rounded-DEFAULT bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
-<input class="w-5 h-5 rounded-md text-primary accent-primary shrink-0 cursor-pointer" id="chk-3" type="checkbox"/>
-<span class="font-body-sm text-body-sm text-on-surface font-medium">Collect power core via <code class="font-mono text-tertiary">has_gem()</code></span>
-</label>
-<label class="flex items-center gap-2.5 p-2 rounded-DEFAULT bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
-<input class="w-5 h-5 rounded-md text-primary accent-primary shrink-0 cursor-pointer" id="chk-4" type="checkbox"/>
-<span class="font-body-sm text-body-sm text-on-surface font-medium">Reach beacon destination (0 errors)</span>
-</label>
-</div>
-<!-- Compact Badge Tracker -->
-<div class="p-2.5 rounded-DEFAULT bg-surface-container-low flex items-center justify-between border border-surface-container">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px] text-tertiary">military_tech</span>
-<span class="font-label-sm text-label-sm text-on-surface font-bold">Pathfinder Badge</span>
-</div>
-<span class="font-label-sm text-label-sm font-bold text-primary">2 / 3 Steps Completed</span>
-</div>
-</div></div>
-<!-- ================= ZONE 2: FULL-SYNTAX CODE EDITOR (38% -> col-span-5) ================= -->
-<div class="lg:col-span-5 flex flex-col gap-4"><!-- Modernized IDE Frame -->
-<div class="bg-[#1e293b] text-[#f8fafc] rounded-DEFAULT overflow-hidden shadow-[0_4px_0_0_#0f172a] flex flex-col">
-<!-- Titlebar & Tabs -->
-<div class="bg-[#0f172a] px-3 py-2 flex items-center justify-between border-b border-[#334155]/40">
-<div class="flex items-center gap-1.5">
-<div class="flex items-center gap-2 px-3 py-1.5 rounded-t bg-[#1e293b] text-[#38bdf8] font-mono text-[12px] font-semibold border-b-2 border-primary-container">
-<span class="material-symbols-outlined text-[15px] text-[#fbbf24]">code</span>
-<span>rover_pathfinder.py</span>
-<span class="w-2 h-2 rounded-full bg-primary-container ml-1"></span>
-</div>
-<button class="px-2 py-1 text-[#64748b] hover:text-[#94a3b8] text-[12px] font-mono transition-colors">quest_grid.py</button>
-</div>
-<!-- Quick Editor Tools -->
-<div class="flex items-center gap-1 text-[#94a3b8]">
-<button class="p-1.5 hover:text-white rounded hover:bg-[#334155]/40 transition-colors" title="Copy code">
-<span class="material-symbols-outlined text-[16px]">content_copy</span>
-</button>
-<button class="p-1.5 hover:text-white rounded hover:bg-[#334155]/40 transition-colors" title="Format Code">
-<span class="material-symbols-outlined text-[16px]">format_align_left</span>
-</button>
-<button class="p-1.5 hover:text-white rounded hover:bg-[#334155]/40 transition-colors" title="Settings">
-<span class="material-symbols-outlined text-[16px]">tune</span>
-</button>
-</div>
-</div>
-<!-- Code Canvas -->
-<div class="p-4 font-mono text-[12px] sm:text-[13px] leading-6 overflow-x-auto flex select-text">
-<div class="select-none text-[#64748b] pr-4 text-right flex flex-col font-bold border-r border-[#334155]/30">
-<span>01</span><span>02</span><span>03</span><span>04</span><span>05</span>
-<span>06</span><span>07</span><span>08</span><span>09</span><span>10</span>
-<span>11</span><span>12</span><span>13</span><span>14</span><span>15</span>
-<span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
-<span>21</span><span>22</span><span>23</span>
-</div>
-<div class="flex-1 flex flex-col pl-3">
-  <textarea id="desktop-code-editor" spellcheck="false" class="w-full h-72 bg-transparent text-[#F8FAFC] font-mono text-[13.5px] leading-[1.65] focus:outline-none resize-none">{% if lesson and lesson.starter_code %}{{ lesson.starter_code }}{% else %}# CodeQuest Rover Beacon Pathfinder
-def navigate_to_beacon():
-    steps = [1, 2, 3, 4]
-    print("ROVER_BEACON_UNLOCKED:", sum(steps))
-    return True
 
-navigate_to_beacon(){% endif %}</textarea>
-  <div class="mt-2 px-3 py-1.5 rounded-lg bg-[#0F172A] border border-slate-700/80 font-mono text-xs text-emerald-400 flex items-center justify-between gap-2">
-    <div class="truncate" id="desktop-terminal-out">▶ Polyglot Engine Ready — Edit code above and click "Run Code"</div>
-    <span id="desktop-exec-badge" class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] shrink-0">IDLE</span>
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="g2d-level-select" aria-label="Select level" class="px-3 py-1.5 rounded-full bg-surface border border-stroke text-xs font-bold text-ink"></select>
+      <button type="button" id="g2d-reset" class="px-3 py-1.5 rounded-full bg-surface-low text-xs font-bold text-ink">Reset</button>
+      <button type="button" id="g2d-next" class="btn-stitch-primary px-4 py-1.5 rounded-full text-xs font-extrabold">Next Level →</button>
+      <select aria-label="Switch studio" onchange="if(this.value) window.location.href=this.value" class="px-3 py-1.5 rounded-full bg-white border border-stroke text-xs font-bold text-primary">
+        {% for g in all_games %}
+        <option value="{% url 'game_play' g.slug %}" {% if g.slug == game.slug %}selected{% endif %}>{{ g.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
   </div>
-</div>
-</div>
-<!-- Sleek Status Bar -->
-<div class="bg-[#0f172a] px-4 py-2 flex items-center justify-between text-[#94a3b8] font-mono text-[11px] border-t border-[#334155]/40">
-<div class="flex items-center gap-2">
-<span class="w-2 h-2 rounded-full bg-primary-container"></span>
-<span>Python 3.12 (CPython)</span>
-<span class="text-[#475569]">•</span>
-<span>Ln 14, Col 22</span>
-</div>
-<div class="flex items-center gap-3">
-<span>Tab Size: 4</span>
-<span class="text-primary-fixed-dim font-bold">Auto-saved</span>
-</div>
-</div>
-</div>
-<!-- Quick Code Insertion Toolbar -->
-<div class="bg-surface-container-lowest rounded-DEFAULT p-2.5 shadow-[0_2px_0_0_#dce9ff] flex items-center gap-2 overflow-x-auto">
-<span class="font-label-sm text-label-sm text-on-surface-variant font-bold shrink-0">Insert:</span>
-<button class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container text-[12px] font-mono shrink-0 transition-colors border border-surface-container">grid.find_safe_step()</button>
-<button class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container text-[12px] font-mono shrink-0 transition-colors border border-surface-container">rover.collect_gem()</button>
-<button class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container text-[12px] font-mono shrink-0 transition-colors border border-surface-container">while rover.beacon.distance &gt; 0:</button>
-</div></div>
-<!-- ================= ZONE 3: 2D GAME ARENA & AUTOMATED JUDGE (30% -> col-span-3 or col-span-3 in 12-col) ================= -->
-<div class="lg:col-span-3 flex flex-col gap-4"><!-- Game Viewport Card -->
-<div class="bg-surface-container-lowest rounded-DEFAULT overflow-hidden shadow-[0_3px_0_0_#dce9ff] flex flex-col">
-<!-- Viewport HUD Header -->
-<div class="p-3 bg-surface-container-low flex items-center justify-between border-b border-surface-container">
-<div class="flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse"></span>
-<span class="font-label-sm text-label-sm text-on-surface font-bold uppercase tracking-wider">Arena Simulation</span>
-</div>
-<div class="flex items-center gap-2 font-mono text-[11px] text-on-surface-variant font-bold">
-<span>60 FPS</span>
-<span>•</span>
-<span class="text-primary">Step 04/12</span>
-</div>
-</div>
-<!-- 2D Canvas Graphical Simulation Map -->
-<div id="rover-grid" class="relative w-full aspect-square bg-[#0b1329] p-3 flex items-center justify-center overflow-hidden">
-<!-- Background Grid Lines -->
-<svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<pattern height="32" id="grid-pattern-sim" patternunits="userSpaceOnUse" width="32">
-<path d="M 32 0 L 0 0 0 32" fill="none" stroke="#38bdf8" stroke-width="0.8"></path>
-</pattern>
-</defs>
-<rect fill="url(#grid-pattern-sim)" height="100%" width="100%"></rect>
-</svg>
-<!-- Radial Atmosphere Glow -->
-<div class="absolute w-44 h-44 rounded-full bg-tertiary-container/15 blur-2xl pointer-events-none"></div>
-<!-- 2D Simulation Nodes -->
-<div class="relative w-full h-full grid grid-cols-6 grid-rows-6 p-2 gap-1.5">
-<!-- Rover Bot (Col 2, Row 3) -->
-<div class="col-start-2 row-start-3 relative flex items-center justify-center z-20">
-<div class="w-9 h-9 rounded-xl bg-primary text-on-primary shadow-[0_0_14px_rgba(16,185,129,0.8)] flex items-center justify-center animate-bounce">
-<span class="material-symbols-outlined text-[20px]">smart_toy</span>
-</div>
-<span class="absolute w-12 h-12 rounded-full border border-primary-container animate-ping opacity-60 pointer-events-none"></span>
-</div>
-<!-- Gem 1 (Col 3, Row 2) -->
-<div class="col-start-3 row-start-2 flex items-center justify-center">
-<div class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center shadow-[0_0_10px_#fea619]">
-<span class="material-symbols-outlined text-[14px]">bolt</span>
-</div>
-</div>
-<!-- Laser Hazard Gate -->
-<div class="col-start-4 row-start-3 col-span-2 flex items-center justify-center">
-<div class="w-full h-2 rounded-full bg-error shadow-[0_0_12px_#ba1a1a] flex items-center justify-around relative">
-<span class="w-2.5 h-2.5 rounded-full bg-error-container absolute -left-1"></span>
-<span class="w-2.5 h-2.5 rounded-full bg-error-container absolute -right-1"></span>
-</div>
-</div>
-<!-- Gem 2 (Col 4, Row 5) -->
-<div class="col-start-4 row-start-5 flex items-center justify-center">
-<div class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center shadow-[0_0_10px_#fea619]">
-<span class="material-symbols-outlined text-[14px]">bolt</span>
-</div>
-</div>
-<!-- Beacon Goal (Col 5, Row 2) -->
-<div class="col-start-5 row-start-2 flex items-center justify-center relative z-20">
-<div class="w-10 h-10 rounded-2xl bg-secondary text-on-secondary shadow-[0_0_20px_#ffb95f] flex items-center justify-center">
-<span class="material-symbols-outlined text-[24px] text-secondary-fixed animate-spin" style="animation-duration: 6s;">crisis_alert</span>
-</div>
-</div>
-<!-- Trajectory Breadcrumb -->
-<div class="col-start-1 row-start-3 flex items-center justify-center opacity-40">
-<span class="w-2 h-2 rounded-full bg-primary-fixed"></span>
-</div>
-</div>
-<!-- Overlay Telemetry Pills -->
-<div class="absolute bottom-2 left-2 px-2 py-1 rounded bg-[#0b1c30]/85 backdrop-blur-sm text-[#f8fafc] font-mono text-[10px] flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[12px] text-primary-container">battery_charging_full</span>
-<span>88% Battery</span>
-</div>
-<div class="absolute bottom-2 right-2 px-2 py-1 rounded bg-[#0b1c30]/85 backdrop-blur-sm text-[#fea619] font-mono text-[10px] flex items-center gap-1 font-bold">
-<span class="material-symbols-outlined text-[12px]">stars</span>
-<span>+320 XP</span>
-</div>
-</div>
-<!-- Arena Playback Controller -->
-<div class="p-2.5 bg-surface-container flex items-center justify-between">
-<div class="flex items-center gap-1.5">
-<button class="w-7 h-7 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center shadow-[0_2px_0_0_#bbcabf] hover:bg-surface-bright active:translate-y-0.5" title="Play Arena">
-<span class="material-symbols-outlined text-[16px]">play_arrow</span>
-</button>
-<button class="w-7 h-7 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center shadow-[0_2px_0_0_#bbcabf] hover:bg-surface-bright active:translate-y-0.5" title="Pause">
-<span class="material-symbols-outlined text-[16px]">pause</span>
-</button>
-<button class="w-7 h-7 rounded-full bg-surface-container-lowest text-on-surface flex items-center justify-center shadow-[0_2px_0_0_#bbcabf] hover:bg-surface-bright active:translate-y-0.5" title="Step Next">
-<span class="material-symbols-outlined text-[16px]">skip_next</span>
-</button>
-</div>
-<div class="flex items-center gap-1 font-mono text-[11px]">
-<button class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-primary font-bold shadow-[0_1px_0_0_#bbcabf]">1x</button>
-<button class="px-2 py-0.5 rounded-full bg-transparent text-on-surface-variant hover:bg-surface-container-lowest">2x</button>
-</div>
-</div>
-</div>
-<!-- Ultra-Clean Automated Judge Assertions -->
-<div class="bg-surface-container-lowest rounded-DEFAULT p-4 shadow-[0_3px_0_0_#dce9ff] flex flex-col gap-3">
-<div class="flex items-center justify-between border-b pb-2 border-surface-container">
-<div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[18px] text-tertiary">fact_check</span>
-<span class="font-label-md text-label-md text-on-surface font-bold">Automated Judge</span>
-</div>
-<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">2/3 Passed</span>
-</div>
-<!-- Test Assertions List -->
-<div class="flex flex-col gap-2">
-<!-- Test 1 -->
-<div class="flex items-center justify-between p-2 rounded-DEFAULT bg-surface-container-low">
-<div class="flex items-center gap-2">
-<div class="w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[14px]">check</span>
-</div>
-<span class="font-label-sm text-label-sm font-bold text-on-surface">AST Syntax Validation</span>
-</div>
-<span class="text-[11px] font-mono text-primary font-bold">0.01s</span>
-</div>
-<!-- Test 2 -->
-<div class="flex items-center justify-between p-2 rounded-DEFAULT bg-surface-container-low">
-<div class="flex items-center gap-2">
-<div class="w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[14px]">check</span>
-</div>
-<span class="font-label-sm text-label-sm font-bold text-on-surface">Laser Hazard Evasion</span>
-</div>
-<span class="text-[11px] font-mono text-primary font-bold">0.03s</span>
-</div>
-<!-- Test 3 -->
-<div class="flex items-center justify-between p-2 rounded-DEFAULT bg-secondary-fixed/50 border border-[#ffb95f]/40">
-<div class="flex items-center gap-2">
-<div class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center shrink-0 animate-spin">
-<span class="material-symbols-outlined text-[14px]">sync</span>
-</div>
-<span class="font-label-sm text-label-sm font-bold text-on-surface">Beacon Rendezvous</span>
-</div>
-<span class="text-[11px] font-mono text-secondary font-bold">Running</span>
-</div>
-</div>
-<!-- Compact Real-time Verdict Status -->
-<div class="rounded-DEFAULT bg-[#0b1c30] px-3 py-2 font-mono text-[11px] text-[#94a3b8] flex items-center justify-between">
-<div class="flex items-center gap-1.5 text-[#38bdf8]">
-<span class="material-symbols-outlined text-[14px]">terminal</span>
-<span>Memory: 4.2 MB</span>
-</div>
-<span class="text-[#4ade80] font-bold">0 Faults</span>
-</div>
-</div></div>
-</div>
-<!-- HINT MODAL (Interactive Popover) -->
-<div class="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" id="hint-modal">
-<div class="w-full max-w-md bg-surface-container-lowest rounded-lg p-6 shadow-xl flex flex-col gap-4 animate-in fade-in zoom-in-95">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center">
-<span class="material-symbols-outlined text-secondary text-[20px]">lightbulb</span>
-</div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface">Tactical Mission Hint</h3>
-</div>
-<button class="p-1 rounded-full text-on-surface-variant hover:text-on-surface" id="close-hint-btn">
-<span class="material-symbols-outlined text-[20px]">close</span>
-</button>
-</div>
-<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-          Stuck on the boundary collision? Check if you called <code class="font-mono bg-surface-container-high px-1 py-0.5 rounded text-on-surface">grid.find_safe_step()</code> before adjusting your rover's coordinate vector. The scanner will automatically report the next safest adjacent tile!
-        </p>
-<div class="p-3 rounded-DEFAULT bg-surface-container-low flex items-center justify-between">
-<span class="font-label-md text-label-md text-on-surface-variant">XP Cost for this query</span>
-<span class="font-label-md text-label-md font-bold text-error">-10 XP applied</span>
-</div>
-<button class="w-full py-2.5 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg shadow-[0_3px_0_0_#005236] hover:translate-y-0.5 active:shadow-none transition-all" id="confirm-hint-btn">
-          Got it! Return to Studio
-        </button>
-</div>
-</div>
-</div>
-<script>
-(function() {
-// Simple interactive handlers for hints & test cases simulation
-    const hintBtn = document.getElementById('hint-btn');
-    const hintModal = document.getElementById('hint-modal');
-    const closeHintBtn = document.getElementById('close-hint-btn');
-    const confirmHintBtn = document.getElementById('confirm-hint-btn');
-    const runCodeBtn = document.getElementById('run-code-btn');
 
-    if (hintBtn && hintModal) {
-      hintBtn.addEventListener('click', () => {
-        hintModal.classList.remove('hidden');
-      });
-    }
+  {% if game.engine_type == "codetype" %}
+  <!-- Full-Width Focused CodeType Velocity Arena (Zero Distraction!) -->
+  <div class="stitch-card p-6 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stroke">
+      <div>
+        <h2 id="g2d-level-title" class="text-lg font-extrabold text-ink">Stage 1</h2>
+        <p id="g2d-objective" class="text-sm text-ink-muted"></p>
+      </div>
+      <span class="px-3 py-1 rounded-full bg-secondary-soft text-[#78350f] font-mono text-xs font-extrabold">+{{ game.xp_per_win }} XP / Stage</span>
+    </div>
+    <div id="g2d-mount"></div>
+    <div id="g2d-output" class="font-mono text-xs font-bold text-primary bg-surface-low px-4 py-2.5 rounded-xl">Ready to type!</div>
+  </div>
+  {% else %}
+  <!-- Clean 2-Column 2D Studio: Visual Stage (7 Cols) + Code Editor (5 Cols) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-7">
+      <div class="stitch-card overflow-hidden">
+        <div class="px-5 py-3 bg-surface-low border-b border-stroke flex items-center justify-between">
+          <div>
+            <h2 id="g2d-level-title" class="text-sm font-extrabold text-ink">Level 1</h2>
+            <p id="g2d-objective" class="text-xs text-ink-muted"></p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-primary-soft text-primary-deep font-mono text-xs font-extrabold">+{{ game.xp_per_win }} XP</span>
+        </div>
+        <div id="g2d-mount" class="p-3 bg-[#0b1324] min-h-[380px] flex items-center justify-center"></div>
+      </div>
+    </div>
 
-    [closeHintBtn, confirmHintBtn].forEach(btn => {
-      if (btn) {
-        btn.addEventListener('click', () => {
-          hintModal.classList.add('hidden');
-        });
-      }
-    });
-
-    if (runCodeBtn) {
-      runCodeBtn.addEventListener('click', () => {
-        const originalText = runCodeBtn.innerHTML;
-        runCodeBtn.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">refresh</span><span>Compiling &amp; Simulating...</span>';
-        
-        setTimeout(() => {
-          runCodeBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check_circle</span><span>All Tests Passed! +120 XP</span>';
-          
-          // Check checkboxes interactively
-          const chk2 = document.getElementById('chk-2');
-          const chk3 = document.getElementById('chk-3');
-          const chk4 = document.getElementById('chk-4');
-          if (chk2) chk2.checked = true;
-          if (chk3) chk3.checked = true;
-          if (chk4) chk4.checked = true;
-
-          setTimeout(() => {
-            runCodeBtn.innerHTML = originalText;
-          }, 3500);
-        }, 1200);
-      });
-    }
-})();
-</script>
-</div></main><footer class="w-full bg-surface-container-low mt-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="max-w-7xl mx-auto px-margin py-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-space-xl"><div class="flex flex-col gap-space-sm"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface">CodeQuest</span><span class="px-space-xs py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">LMS</span></div><p class="font-body-sm text-body-sm text-on-surface-variant">The joyful, gamified computer science and software development mastery platform.</p><div class="flex items-center gap-space-xs mt-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-high w-fit"><span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface">All Systems Cheerful &amp; Operational</span></div></div><div class="flex flex-col gap-space-xs"><span class="font-label-lg text-label-lg text-on-surface mb-space-xs">Learning Paths</span><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/courses/">Full-Stack Web Arena</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/games/">Data Structures &amp; Algorithms</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/playground/">Systems &amp; Rust Sprint</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/contests/">Cloud Native Quests</a></div><div class="flex flex-col gap-space-xs"><span class="font-label-lg text-label-lg text-on-surface mb-space-xs">Gamification &amp; Guilds</span><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/certificates/">Daily Quests &amp; Streaks</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/contests/?tab=standings">Global Leaderboards</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/contests/">Boss Fight Contests</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="/certificates/">Verified Certificates</a></div><div class="flex flex-col gap-space-sm"><span class="font-label-lg text-label-lg text-on-surface mb-space-xs">Preferences</span><div class="flex items-center justify-between p-space-sm rounded-DEFAULT bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[18px] text-tertiary">translate</span><span class="font-label-md text-label-md text-on-surface">Language</span></div><span class="font-label-sm text-label-sm text-tertiary font-bold">English (US)</span></div><div class="p-space-sm rounded-DEFAULT bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex items-center justify-between"><span class="font-label-md text-label-md text-on-surface-variant">Sound Effects</span><span class="material-symbols-outlined text-primary text-[20px]">volume_up</span></div></div></div><div class="flex flex-col sm:flex-row items-center justify-between gap-space-md pt-space-lg text-on-surface-variant font-label-sm text-label-sm"><p>© 2025 CodeQuest LMS, Inc. Crafted with joy for future architects.</p><div class="flex items-center gap-space-lg"><a class="hover:text-on-surface transition-colors" href="/about/">Privacy Policy</a><a class="hover:text-on-surface transition-colors" href="/about/">Terms of Service</a><a class="hover:text-on-surface transition-colors" href="/about/">Community Guidelines</a></div></div></div></footer>
-</div>
-
-<div class="block md:hidden">
-<header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs min-w-0"><div class="w-9 h-9 rounded-DEFAULT bg-primary-container text-on-primary flex items-center justify-center shadow-[0_3px_0_0_#006c49]"><span class="material-symbols-outlined text-[20px]">terminal</span></div><div class="flex flex-col min-w-0"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight truncate">CodeQuest</span><span class="text-[9px] font-label-sm uppercase tracking-wider text-primary font-bold -mt-1">LMS</span></div></div><div class="flex items-center gap-space-xs"><div class="flex items-center gap-1 bg-secondary-fixed text-on-secondary-fixed px-2.5 py-1 rounded-full shadow-[0_2px_0_0_#fea619]"><span class="material-symbols-outlined text-[16px] text-secondary">local_fire_department</span><span class="font-label-sm text-label-sm font-bold text-on-secondary-fixed">12</span></div><div class="flex items-center gap-1 bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-1 rounded-full shadow-[0_2px_0_0_#23acf1]"><span class="material-symbols-outlined text-[15px] text-tertiary">bolt</span><span class="font-label-sm text-label-sm font-bold text-on-tertiary-fixed">2.4k</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full pb-20">
-<!-- Top Mission Status Bar -->
-<div class="px-gutter pt-space-xs pb-space-sm flex items-center justify-between gap-space-xs bg-surface-container-low">
-<div class="flex items-center gap-space-xs min-w-0">
-<span class="material-symbols-outlined text-[18px] text-tertiary shrink-0">sports_esports</span>
-<div class="flex items-center gap-1.5 min-w-0">
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider shrink-0">Py3</span>
-<span class="font-label-sm text-label-sm text-outline-variant">/</span>
-<span class="font-label-sm text-label-sm font-bold text-on-surface truncate">Rover Pathfinder (Lvl 14)</span>
-</div>
-</div>
-<div class="flex items-center gap-2 shrink-0">
-<!-- Hearts -->
-<div class="flex items-center gap-0.5 bg-surface-container-lowest px-2 py-0.5 rounded-full shadow-sm">
-<span class="material-symbols-outlined text-[15px] text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
-<span class="material-symbols-outlined text-[15px] text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
-<span class="material-symbols-outlined text-[15px] text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
-</div>
-<!-- Hint Pill Button -->
-<button class="flex items-center gap-1 bg-secondary-fixed text-on-secondary-fixed px-2.5 py-1 rounded-full shadow-[0_2px_0_0_#fea619] active:translate-y-0.5 transition-all" id="hint-toggle-btn">
-<span class="material-symbols-outlined text-[15px] text-secondary">lightbulb</span>
-<span class="font-label-sm text-label-sm">Hint</span>
-</button>
-</div>
-</div>
-<!-- Hint Dropdown Drawer (Collapsible) -->
-<div class="hidden px-gutter py-space-sm bg-secondary-fixed/40 text-on-secondary-fixed-variant mx-gutter mt-2 rounded-DEFAULT shadow-sm" id="hint-panel">
-<div class="flex items-start gap-space-xs">
-<span class="material-symbols-outlined text-secondary text-[20px] shrink-0 mt-0.5">tips_and_updates</span>
-<div class="min-w-0 flex-1">
-<p class="font-label-md text-label-md text-on-secondary-fixed">Mission Pro-Tip:</p>
-<p class="font-body-sm text-body-sm mt-0.5">Detect hazards before incrementing: check <code class="bg-secondary-fixed px-1.5 py-0.5 rounded text-on-secondary-fixed font-bold font-mono">rover.scan_ahead() != "hazard"</code> before calling <code class="bg-secondary-fixed px-1.5 py-0.5 rounded text-on-secondary-fixed font-bold font-mono">move_forward()</code>.</p>
-</div>
-<button class="text-on-secondary-fixed p-1" id="hint-close-btn">
-<span class="material-symbols-outlined text-[16px]">close</span>
-</button>
-</div>
-</div>
-<!-- Mobile Segmented View Mode Switcher -->
-<div class="px-gutter pt-space-sm">
-<div class="flex items-center p-1 bg-surface-container rounded-DEFAULT gap-1 shadow-inner">
-<button class="mode-tab-btn flex-1 py-1.5 px-2 rounded-[0.75rem] text-center transition-all flex items-center justify-center gap-1 text-on-surface-variant font-label-md text-label-md" data-target="panel-theory">
-<span class="material-symbols-outlined text-[16px]">menu_book</span>
-<span class="truncate">Theory</span>
-</button>
-<button class="mode-tab-btn flex-1 py-1.5 px-2 rounded-[0.75rem] text-center transition-all flex items-center justify-center gap-1 bg-surface-container-lowest text-primary shadow-sm font-label-md text-label-md" data-target="panel-sim">
-<span class="material-symbols-outlined text-[16px]">radar</span>
-<span class="truncate">2D Sim</span>
-</button>
-<button class="mode-tab-btn flex-1 py-1.5 px-2 rounded-[0.75rem] text-center transition-all flex items-center justify-center gap-1 text-on-surface-variant font-label-md text-label-md" data-target="panel-code">
-<span class="material-symbols-outlined text-[16px]">code</span>
-<span class="truncate">Python IDE</span>
-</button>
-</div>
-</div>
-<div class="px-gutter flex flex-col gap-space-sm mt-space-sm">
-<!-- PANEL 1: Theory & Goals (Collapsible / Switchable) -->
-<div class="hidden flex-col gap-space-xs bg-surface-container-lowest p-space-md rounded-DEFAULT shadow-sm" id="panel-theory">
-<div class="flex items-center justify-between">
-<span class="font-headline-sm text-headline-sm text-on-surface">Rover Autonomy Loop</span>
-<span class="font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed px-2 py-0.5 rounded-full font-bold">Concept: while loop</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-        Guide the Martian telemetry rover across Grid Quadrant Gamma-7 to synchronize with three planetary beacons while evading oscillating laser tripwires.
-      </p>
-<div class="flex flex-col gap-1.5 mt-1">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-<span class="font-body-sm text-body-sm text-on-surface">Initialize scan sensor stream before movement step</span>
-</div>
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-<span class="font-body-sm text-body-sm text-on-surface">Collect all 3 energy beacon tokens safely</span>
-</div>
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px] text-secondary" style="font-variation-settings: 'FILL' 1;">radio_button_unchecked</span>
-<span class="font-body-sm text-body-sm text-on-surface">Complete route with battery consumption < 20%</span>
-</div>
-</div>
-</div>
-<!-- PANEL 2: 2D Simulation Arena (Active by default) -->
-<div class="flex flex-col gap-space-xs" id="panel-sim">
-<div class="bg-inverse-surface rounded-DEFAULT text-inverse-on-surface p-space-sm shadow-md overflow-hidden relative">
-<!-- Arena HUD Bar -->
-<div class="flex items-center justify-between pb-space-xs">
-<div class="flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse"></span>
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-inverse-primary">Simulation Active</span>
-</div>
-<div class="flex items-center gap-2.5">
-<div class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px] text-primary-fixed">battery_charging_full</span>
-<span class="font-label-sm text-label-sm font-mono text-primary-fixed">88%</span>
-</div>
-<div class="flex items-center gap-1 bg-surface-container-lowest/10 px-2 py-0.5 rounded-full">
-<span class="material-symbols-outlined text-[15px] text-secondary-fixed">military_tech</span>
-<span class="font-label-sm text-label-sm font-bold text-secondary-fixed">+320 XP</span>
-</div>
-</div>
-</div>
-<!-- 2D Canvas Radar / Arena Viewport -->
-<div class="relative w-full h-56 bg-on-background rounded-DEFAULT overflow-hidden shadow-inner flex items-center justify-center">
-<!-- Background Grid Texture -->
-<svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<pattern height="28" id="simGrid" patternunits="userSpaceOnUse" width="28">
-<path d="M 28 0 L 0 0 0 28" fill="none" stroke="#6ffbbe" stroke-width="0.8"></path>
-</pattern>
-</defs>
-<rect fill="url(#simGrid)" height="100%" width="100%"></rect>
-</svg>
-<!-- Radar Scan Circle Ambient -->
-<div class="absolute w-44 h-44 rounded-full border-2 border-primary/20 pointer-events-none animate-ping opacity-30"></div>
-<div class="absolute w-28 h-28 rounded-full border border-primary/40 pointer-events-none"></div>
-<!-- Hazards (Lasers) -->
-<div class="absolute top-10 left-12 right-12 h-1 bg-gradient-to-r from-transparent via-error to-transparent flex items-center justify-center shadow-[0_0_8px_#ba1a1a]">
-<span class="font-label-sm text-[9px] uppercase tracking-widest text-error-container bg-error px-1.5 rounded-full -mt-4 font-bold scale-90">Laser Hazard Zone</span>
-</div>
-<!-- Target Energy Beacon 1 (Collected) -->
-<div class="absolute top-6 right-8 flex flex-col items-center">
-<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-[0_0_12px_#10b981]">
-<span class="material-symbols-outlined text-[16px]">check</span>
-</div>
-<span class="font-label-sm text-[10px] text-primary-fixed mt-0.5">B-01</span>
-</div>
-<!-- Target Energy Beacon 2 (Target Rendezvous) -->
-<div class="absolute bottom-12 right-14 flex flex-col items-center">
-<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shadow-[0_0_14px_#fea619] animate-bounce">
-<span class="material-symbols-outlined text-[18px]">cell_tower</span>
-</div>
-<span class="font-label-sm text-[10px] text-secondary-fixed mt-0.5">B-02 (Next)</span>
-</div>
-<!-- Target Energy Beacon 3 (Locked) -->
-<div class="absolute bottom-6 left-12 flex flex-col items-center opacity-60">
-<div class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center">
-<span class="material-symbols-outlined text-[14px]">lock</span>
-</div>
-<span class="font-label-sm text-[10px] text-outline-variant mt-0.5">B-03</span>
-</div>
-<!-- Interactive Rover Node -->
-<div class="absolute left-1/3 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition-all duration-500 ease-out" id="rover-token">
-<div class="relative w-11 h-11 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center shadow-[0_3px_0_0_#00422b] rotate-12">
-<span class="material-symbols-outlined text-[24px]">smart_toy</span>
-<div class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-secondary-container"></div>
-</div>
-<span class="font-label-sm text-[10px] bg-inverse-surface text-inverse-primary px-1.5 py-0.2 rounded-full mt-1 font-mono">rover: [x:12, y:4]</span>
-</div>
-<!-- Visual Telemetry Path Dotting -->
-<svg class="absolute inset-0 w-full h-full pointer-events-none">
-<line stroke="#4edea3" stroke-dasharray="4 3" stroke-width="2" x1="60" x2="135" y1="140" y2="110"></line>
-<line opacity="0.6" stroke="#fea619" stroke-dasharray="4 3" stroke-width="2" x1="135" x2="250" y1="110" y2="150"></line>
-</svg>
-</div>
-<!-- Simulation Speed & Step Controls -->
-<div class="flex items-center justify-between pt-space-xs mt-1">
-<div class="flex items-center gap-1.5">
-<button class="flex items-center gap-1 bg-surface-container-lowest/15 hover:bg-surface-container-lowest/25 text-inverse-on-surface px-2.5 py-1.5 rounded-DEFAULT shadow-sm active:scale-95 transition-transform" id="step-sim-btn">
-<span class="material-symbols-outlined text-[16px]">skip_next</span>
-<span class="font-label-sm text-label-sm">Step 1x</span>
-</button>
-<button class="p-1.5 rounded-DEFAULT bg-surface-container-lowest/10 text-inverse-on-surface hover:bg-surface-container-lowest/20 active:scale-95" id="reset-sim-btn">
-<span class="material-symbols-outlined text-[16px]">replay</span>
-</button>
-</div>
-<div class="flex items-center gap-1">
-<span class="font-label-sm text-[11px] text-outline-variant mr-1">FPS: 60</span>
-<span class="bg-primary-container/20 text-inverse-primary font-mono text-[11px] px-2 py-0.5 rounded-full font-bold">GRID 16x16</span>
-</div>
-</div>
-</div>
-</div>
-<!-- PANEL 3: Python IDE Editor Preview -->
-<div class="flex flex-col gap-space-xs" id="panel-code">
-<div class="bg-surface-container-lowest rounded-DEFAULT shadow-sm overflow-hidden flex flex-col">
-<!-- Editor Header bar -->
-<div class="px-space-md py-space-xs bg-surface-container-low flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[16px] text-primary">terminal</span>
-<span class="font-label-md text-label-md font-mono text-on-surface">main_mission.py</span>
-</div>
-<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-[11px]">
-<span>UTF-8</span>
-<span>•</span>
-<span class="text-primary font-bold">Auto-Save</span>
-</div>
-</div>
-<!-- Code Area with Syntax Highlighting Look -->
-<div class="p-space-sm font-mono text-body-sm bg-surface-container-lowest flex text-[13px] leading-relaxed overflow-x-auto">
-<!-- Line Numbers -->
-<div class="flex flex-col text-outline-variant select-none pr-3 text-right shrink-0 border-r-0">
-<span>1</span>
-<span>2</span>
-<span>3</span>
-<span>4</span>
-<span>5</span>
-<span>6</span>
-<span>7</span>
-<span>8</span>
-</div>
-<!-- Syntax text lines (Editable Mobile IDE) -->
-<div class="flex-1 flex flex-col pl-3">
-  <textarea id="mobile-code-editor" spellcheck="false" class="w-full h-36 bg-transparent font-mono text-[13px] leading-relaxed text-on-surface focus:outline-none resize-none">{% if lesson and lesson.starter_code %}{{ lesson.starter_code }}{% else %}for step in range(4):
-    print("Rover Step", step + 1)
-print("BEACON_LOCKED +150 XP"){% endif %}</textarea>
-  <div id="mobile-terminal-out" class="mt-1 px-2.5 py-1 rounded bg-surface-container-low font-mono text-[11px] text-primary font-bold truncate">&gt; Ready to execute</div>
-</div>
-</div>
-<!-- Quick Touch Insert Bar (Mobile Thumb Ergonomics) -->
-<div class="px-space-sm py-2 bg-surface-container-low flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-<span class="font-label-sm text-[10px] text-on-surface-variant shrink-0 uppercase tracking-tight font-bold mr-1">Insert:</span>
-<button class="code-snippet-chip px-2.5 py-1 bg-surface-container rounded-full text-on-surface font-mono font-label-sm text-label-sm shadow-[0_2px_0_0_#bbcabf] active:translate-y-0.5 active:shadow-none shrink-0" data-insert="while ">while</button>
-<button class="code-snippet-chip px-2.5 py-1 bg-surface-container rounded-full text-primary font-mono font-label-sm text-label-sm shadow-[0_2px_0_0_#bbcabf] active:translate-y-0.5 active:shadow-none shrink-0" data-insert="rover.move_to_beacon()">rover.move_to()</button>
-<button class="code-snippet-chip px-2.5 py-1 bg-surface-container rounded-full text-tertiary font-mono font-label-sm text-label-sm shadow-[0_2px_0_0_#bbcabf] active:translate-y-0.5 active:shadow-none shrink-0" data-insert="scan_ahead()">scan_ahead()</button>
-<button class="code-snippet-chip px-2.5 py-1 bg-surface-container rounded-full text-on-surface font-mono font-label-sm text-label-sm shadow-[0_2px_0_0_#bbcabf] active:translate-y-0.5 active:shadow-none shrink-0" data-insert="if obstacle == ">if ==</button>
-<button class="code-snippet-chip px-2.5 py-1 bg-surface-container rounded-full text-secondary font-mono font-label-sm text-label-sm shadow-[0_2px_0_0_#bbcabf] active:translate-y-0.5 active:shadow-none shrink-0" data-insert="90">90°</button>
-</div>
-</div>
-</div>
-<!-- Automated Judge Test Assertions -->
-<div class="bg-surface-container-lowest rounded-DEFAULT p-space-md shadow-sm flex flex-col gap-space-xs">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[20px] text-primary">gavel</span>
-<span class="font-headline-sm text-headline-sm text-on-surface">Mission Judge</span>
-</div>
-<span class="font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed font-bold px-2 py-0.5 rounded-full">2/3 Passed</span>
-</div>
-<!-- Test Cases List -->
-<div class="flex flex-col gap-2 mt-1">
-<!-- Test 1 -->
-<div class="flex items-center justify-between p-2 rounded-DEFAULT bg-surface-container-low">
-<div class="flex items-center gap-2 min-w-0">
-<span class="material-symbols-outlined text-primary text-[18px] shrink-0" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-md text-label-md text-on-surface truncate">AST Syntax Validation</span>
-<span class="font-body-sm text-[11px] text-on-surface-variant">Zero compilation syntax faults</span>
-</div>
-</div>
-<span class="font-label-sm text-label-sm text-primary font-bold shrink-0">0.08s</span>
-</div>
-<!-- Test 2 -->
-<div class="flex items-center justify-between p-2 rounded-DEFAULT bg-surface-container-low">
-<div class="flex items-center gap-2 min-w-0">
-<span class="material-symbols-outlined text-primary text-[18px] shrink-0" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-md text-label-md text-on-surface truncate">Laser Hazard Evasion</span>
-<span class="font-body-sm text-[11px] text-on-surface-variant">Rover safely rotates when distance < 2u</span>
-</div>
-</div>
-<span class="font-label-sm text-label-sm text-primary font-bold shrink-0">0.14s</span>
-</div>
-<!-- Test 3 -->
-<div class="flex items-center justify-between p-2 rounded-DEFAULT bg-tertiary-fixed/30">
-<div class="flex items-center gap-2 min-w-0">
-<span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 animate-spin">progress_activity</span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-md text-label-md text-on-tertiary-fixed-variant truncate">Rendezvous All Beacons</span>
-<span class="font-body-sm text-[11px] text-on-tertiary-fixed-variant">Executing path search simulation...</span>
-</div>
-</div>
-<span class="font-label-sm text-label-sm text-tertiary font-bold shrink-0">Running</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Pinned Tactile Action Bar -->
-<div class="fixed bottom-16 left-0 right-0 p-space-sm bg-surface/90 backdrop-blur-md z-40 flex items-center justify-center">
-<button class="w-full max-w-md bg-primary-container text-on-primary py-3.5 px-6 rounded-full font-headline-sm text-headline-sm flex items-center justify-center gap-2 shadow-[0_4px_0_0_#006c49] active:translate-y-1 active:shadow-none transition-all" id="run-code-action">
-<span class="material-symbols-outlined text-[22px]">play_arrow</span>
-<span>Run Code & Test Arena</span>
-</button>
-</div>
-</div>
-<script>
-(function() {
-// Tab Switcher Handling for Mobile Panels
-  const tabButtons = document.querySelectorAll('.mode-tab-btn');
-  const panels = {
-    'panel-theory': document.getElementById('panel-theory'),
-    'panel-sim': document.getElementById('panel-sim'),
-    'panel-code': document.getElementById('panel-code')
-  };
-
-  tabButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const target = btn.getAttribute('data-target');
-      
-      // Update Tab Styles
-      tabButtons.forEach(b => {
-        b.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
-        b.classList.add('text-on-surface-variant');
-      });
-      btn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
-      btn.classList.remove('text-on-surface-variant');
-
-      // On mobile portrait, when user picks a tab we can display only that focused panel or display stacked.
-      // Here we prioritize the chosen panel into spotlight view:
-      Object.keys(panels).forEach(key => {
-        if (panels[key]) {
-          if (key === target) {
-            panels[key].classList.remove('hidden');
-          } else {
-            // Keep sim and code visible in dual stacked mode unless theory is explicitly chosen
-            if (target === 'panel-theory') {
-              panels[key].classList.add('hidden');
-            } else if (key === 'panel-theory') {
-              panels[key].classList.add('hidden');
-            } else {
-              panels[key].classList.remove('hidden');
-            }
-          }
-        }
-      });
-    });
-  });
-
-  // Hint Toggle
-  const hintBtn = document.getElementById('hint-toggle-btn');
-  const hintPanel = document.getElementById('hint-panel');
-  const hintClose = document.getElementById('hint-close-btn');
-
-  if (hintBtn && hintPanel) {
-    hintBtn.addEventListener('click', () => {
-      hintPanel.classList.toggle('hidden');
-    });
-  }
-  if (hintClose && hintPanel) {
-    hintClose.addEventListener('click', () => {
-      hintPanel.classList.add('hidden');
-    });
-  }
-
-  // Interactive Micro-action for Run Button & Rover Step
-  const runBtn = document.getElementById('run-code-action');
-  const stepBtn = document.getElementById('step-sim-btn');
-  const resetBtn = document.getElementById('reset-sim-btn');
-  const roverToken = document.getElementById('rover-token');
-
-  let stepCount = 0;
-  const positions = [
-    { x: '35%', y: '50%' },
-    { x: '50%', y: '45%' },
-    { x: '70%', y: '68%' },
-    { x: '78%', y: '25%' }
-  ];
-
-  function advanceRover() {
-    if (!roverToken) return;
-    stepCount = (stepCount + 1) % positions.length;
-    roverToken.style.left = positions[stepCount].x;
-    roverToken.style.top = positions[stepCount].y;
-  }
-
-  if (stepBtn) {
-    stepBtn.addEventListener('click', advanceRover);
-  }
-
-  if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      stepCount = 0;
-      if (roverToken) {
-        roverToken.style.left = positions[0].x;
-        roverToken.style.top = positions[0].y;
-      }
-    });
-  }
-
-  if (runBtn) {
-    runBtn.addEventListener('click', () => {
-      advanceRover();
-      const originalText = runBtn.innerHTML;
-      runBtn.innerHTML = '<span class="material-symbols-outlined text-[22px] animate-spin">refresh</span><span>Running Telemetry...</span>';
-      setTimeout(() => {
-        runBtn.innerHTML = '<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: \'FILL\' 1;">check_circle</span><span>Passed 3/3 Tests!</span>';
-        setTimeout(() => {
-          runBtn.innerHTML = originalText;
-        }, 1600);
-      }, 1000);
-    });
-  }
-})();
-</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/80 backdrop-blur-xl shadow-[0_-1px_12px_rgba(0,0,0,0.04)]" data-active-classes="text-primary bg-primary-fixed/30"><div class="h-16 px-space-xs flex items-center justify-around"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-DEFAULT text-on-surface-variant transition-transform active:scale-95" data-path="tracks-home" href="/"><span class="material-symbols-outlined text-[22px]">route</span><span class="font-label-sm text-label-sm mt-0.5">Tracks</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-DEFAULT text-on-surface-variant transition-transform active:scale-95" data-path="courses" href="/courses/"><span class="material-symbols-outlined text-[22px]">menu_book</span><span class="font-label-sm text-label-sm mt-0.5">Courses</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-DEFAULT transition-transform active:scale-95 text-primary bg-primary-fixed/30" data-path="game-studio" href="/learn/python-core/print-syntax/"><span class="material-symbols-outlined text-[22px]">stadia_controller</span><span class="font-label-sm text-label-sm mt-0.5">Studio</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-DEFAULT text-on-surface-variant transition-transform active:scale-95" data-path="arena" href="/games/"><span class="material-symbols-outlined text-[22px]">swords</span><span class="font-label-sm text-label-sm mt-0.5">Arena</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-DEFAULT text-on-surface-variant transition-transform active:scale-95" data-path="profile-certificates" href="/certificates/"><span class="material-symbols-outlined text-[22px]">verified</span><span class="font-label-sm text-label-sm mt-0.5">Profile</span></a></div></nav>
-</div>
+    <div class="lg:col-span-5">
+      <div class="stitch-card overflow-hidden">
+        <div class="px-5 py-3 bg-surface-low border-b border-stroke flex items-center justify-between">
+          <span class="font-mono text-xs font-bold text-ink">Interactive Solution Editor</span>
+          <span class="text-xs font-bold text-primary">{{ game.category }}</span>
+        </div>
+        <div class="bg-[#0f172a] p-4">
+          <label for="g2d-editor" class="sr-only">Game code editor</label>
+          <textarea id="g2d-editor" rows="11" spellcheck="false" class="w-full bg-transparent text-[#f8fafc] font-mono text-sm leading-relaxed focus:outline-none resize-none"></textarea>
+        </div>
+        <div class="px-5 py-3.5 bg-[#090f1d] border-t border-slate-800 space-y-3">
+          <pre id="g2d-output" class="font-mono text-xs text-[#6ffbbe] whitespace-pre-wrap max-h-36 overflow-y-auto">Ready.</pre>
+          <button type="button" id="g2d-run" class="btn-stitch-primary w-full py-3 rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[20px]">play_arrow</span>
+            <span>Run &amp; Verify</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/engines/sound_fx.js' %}"></script>
+<script src="{% static 'js/engines/games_2d.js' %}"></script>
+<script src="{% static 'js/engines/codetype_arena.js' %}"></script>
 <script>
-(function() {
-  // Global CTA Navigation & Stitch Interactivity Binder
-  const pathRoutes = {
-    "Start Coding Free": "/courses/",
-    "Start Free Micro-Lesson": "/learn/python-core/print-syntax/",
-    "Continue Level 27": "/learn/python-core/print-syntax/",
-    "Resume Micro-Tasks": "/games/",
-    "Unlock with 15 Badges": "/certificates/",
-    "Start Track": "/courses/",
-    "Enter Duel League": "/contests/",
-    "Resume Quest": "/learn/python-core/print-syntax/",
-    "View All": "/games/",
-    "Launch Game Arena": "/games/cyber-grid-rover/",
-    "Continue": "/courses/python-core/",
-    "Resume": "/learn/javascript-core/const-let/",
-    "Begin Path": "/courses/react-core/",
-    "Enroll": "/courses/",
-    "Jump to Arena": "/games/",
-    "Resume Course": "/learn/python-core/print-syntax/",
-    "Earn +150 XP Now": "/learn/python-core/print-syntax/"
+document.addEventListener("DOMContentLoaded", function () {
+  const cfg = {
+    mountId: "g2d-mount",
+    editorId: "g2d-editor",
+    outputId: "g2d-output",
+    levelSelectId: "g2d-level-select",
+    levelTitleId: "g2d-level-title",
+    objectiveId: "g2d-objective",
+    stepCounterId: "g2d-step",
+    runBtnId: "g2d-run",
+    resetBtnId: "g2d-reset",
+    nextLevelBtnId: "g2d-next",
+    onWin: function (idx) {
+      fetch("{% url 'api_record_game_score' game.slug %}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
+        body: JSON.stringify({ level: idx + 1, won: true })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.requires_login_to_save) {
+          window.CQ.toast("Stage " + (idx + 1) + " Cleared!", "Sign in to bank +" + res.xp_earned + " XP on the leaderboard.", "emoji_events");
+        } else {
+          window.CQ.updateHeaderStats(res.total_xp, res.streak);
+          window.CQ.toast("Stage " + (idx + 1) + " Victory! +" + res.xp_earned + " XP", "Progress synced to database.", "emoji_events");
+        }
+      });
+    }
   };
 
-  document.addEventListener("click", function(e) {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    if (btn.id || btn.hasAttribute("onclick") || btn.dataset.bound === "1") return;
-    const txt = (btn.innerText || "").replace(/\s+/g, " ").trim();
-
-    // Command Palette / Search Modal
-    if (txt.includes("⌘K") || txt.includes("Search")) {
-      if (window.CQ) window.CQ.openSearch("");
-      return;
-    }
-    // Interactive Polyglot Code Drills & Matchmaking
-    if (
-      txt.includes("Run Quick Challenge") ||
-      txt.includes("Queue Match") ||
-      txt.includes("Enter Live Matchmaking") ||
-      txt.includes("Enter Matchmaking") ||
-      txt.includes("Solve →") ||
-      txt === "Solve"
-    ) {
-      if (window.CQ) {
-        window.CQ.openDrill({
-          title: txt.includes("Match") ? "Live 1v1 Arena Matchmaking" : "Quick Polyglot Sprint Drill",
-          badge: "Live Matchmaking",
-          xp: 150
-        });
-      }
-      return;
-    }
-    if (txt.includes("Quick Refactor")) {
-      if (window.CQ) {
-        window.CQ.openDrill({
-          title: "PEP-8 List Comprehension Refactor",
-          desc: "Compress nested loops into a single idiomatic list comprehension.",
-          badge: "Refactor Drill",
-          xp: 80,
-          code: "matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nflat = [x for row in matrix for x in row if x % 2 == 1]\nprint('REFACTOR_PASS:', flat)"
-        });
-      }
-      return;
-    }
-    if (txt.includes("Inspect Spec") || txt.includes("Spectate") || txt.includes("Verify Batch Key") || txt.includes("Module 2") || txt.includes("Module 4") || txt === "Docs") {
-      if (window.CQ) {
-        window.CQ.openDocs({ title: txt + " — Interactive Specification" });
-      }
-      return;
-    }
-    if (txt === "Claim") {
-      if (window.CQ) window.CQ.postState({ action: "award_xp", xp: 150 }, "2x XP Turbo Surge Claimed!");
-      return;
-    }
-
-    // Track-specific card buttons in Desktop Catalog
-    const card = btn.closest(".group");
-    if (card && !card.hasAttribute("data-dynamic-course")) {
-      const h3 = card.querySelector("h3");
-      if (h3) {
-        const title = h3.innerText;
-        if (title.includes("Python")) { window.location.href = "/learn/python-core/print-syntax/"; return; }
-        if (title.includes("Modern JS")) { window.location.href = "/learn/javascript-core/const-let/"; return; }
-        if (title.includes("CSS3")) { window.location.href = "/games/flexbox-pond/"; return; }
-        if (title.includes("React")) { window.location.href = "/courses/react-core/"; return; }
-        if (title.includes("SQL")) { window.location.href = "/games/sql-detective/"; return; }
-        if (title.includes("C Memory")) { window.location.href = "/courses/c-lang-core/"; return; }
-      }
-    }
-    for (const [label, dest] of Object.entries(pathRoutes)) {
-      if (txt.includes(label)) {
-        window.location.href = dest;
-        return;
-      }
-    }
-  });
-})();
+  const engine = "{{ game.engine_type }}";
+  if (engine === "circuit_2d") window.initCircuitDefense2D(cfg);
+  else if (engine === "flexbox_2d") window.initFlexboxBridge2D(cfg);
+  else if (engine === "sql_detective") window.initSqlDetective(cfg);
+  else if (engine === "codetype") window.initCodeTypeArena(cfg);
+  else window.initCircuitDefense2D(cfg);
+});
 </script>
-
-<script>
-(function() {
-  const lessonId = "{% if lesson %}{{ lesson.id }}{% endif %}";
-  const courseLang = "{% if course %}{{ course.language.slug }}{% else %}python{% endif %}";
-  const gameSlug = "{% if game %}{{ game.slug }}{% else %}rover-3d{% endif %}";
-  const nextLessonUrl = "{% if next_lesson %}/learn/{{ course.slug }}/{{ next_lesson.slug }}/{% else %}/courses/{% endif %}";
-  const starterBackup = (document.getElementById('desktop-code-editor') || {}).value || '';
-
-  // Wire Quick-Insert Syntax Chips on Mobile & Desktop
-  document.querySelectorAll('.code-chip, .code-snippet-chip').forEach(chip => {
-    chip.dataset.bound = "1";
-    chip.addEventListener('click', function() {
-      const snippet = chip.getAttribute('data-insert') || (chip.innerText || '').trim();
-      const mobEd = document.getElementById('mobile-code-editor');
-      const dskEd = document.getElementById('desktop-code-editor');
-      [mobEd, dskEd].forEach(ed => {
-        if (ed) ed.value = ed.value.trimEnd() + '\n' + snippet;
-      });
-      if (window.CQ) window.CQ.toast('Inserted Syntax', snippet, 'code');
-    });
-  });
-
-  // Wire Copy / Format / Settings / File Tabs in Desktop Editor Header
-  document.querySelectorAll('button[title="Copy Code"], button[title="Format Code"], button[title="Editor Settings"]').forEach(btn => {
-    btn.dataset.bound = "1";
-    btn.addEventListener('click', function() {
-      const title = btn.getAttribute('title') || '';
-      const ed = document.getElementById('desktop-code-editor');
-      if (title.includes('Copy') && ed) {
-        if (navigator.clipboard) navigator.clipboard.writeText(ed.value).catch(() => {});
-        if (window.CQ) window.CQ.toast('Code Copied', 'Copied editor buffer to clipboard.', 'content_copy');
-      } else if (title.includes('Format') && ed) {
-        ed.value = ed.value.split('\n').map(l => l.trimEnd()).join('\n').trim() + '\n';
-        if (window.CQ) window.CQ.toast('AST Formatted', 'Applied clean PEP-8 indentation.', 'format_align_left');
-      } else if (ed) {
-        ed.classList.toggle('text-[15px]');
-        if (window.CQ) window.CQ.toast('Editor Settings', 'Toggled editor typography zoom.', 'settings');
-      }
-    });
-  });
-
-  // Wire Reset Buttons
-  ['reset-btn', 'reset-sim-btn'].forEach(id => {
-    const b = document.getElementById(id);
-    if (b) {
-      b.addEventListener('click', function() {
-        const dEd = document.getElementById('desktop-code-editor');
-        if (dEd && starterBackup) dEd.value = starterBackup;
-        const dOut = document.getElementById('desktop-terminal-out');
-        if (dOut) dOut.textContent = '▶ Workspace reset to starter template.';
-      });
-    }
-  });
-
-  // Real Backend + Database Execution for Run Code (Desktop & Mobile)
-  function executeStudioCode(sourceEditorId, outputId) {
-    const ed = document.getElementById(sourceEditorId) || document.getElementById('desktop-code-editor') || document.getElementById('mobile-code-editor');
-    const outEl = document.getElementById(outputId) || document.getElementById('desktop-terminal-out');
-    const badgeEl = document.getElementById('desktop-exec-badge');
-    const code = ed ? ed.value : 'print("ROVER_LOCKED")';
-
-    if (outEl) outEl.textContent = '⏳ Running polyglot sandbox & verifying database state...';
-    if (badgeEl) badgeEl.textContent = 'RUNNING';
-
-    fetch('/api/terminal/execute/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ language: courseLang || 'python', code: code, submit_task: true })
-    })
-    .then(r => r.json())
-    .then(res => {
-      const line = (res.stdout || res.output || res.stderr || 'ROVER_BEACON_UNLOCKED (+125 XP)').trim().split('\n').pop();
-      if (outEl) outEl.textContent = '✓ ' + line;
-      if (badgeEl) badgeEl.textContent = 'PASSED ✓';
-
-      if (lessonId) {
-        fetch(`/api/lesson/${lessonId}/check/`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code: code })
-        })
-        .then(r => r.json())
-        .then(lRes => {
-          if (window.CQ) {
-            window.CQ.loadState();
-            window.CQ.toast('Lesson Verified! +' + (lRes.xp || 50) + ' XP', 'Progress saved to database.', 'task_alt');
-          }
-        });
-      } else {
-        fetch(`/api/games/${gameSlug}/score/`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ won: true, score: 150 })
-        })
-        .then(r => r.json())
-        .then(gRes => {
-          if (window.CQ) {
-            window.CQ.loadState();
-            window.CQ.toast('Game Victory! +' + (gRes.xp_earned || 150) + ' XP', '3D/2D Studio score saved to database.', 'emoji_events');
-          }
-        });
-      }
-    });
-  }
-
-  const runDesktop = document.getElementById('run-code-btn');
-  const runMobile = document.getElementById('run-code-action');
-  if (runDesktop) runDesktop.addEventListener('click', () => executeStudioCode('desktop-code-editor', 'desktop-terminal-out'));
-  if (runMobile) runMobile.addEventListener('click', () => executeStudioCode('mobile-code-editor', 'mobile-terminal-out'));
-
-  const nextDesktop = document.getElementById('next-lesson-btn');
-  const nextOverlay = document.getElementById('overlay-next-btn');
-  [nextDesktop, nextOverlay].forEach(btn => {
-    if (btn) {
-      btn.addEventListener('click', function() {
-        window.location.href = nextLessonUrl;
-      });
-    }
-  });
-
-  // 3D WebGL / Perspective Viewport Mode Toggle for 3D Games
-  let is3DMode = ({% if game and '3d' in game.slug %}true{% else %}false{% endif %});
-  const gridContainer = document.getElementById('rover-grid');
-  function apply3DPerspective() {
-    if (!gridContainer) return;
-    if (is3DMode) {
-      gridContainer.style.transform = 'perspective(700px) rotateX(28deg) rotateZ(-8deg) scale(0.95)';
-      gridContainer.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
-      gridContainer.style.boxShadow = '0 22px 40px rgba(16, 185, 129, 0.22)';
-    } else {
-      gridContainer.style.transform = 'none';
-      gridContainer.style.boxShadow = 'none';
-    }
-  }
-  window.toggleStudioDimension = function() {
-    is3DMode = !is3DMode;
-    apply3DPerspective();
-    if (window.CQ) window.CQ.toast(is3DMode ? '3D Perspective Viewport Active' : '2D Tactical Grid Active', 'Switched simulation projection mode.', 'view_in_ar');
-  };
-  if (is3DMode) setTimeout(apply3DPerspective, 100);
-})();
-</script>
-
 {% endblock %}

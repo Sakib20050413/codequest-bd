@@ -15,7 +15,8 @@ ENV/
 .idea/
 .DS_Store
 Thumbs.db
+.playwright-mcp/
 
-# Static collection (allow staticfiles for serverless deployments like Vercel)
-# staticfiles/ is committed so all compiled assets are available to WhiteNoise
+# Temporary media renders
+*.raw.wav
 staticfiles_build/

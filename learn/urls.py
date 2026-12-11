@@ -34,11 +34,12 @@ urlpatterns = [
     path("admin-panel/dashboard/", views.admin_panel_view, name="admin_panel_view"),
     path("api/admin-panel/stats/", views.api_admin_stats, name="api_admin_stats"),
 
-    # Micro-Tasks & Daily Goals APIs
+    # Micro-Tasks, Leaderboard & Daily Goals APIs
     path("api/micro-task/check/", views.api_check_micro_task, name="api_check_micro_task"),
     path("api/profile/daily-goal/", views.api_update_daily_goal, name="api_update_daily_goal"),
     path("api/terminal/execute/", views.api_terminal_execute, name="api_terminal_execute"),
     path("api/platform/state/", views.api_platform_state, name="api_platform_state"),
+    path("api/leaderboard/", views.api_leaderboard, name="api_leaderboard"),
 
     # Auto-Checking & Guest Progress Sync
     path("api/lesson/<int:lesson_id>/check/", views.api_check_lesson, name="api_check_lesson"),

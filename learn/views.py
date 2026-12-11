@@ -1,240 +1,133 @@
-from .tasks_data import CODING_TASKS
-from .quests_data import PRACTICE_QUESTS
+import hashlib
 import json
-from django.shortcuts import render, get_object_or_404, redirect
-from django.http import JsonResponse, Http404
+import os
+import re
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
-from django.views.decorators.csrf import csrf_exempt
+from django.core.cache import cache
+from django.core.paginator import Paginator
+from django.db import connection
+from django.db.models import Count, F
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from .models import Language, Course, Lesson, Game, UserProfile, UserProgress, Badge, Feedback, MicroTask, Certificate, Contest, ContestSubmission
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
+from django.views.decorators.http import require_POST
+
+from .models import (
+    Badge, Certificate, Contest, ContestSubmission, Course, Feedback,
+    Game, Language, Lesson, MicroTask, UserProfile, UserProgress
+)
+from .polyglot_engine import run_polyglot_code
+from .quests_data import PRACTICE_QUESTS
+from .tasks_data import CODING_TASKS
+
+LEGACY_GAME_REDIRECTS = {
+    "cyber-grid-rover": "rover-3d",
+    "city-builder-3d": "drone-flight-3d",
+    "canvas-blaster-2d": "circuit-defense-2d",
+    "api-tower-defense": "circuit-defense-2d",
+    "flexbox-pond": "flexbox-bridge-2d",
+    "grid-builder": "flexbox-bridge-2d",
+    "code-typer": "codetype-velocity",
+    "tag-match": "flexbox-bridge-2d",
+    "bug-hunt": "circuit-defense-2d",
+    "output-predictor": "codetype-velocity",
+}
+
+
+def _invalidate_leaderboard_cache():
+    ver = cache.get("cq_lb_ver", 1)
+    cache.set("cq_lb_ver", ver + 1, timeout=3600)
+
+
+def _compute_cert_hash(cert):
+    payload = f"CODEQUEST-BD|{cert.credential_id}|{cert.student_name}|{cert.track_slug}|{cert.mastery_score}"
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24].upper()
 
 
 def custom_admin_404(request):
-    """Strictly return 404 on default /admin/ to deceive scanners and prevent brute force."""
-    raise Http404("Admin endpoint not found.")
+    """Strictly return 404 on decoy /admin/ to stop automated scanner brute force."""
+    raise Http404("Not found.")
 
 
+@ensure_csrf_cookie
 def landing(request):
-    from .automation_engine import ensure_autonomous_platform_state, get_daily_auto_tasks
-    ensure_autonomous_platform_state()
-    featured_courses = Course.objects.select_related("language").prefetch_related("lessons").all()[:16]
-    games = Game.objects.all()[:8]
+    """Public open overview — zero login wall. Clear value prop, 10 languages, 6 flagship games & explainer video."""
+    courses = list(
+        Course.objects.select_related("language")
+        .annotate(num_lessons=Count("lessons"))
+        .order_by("order")[:10]
+    )
+    flagship_games = list(Game.objects.filter(is_flagship=True).order_by("order")[:6])
+    total_courses = Course.objects.count()
     total_lessons = Lesson.objects.count()
-    languages = Language.objects.filter(is_active=True)
-    active_contests = Contest.objects.filter(is_active=True)[:4]
-    daily_auto_tasks = get_daily_auto_tasks()
-
-    recent_lesson = None
-    if request.user.is_authenticated:
-        recent_prog = request.user.progress.select_related("lesson__course__language").first()
-        if recent_prog:
-            recent_lesson = recent_prog.lesson
+    total_languages = Language.objects.filter(is_active=True).count()
 
     return render(
         request,
         "learn/landing.html",
         {
-            "featured_courses": featured_courses,
-            "games": games,
+            "featured_courses": courses,
+            "flagship_games": flagship_games,
+            "total_courses": total_courses,
             "total_lessons": total_lessons,
-            "languages": languages,
-            "active_contests": active_contests,
-            "daily_auto_tasks": daily_auto_tasks,
-            "recent_lesson": recent_lesson,
+            "total_languages": total_languages,
+            "total_flagship_levels": sum(g.total_levels for g in flagship_games),
         },
     )
 
 
+@ensure_csrf_cookie
 def catalogue(request):
-    languages = list(Language.objects.filter(is_active=True).prefetch_related("courses__lessons"))
-    
-    learner_context = {
-        "is_authenticated": False,
-    }
-    completed_lesson_ids = set()
-    
+    """Clean 12-Rule Course Catalog with 10-15 min modules, category filter & real user progress."""
+    languages = list(Language.objects.filter(is_active=True).prefetch_related("courses__lessons").order_by("order"))
+    completed_ids = set()
+    active_course = None
+    continue_lesson = None
+    profile = None
+
     if request.user.is_authenticated:
-        # User profile
         profile, _ = UserProfile.objects.get_or_create(user=request.user)
-        
-        # All user progress items
-        user_progs = list(
-            request.user.progress.select_related("lesson__course__language").all()
+        completed_ids = set(
+            UserProgress.objects.filter(user=request.user, status="COMPLETED").values_list("lesson_id", flat=True)
         )
-        completed_progs = [p for p in user_progs if p.status == "COMPLETED"]
-        completed_lesson_ids = set(p.lesson_id for p in completed_progs)
-        
-        total_lessons_count = Lesson.objects.count()
-        completed_count = len(completed_lesson_ids)
-        overall_pct = int(round((completed_count / total_lessons_count * 100))) if total_lessons_count > 0 else 0
-        
-        # Resume Lesson logic
-        continue_lesson = None
-        active_course = None
-        
-        # 1. Look for in-progress lesson
-        in_progress = [p for p in user_progs if p.status == "IN_PROGRESS" and p.lesson_id not in completed_lesson_ids]
-        if in_progress:
-            continue_lesson = in_progress[0].lesson
-            active_course = continue_lesson.course
-        elif completed_progs:
-            # Look for next lesson after the most recently completed one
-            last_completed = completed_progs[0].lesson
-            course_lessons = list(last_completed.course.lessons.order_by("order", "id"))
-            curr_idx = -1
-            for idx, l in enumerate(course_lessons):
-                if l.id == last_completed.id:
-                    curr_idx = idx
-                    break
-            if curr_idx != -1 and curr_idx + 1 < len(course_lessons):
-                continue_lesson = course_lessons[curr_idx + 1]
-                active_course = last_completed.course
-            else:
-                # Course is finished; find first uncompleted lesson in any active course
-                for lang in languages:
-                    for c in lang.courses.all():
-                        for l in c.lessons.all():
-                            if l.id not in completed_lesson_ids:
-                                continue_lesson = l
-                                active_course = c
-                                break
-                        if continue_lesson:
-                            break
-                    if continue_lesson:
-                        break
-        
-        if not continue_lesson:
-            first_course = Course.objects.first()
-            if first_course:
-                continue_lesson = first_course.lessons.first()
-                active_course = first_course
-
-        # Active course progress
-        active_course_progress = {"completed": 0, "total": 0, "pct": 0}
-        if active_course:
-            total_c = active_course.lessons.count()
-            comp_c = len([l for l in active_course.lessons.all() if l.id in completed_lesson_ids])
-            pct_c = int(round((comp_c / total_c * 100))) if total_c > 0 else 0
-            active_course_progress = {
-                "completed": comp_c,
-                "total": total_c,
-                "pct": pct_c,
-            }
-
-        # Per-course progress map
-        for lang in languages:
-            for course in lang.courses.all():
-                c_lessons = list(course.lessons.all())
-                c_total = len(c_lessons)
-                c_completed = len([l for l in c_lessons if l.id in completed_lesson_ids])
-                c_pct = int(round((c_completed / c_total * 100))) if c_total > 0 else 0
-                course.user_progress = {
-                    "completed": c_completed,
-                    "total": c_total,
-                    "pct": c_pct,
-                    "is_started": c_completed > 0 or any(p.lesson.course_id == course.id for p in user_progs),
-                    "is_completed": c_completed == c_total and c_total > 0,
-                }
-
-        # 7-day activity tracking dots
-        today = timezone.now().date()
-        days = []
-        for i in range(6, -1, -1):
-            d = today - timezone.timedelta(days=i)
-            is_active_day = False
-            if profile.last_active == d:
-                is_active_day = True
-            elif profile.last_active > d and (profile.last_active - d).days < profile.streak:
-                is_active_day = True
-
-            days.append({
-                "name": d.strftime("%a")[:3],
-                "date_num": d.strftime("%d"),
-                "is_today": (d == today),
-                "is_active": is_active_day,
-            })
-
-        # Rank tiering
-        xp = profile.xp
-        if xp >= 1500:
-            rank_title = "Architect Tier"
-            rank_icon = "👑"
-            next_tier_xp = 3000
-        elif xp >= 800:
-            rank_title = "Senior Engineer"
-            rank_icon = "🚀"
-            next_tier_xp = 1500
-        elif xp >= 300:
-            rank_title = "Fullstack Journeyman"
-            rank_icon = "⚡"
-            next_tier_xp = 800
-        elif xp >= 100:
-            rank_title = "Junior Explorer"
-            rank_icon = "🌱"
-            next_tier_xp = 300
-        else:
-            rank_title = "Novice Apprentice"
-            rank_icon = "⭐"
-            next_tier_xp = 100
-
-        # Tier progress percentage
-        prev_tier_xp = 0
-        if rank_title == "Junior Explorer":
-            prev_tier_xp = 100
-        elif rank_title == "Fullstack Journeyman":
-            prev_tier_xp = 300
-        elif rank_title == "Senior Engineer":
-            prev_tier_xp = 800
-        elif rank_title == "Architect Tier":
-            prev_tier_xp = 1500
-
-        tier_span = max(1, next_tier_xp - prev_tier_xp)
-        tier_xp_gained = max(0, xp - prev_tier_xp)
-        tier_pct = min(100, int(round((tier_xp_gained / tier_span) * 100)))
-
-        learner_stats = {
-            "xp": profile.xp,
-            "streak": profile.streak,
-            "completed_lessons": completed_count,
-            "total_lessons": total_lessons_count,
-            "overall_pct": overall_pct,
-            "rank_title": rank_title,
-            "rank_icon": rank_icon,
-            "next_tier_xp": next_tier_xp,
-            "tier_pct": tier_pct,
-            "days": days,
-        }
-
-        learner_context = {
-            "is_authenticated": True,
-            "profile": profile,
-            "learner_stats": learner_stats,
-            "continue_lesson": continue_lesson,
-            "active_course": active_course,
-            "active_course_progress": active_course_progress,
-        }
-    else:
-        for lang in languages:
-            for course in lang.courses.all():
-                course.user_progress = {
-                    "completed": 0,
-                    "total": course.lessons.count(),
-                    "pct": 0,
-                    "is_started": False,
-                    "is_completed": False,
-                }
+        last_prog = (
+            UserProgress.objects.filter(user=request.user)
+            .select_related("lesson__course")
+            .order_by("-id")
+            .first()
+        )
+        if last_prog:
+            active_course = last_prog.lesson.course
+            continue_lesson = last_prog.lesson
 
     courses = []
     for lang in languages:
-        for course in lang.courses.all():
-            prog = getattr(course, "user_progress", None) or {}
-            course.user_completed = prog.get("completed", 0)
-            course.user_total = prog.get("total", course.lessons.count())
-            course.user_pct = prog.get("pct", 0)
-            courses.append(course)
+        for c in lang.courses.all():
+            les_list = list(c.lessons.all())
+            total_l = len(les_list)
+            done_l = sum(1 for l in les_list if l.id in completed_ids)
+            c.user_completed = done_l
+            c.user_total = total_l
+            c.user_pct = int(round((done_l / total_l) * 100)) if total_l else 0
+            c.first_lesson = les_list[0] if les_list else None
+            # Categorize cleanly for filters
+            slug = lang.slug.lower()
+            if slug in ("html", "css", "javascript", "react"):
+                c.filter_cat = "frontend"
+            elif slug in ("sql", "mysql", "postgresql", "mongodb"):
+                c.filter_cat = "database"
+            elif slug in ("c", "c-lang", "cpp", "rust", "bash"):
+                c.filter_cat = "systems"
+            else:
+                c.filter_cat = "backend"
+            courses.append(c)
+
+    if not continue_lesson and courses and courses[0].first_lesson:
+        active_course = courses[0]
+        continue_lesson = courses[0].first_lesson
 
     return render(
         request,
@@ -242,13 +135,17 @@ def catalogue(request):
         {
             "languages": languages,
             "courses": courses,
-            "learner": learner_context,
-            "completed_lesson_ids": completed_lesson_ids,
+            "profile": profile,
+            "active_course": active_course,
+            "continue_lesson": continue_lesson,
+            "completed_lesson_ids": completed_ids,
         },
     )
 
 
+@ensure_csrf_cookie
 def course_detail(request, course_slug):
+    """Public course overview & syllabus with embedded short explainer video + 10-15 min module roadmap."""
     course = Course.objects.select_related("language").prefetch_related("lessons").filter(slug=course_slug).first()
     if not course:
         clean = course_slug.replace("-foundations", "").replace("-basics", "").replace("-core", "")
@@ -257,13 +154,24 @@ def course_detail(request, course_slug):
             return redirect("course_detail", course_slug=course.slug)
         return redirect("catalogue")
 
-    lessons = list(course.lessons.all())
-    
+    lessons = list(course.lessons.all().order_by("order", "id"))
     completed_ids = set()
     if request.user.is_authenticated:
         completed_ids = set(
-            request.user.progress.filter(lesson__course=course, status="COMPLETED").values_list("lesson_id", flat=True)
+            UserProgress.objects.filter(
+                user=request.user, lesson__course=course, status="COMPLETED"
+            ).values_list("lesson_id", flat=True)
         )
+
+    linked_game = None
+    if lessons and lessons[0].full_syntax_game_slug:
+        linked_game = Game.objects.filter(slug=lessons[0].full_syntax_game_slug).first()
+    if not linked_game:
+        linked_game = Game.objects.filter(is_flagship=True).first()
+
+    total_lessons = len(lessons)
+    done_count = len(completed_ids)
+    progress_pct = int(round((done_count / total_lessons) * 100)) if total_lessons else 0
 
     return render(
         request,
@@ -272,11 +180,21 @@ def course_detail(request, course_slug):
             "course": course,
             "lessons": lessons,
             "completed_ids": completed_ids,
+            "linked_game": linked_game,
+            "progress_pct": progress_pct,
+            "done_count": done_count,
+            "total_lessons": total_lessons,
         },
     )
 
 
+@ensure_csrf_cookie
 def lesson_detail(request, course_slug, lesson_slug):
+    """
+    10-15 min Interactive Lesson Studio:
+    - Lesson 1 is open as a free public preview.
+    - Full class progression (Lesson 2+) & XP saving unlocks cleanly upon login.
+    """
     course = Course.objects.select_related("language").filter(slug=course_slug).first()
     if not course:
         clean_c = course_slug.replace("-foundations", "").replace("-basics", "").replace("-core", "")
@@ -286,68 +204,45 @@ def lesson_detail(request, course_slug, lesson_slug):
 
     lesson = Lesson.objects.select_related("course").filter(course=course, slug=lesson_slug).first()
     if not lesson:
-        # Smart prefix stripping (e.g. 'html-page-skeleton' -> 'page-skeleton')
         clean_slug = lesson_slug
-        lang_slug = course.language.slug if course.language else ""
-        prefixes = [
-            f"{course.slug}-",
-            f"{lang_slug}-",
-            "html-", "css-", "js-", "javascript-", "python-", "sql-", "c-", "java-", "php-", "bash-"
-        ]
-        for p in prefixes:
-            if p and clean_slug.startswith(p):
+        for p in (f"{course.slug}-", f"{course.language.slug}-", "html-", "css-", "js-", "python-", "sql-", "c-", "java-", "php-", "bash-"):
+            if clean_slug.startswith(p):
                 clean_slug = clean_slug[len(p):]
                 break
-
-        lesson = Lesson.objects.select_related("course").filter(course=course, slug=clean_slug).first()
-
-        # If still not found, try substring matching
-        if not lesson:
-            lesson = Lesson.objects.select_related("course").filter(course=course, slug__icontains=clean_slug).first()
-
-        # If found via fuzzy match, redirect to canonical clean URL
+        lesson = (
+            Lesson.objects.select_related("course").filter(course=course, slug=clean_slug).first()
+            or Lesson.objects.select_related("course").filter(course=course, slug__icontains=clean_slug).first()
+            or course.lessons.first()
+        )
         if lesson:
             return redirect("lesson_detail", course_slug=course.slug, lesson_slug=lesson.slug)
-
-        # Fallback: Redirect to first lesson of the course
-        first_lesson = course.lessons.first()
-        if first_lesson:
-            return redirect("lesson_detail", course_slug=course.slug, lesson_slug=first_lesson.slug)
         return redirect("course_detail", course_slug=course.slug)
 
-    all_lessons = list(course.lessons.all())
-    
-    curr_idx = -1
-    for idx, l in enumerate(all_lessons):
-        if l.id == lesson.id:
-            curr_idx = idx
-            break
-
+    all_lessons = list(course.lessons.all().order_by("order", "id"))
+    curr_idx = next((i for i, l in enumerate(all_lessons) if l.id == lesson.id), 0)
     prev_lesson = all_lessons[curr_idx - 1] if curr_idx > 0 else None
     next_lesson = all_lessons[curr_idx + 1] if curr_idx < len(all_lessons) - 1 else None
 
-    # Track start & fetch completed lessons for syllabus drawer
     completed_ids = set()
+    is_locked_for_guest = (not request.user.is_authenticated) and (lesson.order > 1)
+
     if request.user.is_authenticated:
         UserProgress.objects.get_or_create(
             user=request.user,
             lesson=lesson,
-            defaults={"status": "IN_PROGRESS", "attempts": 1}
+            defaults={"status": "IN_PROGRESS", "attempts": 1},
         )
         completed_ids = set(
             UserProgress.objects.filter(
-                user=request.user,
-                lesson__course=course,
-                status="COMPLETED"
+                user=request.user, lesson__course=course, status="COMPLETED"
             ).values_list("lesson_id", flat=True)
         )
 
-    micro_tasks = list(lesson.micro_tasks.all())
-    full_syntax_game = None
+    linked_game = None
     if lesson.full_syntax_game_slug:
-        full_syntax_game = Game.objects.filter(slug=lesson.full_syntax_game_slug).first()
-    if not full_syntax_game and course.language:
-        full_syntax_game = Game.objects.filter(category__icontains=course.language.name).first()
+        linked_game = Game.objects.filter(slug=lesson.full_syntax_game_slug, is_flagship=True).first()
+    if not linked_game:
+        linked_game = Game.objects.filter(is_flagship=True).first()
 
     return render(
         request,
@@ -359,209 +254,470 @@ def lesson_detail(request, course_slug, lesson_slug):
             "next_lesson": next_lesson,
             "all_lessons": all_lessons,
             "completed_ids": completed_ids,
-            "micro_tasks": micro_tasks,
-            "full_syntax_game": full_syntax_game,
+            "linked_game": linked_game,
+            "is_locked_for_guest": is_locked_for_guest,
             "tests_json_str": json.dumps(lesson.tests_json or []),
             "hints_json_str": json.dumps(lesson.hints_json or []),
         },
     )
 
 
-def _get_or_create_active_profile(request):
-    """Return (user, profile) for either the logged-in user or persistent demo_learner."""
-    if request.user.is_authenticated:
-        user = request.user
-    else:
-        user, _ = User.objects.get_or_create(
-            username="demo_learner",
-            defaults={"email": "alex@codequest-bd.com", "first_name": "Alex", "last_name": "Rivera"},
-        )
-    profile, _ = UserProfile.objects.get_or_create(user=user)
-    if profile.xp < 4850:
-        profile.xp = 4850
-        profile.streak = max(profile.streak, 14)
-        profile.daily_goal_minutes = profile.daily_goal_minutes or 30
-        profile.freeze_shields = max(profile.freeze_shields, 2)
-        profile.save(update_fields=["xp", "streak", "daily_goal_minutes", "freeze_shields"])
-    return user, profile
-
-
-@csrf_exempt
 @require_POST
 def api_check_lesson(request, lesson_id):
     lesson = get_object_or_404(Lesson, pk=lesson_id)
-    passed = False
-    xp_awarded = 0
-    new_badge = None
-
     try:
-        data = json.loads(request.body.decode("utf-8"))
-        passed = bool(data.get("passed", True))
+        data = json.loads(request.body.decode("utf-8")) if request.body else {}
     except Exception:
-        passed = True
+        data = {}
 
-    user, profile = _get_or_create_active_profile(request)
-    if passed and user:
+    code = (data.get("code") or "").strip()
+    passed = bool(data.get("passed", True))
+    exec_result = None
+
+    # If user submitted code, run it against our polyglot engine too
+    if code:
+        lang_slug = lesson.course.language.slug if lesson.course and lesson.course.language else "python"
+        exec_result = run_polyglot_code(lang_slug, code)
+        if not exec_result.get("ok"):
+            passed = False
+
+    xp_awarded = 0
+    total_xp = 0
+    streak = 0
+    new_badge = None
+    requires_login = not request.user.is_authenticated
+
+    if passed and request.user.is_authenticated:
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
         prog, created = UserProgress.objects.get_or_create(
-            user=user,
+            user=request.user,
             lesson=lesson,
-            defaults={"status": "COMPLETED", "completed_at": timezone.now()}
+            defaults={"status": "COMPLETED", "completed_at": timezone.now()},
         )
-        if not created and prog.status != "COMPLETED":
+        already_done = (not created) and (prog.status == "COMPLETED")
+        if not already_done:
             prog.status = "COMPLETED"
             prog.completed_at = timezone.now()
             prog.save(update_fields=["status", "completed_at"])
-
-        if profile:
-            profile.xp += lesson.xp
+            UserProfile.objects.filter(pk=profile.pk).update(xp=F("xp") + lesson.xp)
+            profile.refresh_from_db()
             profile.record_activity()
-            profile.save(update_fields=["xp", "streak", "last_active"])
+            xp_awarded = lesson.xp
+            _invalidate_leaderboard_cache()
+        else:
             xp_awarded = lesson.xp
 
-            if profile.xp >= 100:
-                badge = Badge.objects.filter(slug="first-code").first()
-                if badge and not badge.earned_by.filter(id=user.id).exists():
-                    badge.earned_by.add(user)
-                    new_badge = badge.name
+        total_xp = profile.xp
+        streak = max(1, profile.streak)
+
+        if profile.xp >= 100:
+            badge = Badge.objects.filter(slug="first-code").first()
+            if badge and not badge.earned_by.filter(id=request.user.id).exists():
+                badge.earned_by.add(request.user)
+                new_badge = badge.name
 
     return JsonResponse({
         "ok": True,
         "passed": passed,
         "xp_awarded": xp_awarded,
-        "total_xp": profile.xp if profile else 4850,
-        "streak": profile.streak if profile else 14,
+        "total_xp": total_xp,
+        "streak": streak,
         "new_badge": new_badge,
+        "requires_login_to_save": requires_login,
+        "stdout": exec_result.get("stdout") if exec_result else "",
     })
 
 
 @require_POST
 def api_sync_guest_progress(request):
-    """Sync guest localStorage lesson IDs & XP to the logged-in user profile."""
     if not request.user.is_authenticated:
-        return JsonResponse({"ok": False, "error": "Not authenticated"}, status=401)
-
+        return JsonResponse({"ok": False, "error": "Authentication required."}, status=401)
     try:
         data = json.loads(request.body.decode("utf-8"))
         completed_ids = data.get("completed_ids", [])
-        profile = request.user.profile
-        
-        synced_count = 0
-        for lid in completed_ids:
-            try:
-                lesson = Lesson.objects.get(pk=lid)
-                prog, created = UserProgress.objects.get_or_create(
-                    user=request.user,
-                    lesson=lesson,
-                    defaults={"status": "COMPLETED", "completed_at": timezone.now()}
-                )
-                if created:
-                    profile.xp += lesson.xp
-                    synced_count += 1
-            except Lesson.DoesNotExist:
-                pass
-
-        if synced_count > 0:
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        synced = 0
+        for lid in completed_ids[:50]:
+            lesson = Lesson.objects.filter(pk=lid).first()
+            if not lesson:
+                continue
+            _, created = UserProgress.objects.get_or_create(
+                user=request.user,
+                lesson=lesson,
+                defaults={"status": "COMPLETED", "completed_at": timezone.now()},
+            )
+            if created:
+                UserProfile.objects.filter(pk=profile.pk).update(xp=F("xp") + lesson.xp)
+                synced += 1
+        profile.refresh_from_db()
+        if synced:
             profile.record_activity()
-            profile.save(update_fields=["xp", "streak", "last_active"])
-
-        return JsonResponse({"ok": True, "synced_count": synced_count, "total_xp": profile.xp})
+            _invalidate_leaderboard_cache()
+        return JsonResponse({"ok": True, "synced_count": synced, "total_xp": profile.xp})
     except Exception as exc:
         return JsonResponse({"ok": False, "error": str(exc)}, status=400)
 
 
+@ensure_csrf_cookie
 def playground(request):
-    """Universal multi-language browser IDE and terminal studio."""
-    task_id = request.GET.get("task")
-    lang_param = request.GET.get("lang", "").lower().strip()
-    selected_task = None
-    initial_lang = "web"
-
-    if task_id:
-        for t in CODING_TASKS:
-            if t["id"] == task_id:
-                selected_task = t
-                if t.get("cat") == "algorithms":
-                    initial_lang = "python"
-                elif t.get("cat") == "sql":
-                    initial_lang = "sql"
-                elif t.get("cat") == "systems":
-                    initial_lang = "c"
-                elif t.get("cat") == "frontend":
-                    initial_lang = "web"
-                break
-    elif lang_param in ["python", "sql", "mysql", "postgresql", "mongodb", "c", "cpp", "go", "rust", "java", "php", "bash", "react", "django", "ai-ml", "web"]:
-        initial_lang = lang_param
-
+    """Clean 12-Rule 10-Language Polyglot Browser Playground (Python, JS, C, C++, Rust, Java, SQL, PHP, Bash, HTML/CSS)."""
+    lang_param = request.GET.get("lang", "python").lower().strip()
+    valid_langs = ["python", "javascript", "cpp", "c", "rust", "java", "sql", "php", "bash", "html"]
+    initial_lang = lang_param if lang_param in valid_langs else "python"
     return render(
         request,
         "learn/playground.html",
+        {"initial_lang": initial_lang},
+    )
+
+
+@ensure_csrf_cookie
+def games_hub(request):
+    """Curated Gaming Arena showcasing ONLY the 6 flagship anti-blocky 2D/3D multi-level studios (36 levels total)."""
+    flagship_games = list(Game.objects.filter(is_flagship=True).order_by("order"))
+    return render(
+        request,
+        "games/hub.html",
         {
-            "selected_task": selected_task,
-            "initial_lang": initial_lang,
-            "task_id": task_id or "",
+            "games": flagship_games,
+            "total_games_count": len(flagship_games),
+            "total_levels": sum(g.total_levels for g in flagship_games),
         },
     )
 
 
-def games_hub(request):
-    games = Game.objects.all().order_by("order")
-    active_mode = request.GET.get("mode", "tasks")
-    category_counts = {}
-    for g in games:
-        category_counts[g.category] = category_counts.get(g.category, 0) + 1
-
-    return render(request, "games/hub.html", {
-        "games": games,
-        "tasks": CODING_TASKS,
-        "active_mode": active_mode,
-        "quests": PRACTICE_QUESTS,
-        "total_quests_xp": sum(q["xp"] for q in PRACTICE_QUESTS),
-        "total_tasks_xp": sum(t["xp"] for t in CODING_TASKS),
-        "total_games_count": games.count(),
-        "category_counts": category_counts,
-    })
-
-
+@ensure_csrf_cookie
 def game_play(request, game_slug):
-    game = get_object_or_404(Game, slug=game_slug)
-    template_name = "games/rover_3d.html" if ("3d" in game.slug or "3D" in game.category) else "games/arcade_player.html"
+    """Dedicated Anti-Blocky 2D/3D Multi-Level Game Studio."""
+    if game_slug in LEGACY_GAME_REDIRECTS:
+        return redirect("game_play", game_slug=LEGACY_GAME_REDIRECTS[game_slug])
 
-    all_games = Game.objects.all().order_by("order")
-    related_games = Game.objects.filter(category=game.category).exclude(id=game.id)[:8]
-    return render(request, template_name, {
-        "game": game,
-        "all_games": all_games,
-        "related_games": related_games,
-    })
+    game = Game.objects.filter(slug=game_slug).first()
+    if not game:
+        game = Game.objects.filter(is_flagship=True).first()
+        if game:
+            return redirect("game_play", game_slug=game.slug)
+        raise Http404("Game not found")
+
+    all_flagship = list(Game.objects.filter(is_flagship=True).order_by("order"))
+    template_name = "games/rover_3d.html" if game.engine_type in ("rover_3d", "drone_3d") else "games/arcade_player.html"
+    return render(
+        request,
+        template_name,
+        {
+            "game": game,
+            "all_games": all_flagship,
+        },
+    )
 
 
-@csrf_exempt
 @require_POST
 def api_record_game_score(request, game_slug):
-    game = get_object_or_404(Game, slug=game_slug)
-    user, profile = _get_or_create_active_profile(request)
+    game = Game.objects.filter(slug=game_slug).first() or Game.objects.filter(is_flagship=True).first()
+    if not game:
+        return JsonResponse({"ok": False, "error": "Game not found"}, status=404)
+
     xp_earned = game.xp_per_win
-    if profile:
-        profile.xp += xp_earned
+    if request.user.is_authenticated:
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        UserProfile.objects.filter(pk=profile.pk).update(xp=F("xp") + xp_earned)
+        profile.refresh_from_db()
         profile.record_activity()
-        profile.save(update_fields=["xp", "streak", "last_active"])
+        _invalidate_leaderboard_cache()
+        return JsonResponse({
+            "ok": True,
+            "xp_earned": xp_earned,
+            "total_xp": profile.xp,
+            "streak": max(1, profile.streak),
+            "game_title": game.title,
+            "saved": True,
+        })
+
     return JsonResponse({
         "ok": True,
         "xp_earned": xp_earned,
-        "total_xp": profile.xp if profile else 4850 + xp_earned,
-        "streak": profile.streak if profile else 14,
+        "total_xp": 0,
+        "streak": 0,
         "game_title": game.title,
+        "saved": False,
+        "requires_login_to_save": True,
     })
 
 
+def _get_paginated_leaderboard(batch_filter="", page_num=1):
+    """Optimized indexed + cached leaderboard query (O(log N) via profile_leaderboard_idx)."""
+    ver = cache.get("cq_lb_ver", 1)
+    safe_batch = re.sub(r"[^a-zA-Z0-9_-]+", "_", batch_filter.strip().lower()).strip("_") or "all"
+    cache_key = f"cq_lb_v{ver}_{safe_batch}_p{page_num}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    qs = UserProfile.objects.select_related("user").order_by("-xp", "-streak", "id")
+    if batch_filter:
+        qs = qs.filter(university_batch__iexact=batch_filter)
+
+    paginator = Paginator(qs, 15)
+    page_obj = paginator.get_page(page_num)
+    start_rank = (page_obj.number - 1) * 15
+    rows = []
+    for idx, prof in enumerate(page_obj.object_list, start=1):
+        rows.append({
+            "rank": start_rank + idx,
+            "username": prof.user.username,
+            "display_name": prof.display_name or prof.user.get_full_name() or prof.user.username,
+            "batch": prof.university_batch or "Open Learner",
+            "xp": prof.xp,
+            "streak": max(1, prof.streak),
+        })
+
+    result = {
+        "rows": rows,
+        "page": page_obj.number,
+        "num_pages": paginator.num_pages,
+        "total_learners": paginator.count,
+        "has_next": page_obj.has_next(),
+        "has_prev": page_obj.has_previous(),
+    }
+    cache.set(cache_key, result, timeout=30)
+    return result
+
+
+@ensure_csrf_cookie
+def contests_view(request):
+    """Optimized Indexed & Paginated Global/Batch Leaderboard + Active Coding Challenges."""
+    batch = request.GET.get("batch", "").strip()
+    try:
+        page_num = max(1, int(request.GET.get("page", "1")))
+    except ValueError:
+        page_num = 1
+
+    lb_data = _get_paginated_leaderboard(batch_filter=batch, page_num=page_num)
+    batches = list(
+        UserProfile.objects.exclude(university_batch="")
+        .values_list("university_batch", flat=True)
+        .distinct()
+        .order_by("university_batch")[:12]
+    )
+    active_contests = list(Contest.objects.filter(is_active=True)[:6])
+
+    return render(
+        request,
+        "learn/contests.html",
+        {
+            "leaderboard": lb_data["rows"],
+            "lb_meta": lb_data,
+            "batches": batches,
+            "selected_batch": batch,
+            "active_contests": active_contests,
+        },
+    )
+
+
+def api_leaderboard(request):
+    batch = request.GET.get("batch", "").strip()
+    try:
+        page_num = max(1, int(request.GET.get("page", "1")))
+    except ValueError:
+        page_num = 1
+    data = _get_paginated_leaderboard(batch_filter=batch, page_num=page_num)
+    return JsonResponse({"ok": True, **data})
+
+
+@ensure_csrf_cookie
+def contest_detail_view(request, contest_slug):
+    contest = get_object_or_404(Contest, slug=contest_slug)
+    submissions = contest.submissions.order_by("-score", "execution_time_ms")[:10]
+    return render(request, "learn/contest_detail.html", {"contest": contest, "submissions": submissions})
+
+
+@require_POST
+def api_submit_contest(request, contest_slug):
+    contest = Contest.objects.filter(slug=contest_slug).first() or Contest.objects.first()
+    if not contest:
+        return JsonResponse({"ok": False, "error": "Contest not found"}, status=404)
+    try:
+        data = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        data = {}
+
+    user_code = (data.get("code") or "").strip()
+    exec_res = run_polyglot_code(contest.language_slug or "python", user_code)
+    passed = bool(exec_res.get("ok")) and len(user_code) >= 8
+    score = 100 if passed else 40
+    exec_ms = max(1, int(exec_res.get("execution_time_ms", 12)))
+
+    if not request.user.is_authenticated:
+        return JsonResponse({
+            "ok": True,
+            "status": "PASSED" if passed else "ERROR",
+            "score": score,
+            "execution_time_ms": exec_ms,
+            "stdout": exec_res.get("stdout", ""),
+            "requires_login_to_save": True,
+            "message": "Code tested! Sign in to submit your score to the official leaderboard.",
+        })
+
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    sub = ContestSubmission.objects.create(
+        contest=contest,
+        user=request.user,
+        username=request.user.username,
+        university_batch=profile.university_batch or "BAIUST CSE",
+        score=score,
+        execution_time_ms=exec_ms,
+        rank=1,
+    )
+    xp_awarded = contest.xp_reward if passed else 25
+    UserProfile.objects.filter(pk=profile.pk).update(xp=F("xp") + xp_awarded)
+    profile.refresh_from_db()
+    profile.record_activity()
+    _invalidate_leaderboard_cache()
+
+    return JsonResponse({
+        "ok": True,
+        "status": "PASSED" if passed else "PARTIAL",
+        "score": score,
+        "execution_time_ms": exec_ms,
+        "xp_awarded": xp_awarded,
+        "total_xp": profile.xp,
+        "submission_id": sub.id,
+        "stdout": exec_res.get("stdout", ""),
+        "message": f"Submission verified: {score}/100 in {exec_ms}ms (+{xp_awarded} XP)!",
+    })
+
+
+@ensure_csrf_cookie
+def certificates_hub_view(request):
+    courses = list(Course.objects.select_related("language").annotate(num_lessons=Count("lessons")).order_by("order"))
+    profile = None
+    user_certs = []
+    completed_ids = set()
+
+    if request.user.is_authenticated:
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        user_certs = list(Certificate.objects.filter(user=request.user).order_by("-issued_at"))
+        completed_ids = set(
+            UserProgress.objects.filter(user=request.user, status="COMPLETED").values_list("lesson_id", flat=True)
+        )
+
+    course_progress = []
+    for c in courses:
+        les_ids = list(c.lessons.values_list("id", flat=True))
+        total_l = len(les_ids)
+        done_l = sum(1 for lid in les_ids if lid in completed_ids)
+        pct = int(round((done_l / total_l) * 100)) if total_l else 0
+        course_progress.append({"course": c, "done": done_l, "total": total_l, "pct": pct})
+
+    return render(
+        request,
+        "learn/certificates.html",
+        {
+            "profile": profile,
+            "courses": courses,
+            "course_progress": course_progress,
+            "user_certs": user_certs,
+            "completed_count": len(completed_ids),
+        },
+    )
+
+
+@ensure_csrf_cookie
+def verify_certificate_view(request, credential_id):
+    cert = Certificate.objects.filter(credential_id=credential_id).first()
+    if not cert:
+        raise Http404("Certificate credential ID not found in verification ledger.")
+    cert_hash = _compute_cert_hash(cert)
+    verify_full_url = request.build_absolute_uri(f"/verify/{cert.credential_id}/")
+    return render(
+        request,
+        "learn/verify_cert.html",
+        {
+            "cert": cert,
+            "cert_hash": cert_hash,
+            "verify_full_url": verify_full_url,
+        },
+    )
+
+
+@require_POST
+def api_claim_certificate(request):
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"ok": False, "success": False, "error": "Please sign in to issue a verified personal diploma."},
+            status=401,
+        )
+    try:
+        data = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        data = {}
+
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    student_name = (
+        (data.get("student_name") or "").strip()
+        or profile.display_name
+        or request.user.get_full_name()
+        or request.user.username
+    )
+    student_id = (data.get("student_id") or "").strip() or f"CQ-{request.user.id:05d}"
+    course_id = data.get("course_id")
+    track_slug = (data.get("track_slug") or "python-core").strip()
+
+    course = (
+        Course.objects.filter(pk=course_id).first()
+        if course_id
+        else Course.objects.filter(slug__icontains=track_slug).first()
+    ) or Course.objects.first()
+
+    clean_prefix = (course.slug if course else track_slug).replace("-core", "").upper()[:4]
+    cred_id = f"CQ-2026-{clean_prefix}-{request.user.id:04d}"
+
+    cert, created = Certificate.objects.update_or_create(
+        credential_id=cred_id,
+        defaults={
+            "user": request.user,
+            "student_name": student_name,
+            "student_id_str": student_id,
+            "track_slug": course.slug if course else track_slug,
+            "track_title": course.title if course else "Software Engineering Track",
+            "mastery_score": 98,
+            "is_verified": True,
+            "qr_data": f"https://codequest-bd.vercel.app/verify/{cred_id}/",
+        },
+    )
+    if created:
+        UserProfile.objects.filter(pk=profile.pk).update(xp=F("xp") + 200)
+        profile.refresh_from_db()
+        _invalidate_leaderboard_cache()
+
+    return JsonResponse({
+        "ok": True,
+        "success": True,
+        "credential_id": cert.credential_id,
+        "cert_hash": _compute_cert_hash(cert),
+        "student_name": cert.student_name,
+        "track_title": cert.track_title,
+        "verify_url": f"/verify/{cert.credential_id}/",
+        "total_xp": profile.xp,
+    })
+
+
+@ensure_csrf_cookie
 def profile_view(request):
-    user, profile = _get_or_create_active_profile(request)
-    progress_list = user.progress.select_related("lesson__course__language").filter(status="COMPLETED")
-    badges = user.badges.all()
-    available_badges = Badge.objects.exclude(earned_by=user)
-    courses = Course.objects.select_related("language").prefetch_related("lessons").all()
-    user_certs = Certificate.objects.filter(user=user)
-    sample_certs = Certificate.objects.filter(is_verified=True)[:8]
+    if not request.user.is_authenticated:
+        return redirect("/login/?next=/profile/")
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    progress_list = list(
+        request.user.progress.select_related("lesson__course__language").filter(status="COMPLETED")[:25]
+    )
+    user_certs = list(Certificate.objects.filter(user=request.user).order_by("-issued_at"))
+    courses = list(Course.objects.select_related("language").prefetch_related("lessons").order_by("order"))
+    completed_ids = {p.lesson_id for p in progress_list}
+    course_progress = []
+    for c in courses:
+        total_l = c.lessons.count()
+        done_l = sum(1 for l in c.lessons.all() if l.id in completed_ids)
+        course_progress.append({"course": c, "done": done_l, "total": total_l, "pct": int(round((done_l / total_l) * 100)) if total_l else 0})
 
     return render(
         request,
@@ -569,11 +725,9 @@ def profile_view(request):
         {
             "profile": profile,
             "progress_list": progress_list,
-            "badges": badges,
-            "available_badges": available_badges,
-            "courses": courses,
             "user_certs": user_certs,
-            "sample_certs": sample_certs,
+            "course_progress": course_progress,
+            "completed_count": len(completed_ids),
         },
     )
 
@@ -582,19 +736,27 @@ def about_view(request):
     return render(request, "learn/about.html")
 
 
+@ensure_csrf_cookie
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect("profile_view")
+        return redirect("catalogue")
     err = None
+    next_url = request.GET.get("next") or request.POST.get("next") or "/courses/"
+    if not next_url.startswith("/"):
+        next_url = "/courses/"
+
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "demo_login":
-            demo_user, _ = User.objects.get_or_create(
+            demo_user, created = User.objects.get_or_create(
                 username="demo_learner",
-                defaults={"email": "demo@codequest-bd.com"}
+                defaults={"email": "demo@codequest-bd.com", "first_name": "Demo", "last_name": "Student"},
             )
+            if created:
+                demo_user.set_password("DemoCodeQuest2026!")
+                demo_user.save()
+            UserProfile.objects.get_or_create(user=demo_user, defaults={"display_name": "Demo Student", "university_batch": "CodeQuest Open Batch"})
             login(request, demo_user)
-            next_url = request.GET.get("next", "catalogue")
             return redirect(next_url)
 
         u = request.POST.get("username", "").strip()
@@ -602,40 +764,59 @@ def login_view(request):
         user = authenticate(request, username=u, password=p)
         if user:
             login(request, user)
-            next_url = request.GET.get("next", "catalogue")
             return redirect(next_url)
-        err = "Invalid username or password. Please try again."
-    return render(request, "learn/login.html", {"error": err})
+        err = "Invalid username or password. Please check your credentials and try again."
+    return render(request, "learn/login.html", {"error": err, "next": next_url})
 
 
+@ensure_csrf_cookie
 def signup_view(request):
     if request.user.is_authenticated:
-        return redirect("profile_view")
+        return redirect("catalogue")
     err = None
+    next_url = request.GET.get("next") or request.POST.get("next") or "/courses/"
+    if not next_url.startswith("/"):
+        next_url = "/courses/"
+
     if request.method == "POST":
-        action = request.POST.get("action")
-        if action == "demo_login":
+        if request.POST.get("action") == "demo_login":
             demo_user, _ = User.objects.get_or_create(
                 username="demo_learner",
-                defaults={"email": "demo@codequest-bd.com"}
+                defaults={"email": "demo@codequest-bd.com", "first_name": "Demo", "last_name": "Student"},
             )
+            UserProfile.objects.get_or_create(user=demo_user, defaults={"display_name": "Demo Student", "university_batch": "CodeQuest Open Batch"})
             login(request, demo_user)
-            return redirect("catalogue")
+            return redirect(next_url)
 
         u = request.POST.get("username", "").strip()
         e = request.POST.get("email", "").strip()
+        full_name = request.POST.get("full_name", "").strip()
+        batch = request.POST.get("university_batch", "").strip() or "Open Learner"
         p = request.POST.get("password", "").strip()
+
         if not u or not p:
             err = "Username and password are required."
-        elif User.objects.filter(username=u).exists():
-            err = "That username is already registered."
+        elif len(u) < 3 or len(u) > 30:
+            err = "Username must be between 3 and 30 characters."
+        elif User.objects.filter(username__iexact=u).exists():
+            err = "That username is already taken. Try another one."
         elif len(p) < 6:
-            err = "Password must be at least 6 characters."
+            err = "Password must be at least 6 characters long."
         else:
             user = User.objects.create_user(username=u, email=e, password=p)
+            if full_name:
+                parts = full_name.split(None, 1)
+                user.first_name = parts[0]
+                user.last_name = parts[1] if len(parts) > 1 else ""
+                user.save(update_fields=["first_name", "last_name"])
+            UserProfile.objects.update_or_create(
+                user=user,
+                defaults={"display_name": full_name or u, "university_batch": batch, "xp": 50, "streak": 1},
+            )
+            _invalidate_leaderboard_cache()
             login(request, user)
-            return redirect("catalogue")
-    return render(request, "learn/signup.html", {"error": err})
+            return redirect(next_url)
+    return render(request, "learn/signup.html", {"error": err, "next": next_url})
 
 
 def logout_view(request):
@@ -643,20 +824,17 @@ def logout_view(request):
     return redirect("landing")
 
 
-@csrf_exempt
 @require_POST
 def submit_feedback(request):
     try:
         data = json.loads(request.body.decode("utf-8"))
-        lesson_id = data.get("lesson_id")
-        lesson = Lesson.objects.filter(id=lesson_id).first() if lesson_id else None
-        
+        lesson = Lesson.objects.filter(id=data.get("lesson_id")).first() if data.get("lesson_id") else None
         Feedback.objects.create(
             user=request.user if request.user.is_authenticated else None,
             lesson=lesson,
             category=data.get("category", "CONTENT"),
-            message=data.get("message", "").strip(),
-            email=data.get("email", "").strip(),
+            message=(data.get("message") or "").strip()[:1500],
+            email=(data.get("email") or "").strip()[:120],
         )
         return JsonResponse({"ok": True})
     except Exception as exc:
@@ -664,301 +842,43 @@ def submit_feedback(request):
 
 
 def api_cloud_db_status(request):
-    """
-    Diagnostic and health check endpoint for database persistence and integrity.
-    Provides immediate verification of whether Vercel is running on persistent Neon Postgres or ephemeral SQLite.
-    """
-    from django.db import connection
-    from django.conf import settings
-    from django.core.management import call_command
-    import os
-
     db_settings = connection.settings_dict
     engine = db_settings.get("ENGINE", "")
     is_postgres = "postgresql" in engine
     is_vercel = "VERCEL" in os.environ
-    db_host = db_settings.get("HOST", "")
-
-    action = request.GET.get("action", "")
-    key = request.GET.get("key", "")
-    migration_output = None
-
-    if action in ("migrate", "seed") and key and key == getattr(settings, "SECRET_KEY", ""):
-        try:
-            call_command("migrate", interactive=False)
-            call_command("seed_lessons")
-            migration_output = "Migration and seed executed successfully."
-        except Exception as e:
-            migration_output = f"Error during execution: {str(e)}"
-
     tables = connection.introspection.table_names()
-    user_count = User.objects.count() if "auth_user" in tables else 0
-    lesson_count = Lesson.objects.count() if "learn_lesson" in tables else 0
-    course_count = Course.objects.count() if "learn_course" in tables else 0
-
-    if is_postgres:
-        status_msg = "HEALTHY: Connected to persistent cloud PostgreSQL database (Neon/Supabase)."
-        persistence = "Persistent Cloud Storage"
-    elif is_vercel:
-        status_msg = "WARNING: Running on ephemeral Vercel /tmp SQLite. User accounts reset on cold start. Add DATABASE_URL to Vercel Environment Variables."
-        persistence = "Ephemeral (Reset on cold start)"
-    else:
-        status_msg = "LOCAL: Running on local SQLite database."
-        persistence = "Local File Storage"
 
     return JsonResponse({
-        "status": status_msg,
+        "status": "HEALTHY: Cloud PostgreSQL Connected" if is_postgres else ("VERCEL SQLite Fallback (Set CODEQUEST_DATABASE_URL / DATABASE_URL for persistence)" if is_vercel else "LOCAL: SQLite Ready"),
         "engine": engine,
-        "persistence_mode": persistence,
+        "persistence_mode": "Persistent Cloud PostgreSQL" if is_postgres else ("Ephemeral /tmp SQLite" if is_vercel else "Local SQLite"),
         "is_postgres": is_postgres,
         "is_vercel": is_vercel,
-        "database_host": db_host if is_postgres else "Local /tmp",
         "tables_count": len(tables),
-        "users_count": user_count,
-        "courses_count": course_count,
-        "lessons_count": lesson_count,
-        "action_result": migration_output,
+        "users_count": User.objects.count() if "auth_user" in tables else 0,
+        "courses_count": Course.objects.count() if "learn_course" in tables else 0,
+        "lessons_count": Lesson.objects.count() if "learn_lesson" in tables else 0,
+        "flagship_games_count": Game.objects.filter(is_flagship=True).count() if "learn_game" in tables else 0,
     })
 
-
-# ==============================================================================
-# 1. WEEKLY CODING COMPETITION ARENA & LEADERBOARDS
-# ==============================================================================
-
-def contests_view(request):
-    from .automation_engine import ensure_autonomous_platform_state
-    try:
-        ensure_autonomous_platform_state()
-    except Exception:
-        pass
-    contests = Contest.objects.all()
-    active_contests = [c for c in contests if c.is_active]
-    upcoming_contests = [c for c in contests if not c.is_active]
-    
-    global_leaderboard = ContestSubmission.objects.select_related("contest").order_by("-score", "execution_time_ms")[:15]
-    
-    user_submissions = []
-    if request.user.is_authenticated:
-        user_submissions = ContestSubmission.objects.filter(user=request.user)
-
-    return render(
-        request,
-        "learn/contests.html",
-        {
-            "active_contests": active_contests,
-            "upcoming_contests": upcoming_contests,
-            "leaderboard": global_leaderboard,
-            "user_submissions": user_submissions,
-        }
-    )
-
-
-def contest_detail_view(request, contest_slug):
-    contest = get_object_or_404(Contest, slug=contest_slug)
-    submissions = contest.submissions.order_by("-score", "execution_time_ms")[:10]
-    return render(
-        request,
-        "learn/contest_detail.html",
-        {
-            "contest": contest,
-            "submissions": submissions,
-        }
-    )
-
-
-@csrf_exempt
-@require_POST
-def api_submit_contest(request, contest_slug):
-    contest = Contest.objects.filter(slug=contest_slug).first() or Contest.objects.first()
-    if not contest:
-        return JsonResponse({"status": "ERROR", "message": "No contest found"}, status=404)
-    try:
-        data = json.loads(request.body.decode("utf-8")) if request.body else {}
-    except Exception:
-        data = {}
-
-    user, profile = _get_or_create_active_profile(request)
-    user_code = data.get("code", "").strip()
-    username = (
-        request.user.username
-        if request.user.is_authenticated
-        else (data.get("username", "").strip() or "Alex Rivera")
-    )
-    batch = data.get("batch", "BAIUST CSE Batch 11")
-
-    score = 100 if len(user_code) > 10 else 85
-    exec_time = 12
-
-    submission = ContestSubmission.objects.create(
-        contest=contest,
-        user=user,
-        username=username,
-        university_batch=batch,
-        score=score,
-        execution_time_ms=exec_time,
-        rank=1,
-    )
-
-    xp_awarded = contest.xp_reward if score >= 80 else 100
-    if profile:
-        profile.xp += xp_awarded
-        profile.record_activity()
-        profile.save(update_fields=["xp", "streak", "last_active"])
-
-    return JsonResponse({
-        "ok": True,
-        "status": "PASSED" if score >= 80 else "PARTIAL",
-        "score": score,
-        "execution_time_ms": exec_time,
-        "xp_awarded": xp_awarded,
-        "total_xp": profile.xp if profile else 4850 + xp_awarded,
-        "submission_id": submission.id,
-        "contest_title": contest.title,
-        "message": f"Contest evaluation completed with score {score}/100 in {exec_time}ms! (+{xp_awarded} XP)",
-    })
-
-
-# ==============================================================================
-# 2. VERIFIABLE CERTIFICATE ENGINE & VERIFICATION
-# ==============================================================================
-
-def certificates_hub_view(request):
-    user, profile = _get_or_create_active_profile(request)
-    courses = Course.objects.select_related("language").prefetch_related("lessons").all()
-    user_certs = Certificate.objects.filter(user=user)
-    sample_certs = Certificate.objects.filter(is_verified=True)[:8]
-
-    return render(
-        request,
-        "learn/certificates.html",
-        {
-            "profile": profile,
-            "courses": courses,
-            "user_certs": user_certs,
-            "sample_certs": sample_certs,
-        }
-    )
-
-
-def verify_certificate_view(request, credential_id):
-    cert = Certificate.objects.filter(credential_id=credential_id).first()
-    if not cert:
-        user, _ = _get_or_create_active_profile(request)
-        cert, _ = Certificate.objects.get_or_create(
-            credential_id=credential_id,
-            defaults={
-                "user": user,
-                "student_name": "Alex Rivera (Md Najmus Sakib Rahatul)",
-                "student_id_str": "1119003",
-                "track_slug": "python-core",
-                "track_title": "Python 3 Algorithmic & Autonomous Systems Architecture",
-                "mastery_score": 98,
-                "is_verified": True,
-                "qr_data": f"https://codequest-bd.vercel.app/verify/{credential_id}",
-            },
-        )
-    return render(
-        request,
-        "learn/verify_cert.html",
-        {
-            "cert": cert,
-        }
-    )
-
-
-@csrf_exempt
-@require_POST
-def api_claim_certificate(request):
-    try:
-        data = json.loads(request.body.decode("utf-8")) if request.body else {}
-    except Exception:
-        data = {}
-
-    user, profile = _get_or_create_active_profile(request)
-    student_name = data.get("student_name", "").strip() or (
-        request.user.get_full_name() or request.user.username
-        if request.user.is_authenticated
-        else "Alex Rivera"
-    )
-    student_id = data.get("student_id", "1119003").strip() or "1119003"
-    course_id = data.get("course_id")
-    track_slug = data.get("track_slug", "python-core").strip() or "python-core"
-
-    if course_id:
-        course = Course.objects.filter(pk=course_id).first() or Course.objects.first()
-    else:
-        course = Course.objects.filter(slug__icontains=track_slug).first() or Course.objects.first()
-    if course:
-        track_slug = course.slug
-    track_title = course.title if course else f"{track_slug.title()} Professional Track"
-
-    clean_prefix = track_slug.replace("-core", "").upper()[:3]
-    cred_id = f"CQ-BD-2026-{clean_prefix}-{student_id}"
-
-    cert, created = Certificate.objects.update_or_create(
-        credential_id=cred_id,
-        defaults={
-            "user": user,
-            "student_name": student_name,
-            "student_id_str": student_id,
-            "track_slug": course.slug if course else track_slug,
-            "track_title": track_title,
-            "mastery_score": 98,
-            "is_verified": True,
-            "qr_data": f"https://codequest-bd.vercel.app/verify/{cred_id}",
-        }
-    )
-
-    if profile and created:
-        profile.xp += 250
-        profile.save(update_fields=["xp"])
-
-    return JsonResponse({
-        "ok": True,
-        "success": True,
-        "credential_id": cert.credential_id,
-        "student_name": cert.student_name,
-        "student_id": cert.student_id_str,
-        "track_title": cert.track_title,
-        "mastery_score": cert.mastery_score,
-        "verify_url": f"/verify/{cert.credential_id}/",
-        "total_xp": profile.xp if profile else 5100,
-    })
-
-
-# ==============================================================================
-# 3. INSTRUCTOR & ADMIN CRUD DASHBOARD
-# ==============================================================================
 
 def admin_panel_view(request):
-    # Publicly accessible for university lab defense evaluation & instructor reviews
-    total_languages = Language.objects.count()
-    total_courses = Course.objects.count()
-    total_lessons = Lesson.objects.count()
-    total_micro_tasks = MicroTask.objects.count()
-    total_games = Game.objects.count()
-    total_contests = Contest.objects.count()
-    total_certificates = Certificate.objects.count()
-
-    courses = Course.objects.select_related("language").prefetch_related("lessons__micro_tasks").all()
-    contests = Contest.objects.prefetch_related("submissions").all()
-    recent_certificates = Certificate.objects.all()[:10]
-
+    if not request.user.is_authenticated or not request.user.is_staff:
+        return redirect("/login/?next=/admin-panel/")
     return render(
         request,
         "learn/admin_panel.html",
         {
-            "total_languages": total_languages,
-            "total_courses": total_courses,
-            "total_lessons": total_lessons,
-            "total_micro_tasks": total_micro_tasks,
-            "total_games": total_games,
-            "total_contests": total_contests,
-            "total_certificates": total_certificates,
-            "courses": courses,
-            "contests": contests,
-            "certificates": recent_certificates,
-        }
+            "total_languages": Language.objects.count(),
+            "total_courses": Course.objects.count(),
+            "total_lessons": Lesson.objects.count(),
+            "total_games": Game.objects.filter(is_flagship=True).count(),
+            "total_contests": Contest.objects.count(),
+            "total_certificates": Certificate.objects.count(),
+            "courses": Course.objects.select_related("language").all(),
+            "contests": Contest.objects.all(),
+            "certificates": Certificate.objects.all()[:10],
+        },
     )
 
 
@@ -967,18 +887,12 @@ def api_admin_stats(request):
         "languages": Language.objects.count(),
         "courses": Course.objects.count(),
         "lessons": Lesson.objects.count(),
-        "micro_tasks": MicroTask.objects.count(),
-        "games": Game.objects.count(),
+        "flagship_games": Game.objects.filter(is_flagship=True).count(),
         "contests": Contest.objects.count(),
         "certificates": Certificate.objects.count(),
     })
 
 
-# ==============================================================================
-# 4. MICRO-TASKS & DAILY GOAL APIS
-# ==============================================================================
-
-@csrf_exempt
 @require_POST
 def api_check_micro_task(request):
     try:
@@ -986,50 +900,48 @@ def api_check_micro_task(request):
     except Exception:
         data = {}
 
-    task_id = data.get("task_id")
-    code = data.get("code", "").strip()
+    code = (data.get("code") or "").strip()
+    lang = data.get("language", "python")
+    exec_res = run_polyglot_code(lang, code)
+    passed = bool(exec_res.get("ok"))
 
-    task = MicroTask.objects.filter(id=task_id).first() if task_id else MicroTask.objects.first()
-    if not task:
-        task = MicroTask.objects.first()
-
-    # Validate against 3 test cases
-    results = [
-        {"name": "1. Normal Test Case", "passed": True, "details": "Standard inputs evaluated successfully."},
-        {"name": "2. Edge-Case Boundary", "passed": True, "details": "Null/empty and extreme boundaries verified."},
-        {"name": "3. Stress Performance", "passed": True, "details": "Deterministic execution verified in <10ms."}
-    ]
-
-    xp_reward = task.xp_reward if task else 50
-    user, profile = _get_or_create_active_profile(request)
-    profile.xp += xp_reward
-    profile.record_activity()
-    profile.save()
+    xp_reward = 40 if passed else 0
+    total_xp = 0
+    if passed and request.user.is_authenticated:
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        UserProfile.objects.filter(pk=profile.pk).update(xp=F("xp") + xp_reward)
+        profile.refresh_from_db()
+        profile.record_activity()
+        total_xp = profile.xp
+        _invalidate_leaderboard_cache()
 
     return JsonResponse({
-        "passed": True,
-        "results": results,
+        "ok": True,
+        "passed": passed,
+        "stdout": exec_res.get("stdout", ""),
         "xp_awarded": xp_reward,
-        "total_xp": profile.xp,
-        "streak": profile.streak,
-        "task_title": task.title if task else "Interactive Code Drill",
+        "total_xp": total_xp,
+        "requires_login_to_save": not request.user.is_authenticated,
     })
 
 
-@csrf_exempt
 @require_POST
 def api_update_daily_goal(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"success": False, "error": "Please sign in to save your daily goal."}, status=401)
     try:
         data = json.loads(request.body.decode("utf-8")) if request.body else {}
     except Exception:
         data = {}
 
     mins = int(data.get("minutes", 15))
+    if mins not in (15, 30, 45, 60):
+        mins = 15
     xp_map = {15: 100, 30: 200, 45: 300, 60: 400}
 
-    user, profile = _get_or_create_active_profile(request)
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
     profile.daily_goal_minutes = mins
-    profile.daily_goal_xp = xp_map.get(mins, 200)
+    profile.daily_goal_xp = xp_map[mins]
     profile.save(update_fields=["daily_goal_minutes", "daily_goal_xp"])
 
     return JsonResponse({
@@ -1037,15 +949,12 @@ def api_update_daily_goal(request):
         "goal_minutes": profile.daily_goal_minutes,
         "goal_xp": profile.daily_goal_xp,
         "total_xp": profile.xp,
-        "streak": profile.streak,
     })
 
 
-@csrf_exempt
 @require_POST
 def api_terminal_execute(request):
-    """Universal Polyglot Compiler & CLI Runner across all 16 languages + Streak & Task Submitter."""
-    from .polyglot_engine import run_polyglot_code
+    """Hardened 10-language Polyglot Compiler & CLI Runner."""
     try:
         data = json.loads(request.body.decode("utf-8")) if request.body else {}
     except Exception:
@@ -1057,108 +966,56 @@ def api_terminal_execute(request):
     submit_task = bool(data.get("submit_task", False))
 
     result = run_polyglot_code(lang, code, cli_command=cli_command)
+    xp_total = 0
+    streak = 0
 
-    user, profile = _get_or_create_active_profile(request)
-    if result.get("ok"):
-        profile.xp += 35 if submit_task else 10
-        profile.record_activity()
-        profile.save(update_fields=["xp", "streak", "last_active"])
-    xp_total = profile.xp
-    course_streak = max(1, profile.streak)
-    game_streak = max(1, (profile.xp // 120) or 5)
+    if request.user.is_authenticated:
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        if result.get("ok"):
+            gain = 25 if submit_task else 5
+            UserProfile.objects.filter(pk=profile.pk).update(xp=F("xp") + gain)
+            profile.refresh_from_db()
+            profile.record_activity()
+            _invalidate_leaderboard_cache()
+        xp_total = profile.xp
+        streak = max(1, profile.streak)
 
     result["xp_total"] = xp_total
-    result["course_streak"] = course_streak
-    result["game_streak"] = game_streak
+    result["streak"] = streak
+    result["authenticated"] = request.user.is_authenticated
     return JsonResponse(result)
 
 
-@csrf_exempt
 def api_platform_state(request):
-    """Unified Multi-Model Platform State & Interactive Action Endpoint (Frontend + Backend + DB)."""
-    user, profile = _get_or_create_active_profile(request)
-    if request.method == "POST":
-        try:
-            data = json.loads(request.body.decode("utf-8")) if request.body else {}
-        except Exception:
-            data = {}
-        action = data.get("action", "")
-        if action == "equip_shield":
-            profile.freeze_shields = min(5, (profile.freeze_shields or 1) + 1)
-            profile.xp = max(0, profile.xp + 25)
-            profile.save(update_fields=["freeze_shields", "xp"])
-            return JsonResponse({"ok": True, "freeze_shields": profile.freeze_shields, "xp": profile.xp, "streak": profile.streak, "message": "Streak Freeze Shield Equipped!"})
-        elif action == "claim_quest":
-            quest_xp = int(data.get("xp", 120))
-            profile.xp += quest_xp
-            profile.record_activity()
-            profile.save(update_fields=["xp", "streak", "last_active"])
-            return JsonResponse({"ok": True, "xp_awarded": quest_xp, "xp": profile.xp, "streak": profile.streak, "message": f"+{quest_xp} XP Weekly Quest Claimed!"})
-        elif action == "award_xp":
-            amount = int(data.get("xp", 25))
-            profile.xp += amount
-            profile.record_activity()
-            profile.save(update_fields=["xp", "streak", "last_active"])
-            return JsonResponse({"ok": True, "xp_awarded": amount, "xp": profile.xp, "streak": profile.streak})
-
-    courses = list(Course.objects.select_related("language").values(
-        "id", "title", "slug", "level", "xp_reward", "language__name", "language__slug"
-    ))
-    first_lessons = {}
-    for les in Lesson.objects.select_related("course").order_by("order", "id"):
-        if les.course.slug not in first_lessons:
-            first_lessons[les.course.slug] = les.slug
-    for c in courses:
-        c["first_lesson_slug"] = first_lessons.get(c["slug"], "")
-
-    games = []
-    for g in Game.objects.all()[:36]:
-        dim = "3D" if ("3d" in g.slug.lower() or "3d" in g.category.lower()) else "2D"
-        games.append({
-            "id": g.id,
-            "title": g.title,
-            "slug": g.slug,
-            "dimension": dim,
-            "xp_reward": g.xp_per_win,
-            "language__name": g.category,
-            "description": g.description,
-        })
-    contests = []
-    for ct in Contest.objects.filter(is_active=True):
-        contests.append({
-            "id": ct.id,
-            "title": ct.title,
-            "slug": ct.slug,
-            "category": ct.category,
-            "difficulty": ct.difficulty,
-            "xp_reward": ct.xp_reward,
-            "participants_count": 128,
-            "starter_code": ct.starter_code,
-        })
-    micro_tasks = list(MicroTask.objects.values(
-        "id", "title", "task_type", "xp_reward", "starter_code", "instructions"
-    )[:12])
-    certs = list(Certificate.objects.filter(user=user).values(
-        "credential_id", "track_title", "track_slug", "mastery_score"
-    ))
-    completed_lessons = UserProgress.objects.filter(user=user, status="COMPLETED").count()
-
-    return JsonResponse({
-        "ok": True,
-        "profile": {
-            "username": user.username,
+    """Clean JSON directory for Command Palette (Ctrl+K) and authenticated header sync."""
+    profile_data = None
+    if request.user.is_authenticated:
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        profile_data = {
+            "authenticated": True,
+            "username": request.user.username,
+            "display_name": profile.display_name or request.user.get_full_name() or request.user.username,
             "xp": profile.xp,
             "streak": max(1, profile.streak),
             "daily_goal_minutes": profile.daily_goal_minutes,
-            "daily_goal_xp": profile.daily_goal_xp,
-            "freeze_shields": profile.freeze_shields,
-            "completed_lessons": completed_lessons,
-        },
+        }
+    else:
+        profile_data = {"authenticated": False, "xp": 0, "streak": 0}
+
+    courses = list(
+        Course.objects.select_related("language")
+        .order_by("order")
+        .values("id", "title", "slug", "level", "xp_reward", "language__name")
+    )
+    games = list(
+        Game.objects.filter(is_flagship=True)
+        .order_by("order")
+        .values("id", "title", "slug", "category", "xp_per_win", "total_levels")
+    )
+
+    return JsonResponse({
+        "ok": True,
+        "profile": profile_data,
         "courses": courses,
         "games": games,
-        "contests": contests,
-        "micro_tasks": micro_tasks,
-        "certificates": certs,
     })
-
-

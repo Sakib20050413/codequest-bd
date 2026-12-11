@@ -28,6 +28,9 @@ class Course(models.Model):
     level = models.CharField(max_length=40, default="Beginner")
     order = models.PositiveIntegerField(default=0)
     xp_reward = models.PositiveIntegerField(default=200)
+    video_url = models.CharField(max_length=255, blank=True, default="")
+    video_poster = models.CharField(max_length=255, blank=True, default="")
+    video_duration_label = models.CharField(max_length=32, blank=True, default="0:45")
 
     class Meta:
         ordering = ["order", "id"]
@@ -129,6 +132,7 @@ class Lesson(models.Model):
         default="",
         help_text="Slug of associated Full-Syntax Game"
     )
+    video_url = models.CharField(max_length=255, blank=True, default="")
 
     class Meta:
         ordering = ["course__order", "order", "id"]
@@ -148,9 +152,15 @@ class Game(models.Model):
     icon_svg = models.TextField(blank=True, default="")
     xp_per_win = models.PositiveIntegerField(default=50)
     order = models.PositiveIntegerField(default=0)
+    is_flagship = models.BooleanField(default=False, db_index=True)
+    engine_type = models.CharField(max_length=40, default="rover_3d")
+    total_levels = models.PositiveSmallIntegerField(default=6)
 
     class Meta:
         ordering = ["order", "id"]
+        indexes = [
+            models.Index(fields=["is_flagship", "order"], name="game_flagship_order_idx"),
+        ]
 
     def __str__(self):
         return self.title
@@ -167,6 +177,14 @@ class UserProfile(models.Model):
     daily_goal_xp = models.PositiveIntegerField(default=100)
     freeze_shields = models.PositiveIntegerField(default=1)
     activity_heatmap_json = models.JSONField(default=dict, blank=True)
+    display_name = models.CharField(max_length=120, blank=True, default="")
+    university_batch = models.CharField(max_length=100, blank=True, default="BAIUST CSE", db_index=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["-xp", "-streak"], name="profile_leaderboard_idx"),
+            models.Index(fields=["university_batch", "-xp"], name="profile_batch_xp_idx"),
+        ]
 
     def __str__(self):
         return f"{self.user.username} ({self.xp} XP, {self.streak}d streak)"
@@ -200,6 +218,9 @@ class UserProgress(models.Model):
     class Meta:
         unique_together = ("user", "lesson")
         ordering = ["-completed_at", "-id"]
+        indexes = [
+            models.Index(fields=["user", "status"], name="progress_user_status_idx"),
+        ]
 
     def __str__(self):
         return f"{self.user.username} - {self.lesson.title} ({self.status})"
@@ -340,6 +361,10 @@ class ContestSubmission(models.Model):
 
     class Meta:
         ordering = ["-score", "execution_time_ms", "submitted_at"]
+        indexes = [
+            models.Index(fields=["-score", "execution_time_ms"], name="contest_sub_rank_idx"),
+            models.Index(fields=["university_batch", "-score"], name="contest_sub_batch_idx"),
+        ]
 
     def __str__(self):
         return f"{self.username} - {self.contest.title} (Score: {self.score}, Time: {self.execution_time_ms}ms)"

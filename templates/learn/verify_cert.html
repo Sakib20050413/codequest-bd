@@ -1,207 +1,100 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Verify Credential: {{ cert.credential_id }} — CodeQuest BD{% endblock %}
+{% block title %}Verify Diploma {{ cert.credential_id }} — CodeQuest LMS{% endblock %}
 
 {% block extra_head %}
 <style>
 @media print {
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
-  .cq-header, .cq-footer, .no-print {
-    display: none !important;
-  }
-  .shell {
-    max-width: 100% !important;
-    padding: 0 !important;
-  }
-  .cert-frame {
-    box-shadow: none !important;
-    border: 3px double #0f172a !important;
-    page-break-inside: avoid;
-  }
+  @page { size: landscape A4; margin: 10mm; }
+  body { background: #ffffff !important; }
+  .no-print { display: none !important; }
+  #cert-sheet { box-shadow: none !important; border: 4px solid #0b1c30 !important; }
 }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="shell" style="padding-top: 2rem; padding-bottom: 5rem; max-width: 950px; margin: 0 auto;">
-
-  <!-- Verification Alert Header -->
-  <div class="no-print" style="margin-bottom: 1.75rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.5rem; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-lg);">
-    <div style="display: flex; align-items: center; gap: 0.75rem;">
-      <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #10b981; color: #fff; font-weight: bold; font-size: 1.1rem;">
-        ✓
-      </span>
+<section class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-6">
+  <!-- Verification Action Bar -->
+  <div class="no-print stitch-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-primary-bright/50">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-primary-bright text-white flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[22px]">verified</span>
+      </div>
       <div>
-        <div style="font-weight: 700; color: #10b981; font-size: 0.95rem;">
-          Official Certificate Authenticated
-        </div>
-        <div style="font-size: 0.8rem; color: var(--text-muted);">
-          Recorded in CodeQuest Central Ledger &bull; Credential ID: <strong>{{ cert.credential_id }}</strong>
-        </div>
+        <p class="font-extrabold text-sm text-primary-deep">Official Credential Authenticated</p>
+        <p class="text-xs font-mono text-ink-subtle">ID: {{ cert.credential_id }} &bull; SHA-256: {{ cert_hash }}</p>
       </div>
     </div>
 
-    <div style="display: flex; gap: 0.75rem;">
-      <a href="{% url 'certificates_hub' %}" class="btn btn-ghost" style="font-size: 0.85rem; padding: 0.45rem 0.9rem;">
-        &larr; All Certificates
-      </a>
-      <button onclick="window.print()" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.45rem 1.1rem; background: #3b82f6;">
-        🖨️ Print / Save PDF
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button type="button" id="dl-hd-png" class="btn-stitch-primary px-5 py-2.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[17px]">download</span>
+        <span>Download 300-DPI PNG</span>
+      </button>
+      <button type="button" onclick="window.print()" class="btn-stitch-secondary px-4 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[17px]">print</span>
+        <span>Print / Save PDF</span>
       </button>
     </div>
   </div>
 
-  <!-- Certificate Canvas Document -->
-  <div class="cert-frame cq-card" style="position: relative; border-radius: 16px; padding: 3.5rem 3rem; background: #ffffff; color: #0f172a; border: 4px solid #1e293b; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.15); overflow: hidden;">
-    
-    <!-- Guilloche / Border Frame Decoration -->
-    <div style="position: absolute; inset: 12px; border: 1px dashed #cbd5e1; pointer-events: none;"></div>
-    <div style="position: absolute; inset: 16px; border: 2px solid #0f172a; pointer-events: none;"></div>
+  <!-- Crisp Vector Diploma Preview -->
+  <div id="cert-sheet" class="relative rounded-3xl bg-white border-4 border-ink p-8 sm:p-14 shadow-xl overflow-hidden text-center space-y-7">
+    <div class="absolute inset-3 rounded-2xl border-2 border-primary pointer-events-none"></div>
+    <div class="absolute inset-5 rounded-xl border border-dashed border-stroke pointer-events-none"></div>
 
-    <!-- Certificate Top Header -->
-    <div style="text-align: center; margin-bottom: 2.25rem;">
-      <div style="display: flex; justify-content: center; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
-        <div style="width: 44px; height: 44px; border-radius: 10px; background: #10b981; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.6rem; font-weight: 800;">
-          ⚡
-        </div>
-        <div style="text-align: left;">
-          <div style="font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; color: #0f172a; text-transform: uppercase;">
-            CodeQuest Bangladesh
-          </div>
-          <div style="font-size: 0.72rem; letter-spacing: 0.12em; color: #64748b; font-weight: 700; text-transform: uppercase;">
-            Interactive Computer Science &bull; Sessional Capstone Registry
-          </div>
-        </div>
-      </div>
-
-      <div style="font-size: 0.85rem; letter-spacing: 0.25em; text-transform: uppercase; color: #3b82f6; font-weight: 800; margin-top: 1.25rem;">
-        Certificate of Engineering Competence
-      </div>
-      <div style="width: 60px; height: 3px; background: #3b82f6; margin: 0.5rem auto 0 auto;"></div>
+    <div class="relative z-10 flex flex-col items-center gap-2">
+      <div class="w-12 h-12 rounded-xl bg-primary text-white font-extrabold text-2xl flex items-center justify-center">Q</div>
+      <p class="font-extrabold text-lg tracking-tight text-ink">CODEQUEST INTERACTIVE LMS</p>
+      <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-primary">Certificate of Engineering Competence</p>
     </div>
 
-    <!-- Recipient Content -->
-    <div style="text-align: center; margin-bottom: 2.5rem;">
-      <div style="font-size: 0.95rem; color: #64748b; font-style: italic; margin-bottom: 0.6rem;">
-        This document officially certifies that
-      </div>
-
-      <div style="font-size: 2.3rem; font-weight: 900; color: #0f172a; letter-spacing: -0.02em; margin-bottom: 0.35rem; font-family: 'Plus Jakarta Sans', serif;">
-        {{ cert.student_name }}
-      </div>
-
-      {% if cert.student_id_str %}
-      <div style="font-size: 0.9rem; color: #64748b; font-family: 'JetBrains Mono', monospace; font-weight: 600; margin-bottom: 1rem;">
-        Student ID: {{ cert.student_id_str }} &bull; Department of CSE
-      </div>
-      {% endif %}
-
-      <div style="font-size: 0.95rem; color: #475569; max-width: 650px; margin: 0 auto; line-height: 1.65;">
-        has successfully completed the comprehensive software curriculum, passed all automated boundary test cases, solved interactive engine mechanics, and achieved a verified capstone score in:
-      </div>
-
-      <div style="margin: 1.25rem auto; display: inline-block; padding: 0.6rem 2rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-        <span style="font-size: 1.45rem; font-weight: 800; color: #1e293b; letter-spacing: -0.01em;">
-          {{ cert.track_title }}
-        </span>
-      </div>
-
-      <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 0.75rem;">
-        <div style="font-size: 0.88rem; color: #64748b;">
-          Mastery Score: <strong style="color: #059669; font-weight: 800;">{{ cert.mastery_score }}%</strong>
-        </div>
-        <div style="font-size: 0.88rem; color: #64748b;">
-          Status: <strong style="color: #059669; font-weight: 800;">✓ Verified Pass</strong>
-        </div>
-        <div style="font-size: 0.88rem; color: #64748b;">
-          Issued: <strong style="color: #1e293b;">{{ cert.issued_at|date:"F d, Y" }}</strong>
-        </div>
+    <div class="relative z-10 space-y-3 py-2">
+      <p class="text-sm text-ink-subtle">This officially certifies that</p>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-ink">{{ cert.student_name }}</h1>
+      <p class="font-mono text-xs font-bold text-ink-subtle">Learner ID: {{ cert.student_id_str }} &bull; Verified Score: {{ cert.mastery_score }}%</p>
+      <p class="text-sm text-ink-muted max-w-lg mx-auto leading-relaxed pt-2">
+        has successfully completed the interactive curriculum modules, passed automated sandbox evaluations, and demonstrated practical proficiency in:
+      </p>
+      <div class="inline-block px-7 py-3 rounded-2xl bg-surface-low border-2 border-primary/40 mt-2">
+        <span class="text-xl sm:text-2xl font-extrabold text-primary">{{ cert.track_title }}</span>
       </div>
     </div>
 
-    <!-- Certificate Bottom Row: Signatures & QR Code -->
-    <div style="margin-top: 3rem; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 1.5rem;">
-      
-      <!-- Signature Left -->
-      <div style="text-align: center; width: 200px;">
-        <div style="font-family: 'Brush Script MT', cursive, sans-serif; font-size: 1.8rem; color: #1e293b; line-height: 1;">
-          Md Najmus Sakib
-        </div>
-        <div style="border-top: 1.5px solid #0f172a; margin-top: 0.5rem; padding-top: 0.35rem;">
-          <div style="font-size: 0.78rem; font-weight: 800; color: #0f172a; text-transform: uppercase;">
-            Lead Architect
-          </div>
-          <div style="font-size: 0.68rem; color: #64748b;">
-            CodeQuest Bangladesh
-          </div>
+    <div class="relative z-10 pt-6 border-t border-stroke flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
+      <div class="space-y-1 font-mono text-xs">
+        <p class="text-ink-subtle">CREDENTIAL ID: <strong class="text-ink">{{ cert.credential_id }}</strong></p>
+        <p class="text-ink-subtle">SHA-256 HASH: <strong class="text-primary">{{ cert_hash }}</strong></p>
+        <p class="text-ink-subtle">ISSUED: <strong class="text-ink">{{ cert.issued_at|date:"F d, Y" }}</strong></p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="px-4 py-2 rounded-2xl bg-secondary-soft border-2 border-secondary-bright text-center">
+          <p class="text-[10px] font-extrabold uppercase text-[#78350f]">Verified Seal</p>
+          <p class="font-mono text-xs font-extrabold text-secondary">300 DPI HD</p>
         </div>
       </div>
-
-      <!-- Center QR Verification Box -->
-      <div style="text-align: center;">
-        <div style="width: 80px; height: 80px; margin: 0 auto; background: #ffffff; border: 2px solid #0f172a; padding: 4px; display: flex; align-items: center; justify-content: center;">
-          <!-- SVG QR Representation -->
-          <svg viewBox="0 0 100 100" width="70" height="70" style="display: block;">
-            <rect width="100" height="100" fill="#ffffff"/>
-            <!-- Corner Markers -->
-            <rect x="5" y="5" width="30" height="30" fill="#0f172a"/>
-            <rect x="10" y="10" width="20" height="20" fill="#ffffff"/>
-            <rect x="15" y="15" width="10" height="10" fill="#0f172a"/>
-
-            <rect x="65" y="5" width="30" height="30" fill="#0f172a"/>
-            <rect x="70" y="10" width="20" height="20" fill="#ffffff"/>
-            <rect x="75" y="15" width="10" height="10" fill="#0f172a"/>
-
-            <rect x="5" y="65" width="30" height="30" fill="#0f172a"/>
-            <rect x="10" y="70" width="20" height="20" fill="#ffffff"/>
-            <rect x="15" y="75" width="10" height="10" fill="#0f172a"/>
-
-            <!-- Data Blocks -->
-            <rect x="45" y="10" width="10" height="10" fill="#0f172a"/>
-            <rect x="45" y="30" width="10" height="10" fill="#0f172a"/>
-            <rect x="10" y="45" width="10" height="10" fill="#0f172a"/>
-            <rect x="30" y="45" width="15" height="15" fill="#0f172a"/>
-            <rect x="55" y="45" width="10" height="10" fill="#0f172a"/>
-            <rect x="75" y="45" width="15" height="10" fill="#0f172a"/>
-            <rect x="45" y="65" width="10" height="15" fill="#0f172a"/>
-            <rect x="65" y="65" width="10" height="10" fill="#0f172a"/>
-            <rect x="75" y="75" width="15" height="15" fill="#0f172a"/>
-          </svg>
-        </div>
-        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700; color: #0f172a; margin-top: 0.4rem;">
-          {{ cert.credential_id }}
-        </div>
-        <div style="font-size: 0.62rem; color: #64748b;">
-          Scan to verify online
-        </div>
-      </div>
-
-      <!-- Signature Right -->
-      <div style="text-align: center; width: 200px;">
-        <div style="font-family: 'Brush Script MT', cursive, sans-serif; font-size: 1.8rem; color: #1e293b; line-height: 1;">
-          Academic Council
-        </div>
-        <div style="border-top: 1.5px solid #0f172a; margin-top: 0.5rem; padding-top: 0.35rem;">
-          <div style="font-size: 0.78rem; font-weight: 800; color: #0f172a; text-transform: uppercase;">
-            Department of CSE
-          </div>
-          <div style="font-size: 0.68rem; color: #64748b;">
-            BAIUST Academic Evaluation
-          </div>
-        </div>
-      </div>
-
     </div>
-
   </div>
+</section>
+{% endblock %}
 
-  <!-- Verification URL & Share Bar -->
-  <div class="no-print" style="margin-top: 1.5rem; text-align: center; font-size: 0.85rem; color: var(--text-muted);">
-    Direct Verification Link: <a href="https://codequest-bd.vercel.app/verify/{{ cert.credential_id }}/" style="color: var(--accent); font-family: var(--font-mono); text-decoration: underline;" target="_blank">https://codequest-bd.vercel.app/verify/{{ cert.credential_id }}/</a>
-  </div>
-
-</div>
+{% block extra_scripts %}
+<script src="{% static 'js/engines/cert_hd.js' %}"></script>
+<script>
+document.getElementById("dl-hd-png").addEventListener("click", function () {
+  window.downloadUltraHDCertificate({
+    studentName: "{{ cert.student_name|escapejs }}",
+    studentId: "{{ cert.student_id_str|escapejs }}",
+    trackTitle: "{{ cert.track_title|escapejs }}",
+    score: {{ cert.mastery_score }},
+    credentialId: "{{ cert.credential_id|escapejs }}",
+    issuedDate: "{{ cert.issued_at|date:'F d, Y'|escapejs }}",
+    certHash: "{{ cert_hash|escapejs }}",
+    verifyUrl: "{{ verify_full_url|escapejs }}"
+  });
+  window.CQ.toast("300-DPI PNG Downloaded", "Saved crisp 2400x1700 px diploma.", "download");
+});
+</script>
 {% endblock %}

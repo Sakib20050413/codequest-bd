@@ -32,6 +32,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "learn.middleware.CodeQuestSecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -61,10 +62,14 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Database Configuration (Neon / Supabase PostgreSQL on Cloud or SQLite for Local Dev)
-db_url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+# Database Configuration:
+# - Locally: always use CodeQuest's own SQLite db (or explicit CODEQUEST_DATABASE_URL) so unrelated system DATABASE_URL never collides.
+# - Cloud (Vercel / Render): use CODEQUEST_DATABASE_URL / DATABASE_URL / POSTGRES_URL (Neon/Supabase Postgres) with SQLite /tmp fallback.
+_is_cloud = ("VERCEL" in os.environ) or ("RENDER" in os.environ) or (os.environ.get("USE_CLOUD_DB") == "1")
+db_url = os.environ.get("CODEQUEST_DATABASE_URL") or (
+    (os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")) if _is_cloud else None
+)
 if db_url:
-    # On serverless (Vercel), conn_max_age=0 prevents connection leaks / dropped sockets
     conn_max_age = int(os.environ.get("CONN_MAX_AGE", "0" if "VERCEL" in os.environ else "600"))
     DATABASES = {
         "default": dj_database_url.config(
@@ -92,6 +97,16 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "codequest-bd-cache",
+        "TIMEOUT": 60,
+    }
+}
+
+RATE_LIMIT_ENABLED = True
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

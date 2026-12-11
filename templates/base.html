@@ -4,190 +4,113 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>{% block title %}CodeQuest LMS — Interactive Coding &amp; 2D/3D Game Studio{% endblock %}</title>
-  <meta name="description" content="Master software engineering by playing real 2D/3D games, 5-minute micro-lessons, automated AST verification, and verifiable credentials." />
+  <meta name="color-scheme" content="light" />
+  <meta name="description" content="CodeQuest LMS — Learn Python, JavaScript, C++, Rust, SQL and Web Engineering in focused 10-15 minute modules by commanding real 2D and 3D coding games." />
+  <title>{% block title %}CodeQuest LMS — Learn Coding by Playing Real 2D &amp; 3D Games{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-50..200&display=swap" rel="stylesheet" />
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <script id="tailwind-config">
+  <script>
     tailwind.config = {
-      darkMode: "class",
       theme: {
         extend: {
           colors: {
-            "primary-fixed": "#6ffbbe",
-            "on-primary-fixed": "#002113",
-            "tertiary-fixed": "#c9e6ff",
-            "secondary": "#855300",
-            "inverse-on-surface": "#eaf1ff",
-            "outline": "#6c7a71",
-            "on-tertiary-container": "#003d59",
-            "on-primary": "#ffffff",
-            "primary-fixed-dim": "#4edea3",
-            "on-surface-variant": "#3c4a42",
-            "surface-container-lowest": "#ffffff",
-            "on-primary-fixed-variant": "#005236",
-            "background": "#f8f9ff",
-            "tertiary-fixed-dim": "#89ceff",
-            "secondary-container": "#fea619",
-            "on-background": "#0b1c30",
-            "on-secondary": "#ffffff",
-            "surface-dim": "#cbdbf5",
-            "surface-bright": "#f8f9ff",
-            "on-primary-container": "#00422b",
-            "secondary-fixed-dim": "#ffb95f",
-            "inverse-primary": "#4edea3",
-            "surface-container-highest": "#d3e4fe",
-            "surface-variant": "#d3e4fe",
-            "primary": "#006c49",
-            "surface-container-high": "#dce9ff",
-            "tertiary": "#006591",
-            "secondary-fixed": "#ffddb8",
-            "outline-variant": "#bbcabf",
-            "on-tertiary": "#ffffff",
-            "on-error-container": "#93000a",
-            "on-tertiary-fixed": "#001e2f",
-            "surface": "#f8f9ff",
-            "on-secondary-fixed": "#2a1700",
-            "error-container": "#ffdad6",
-            "on-secondary-container": "#684000",
-            "primary-container": "#10b981",
-            "surface-container-low": "#eff4ff",
-            "surface-container": "#e5eeff",
-            "on-error": "#ffffff",
-            "on-tertiary-fixed-variant": "#004c6e",
-            "on-surface": "#0b1c30",
-            "error": "#ba1a1a",
-            "on-secondary-fixed-variant": "#653e00",
-            "surface-tint": "#006c49",
-            "tertiary-container": "#23acf1",
-            "inverse-surface": "#213145"
-          },
-          borderRadius: {
-            DEFAULT: "1rem",
-            lg: "2rem",
-            xl: "3rem",
-            full: "9999px"
-          },
-          spacing: {
-            gutter: "1.25rem",
-            "space-xs": "0.25rem",
-            "space-sm": "0.5rem",
-            "space-md": "1rem",
-            "space-lg": "1.5rem",
-            "space-xl": "2.25rem",
-            margin: "1.5rem"
+            surface: "#f8f9ff",
+            "surface-card": "#ffffff",
+            "surface-low": "#eff4ff",
+            "surface-high": "#dce9ff",
+            ink: "#0b1c30",
+            "ink-muted": "#475569",
+            "ink-subtle": "#64748b",
+            stroke: "#e2e8f0",
+            primary: "#006c49",
+            "primary-bright": "#10b981",
+            "primary-deep": "#00422b",
+            "primary-soft": "#d1fae5",
+            secondary: "#d97706",
+            "secondary-bright": "#fea619",
+            "secondary-soft": "#fef3c7",
+            tertiary: "#0284c7",
+            "tertiary-bright": "#23acf1",
+            "tertiary-soft": "#e0f2fe",
           },
           fontFamily: {
-            mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
-            "label-sm": ["Plus Jakarta Sans"],
-            "label-lg": ["Plus Jakarta Sans"],
-            "headline-lg-mobile": ["Plus Jakarta Sans"],
-            "headline-md": ["Plus Jakarta Sans"],
-            "headline-xl": ["Plus Jakarta Sans"],
-            "body-md": ["Plus Jakarta Sans"],
-            "headline-sm": ["Plus Jakarta Sans"],
-            "body-lg": ["Plus Jakarta Sans"],
-            "headline-xl-mobile": ["Plus Jakarta Sans"],
-            "label-md": ["Plus Jakarta Sans"],
-            "body-sm": ["Plus Jakarta Sans"],
-            "headline-lg": ["Plus Jakarta Sans"]
+            sans: ["Plus Jakarta Sans", "system-ui", "-apple-system", "sans-serif"],
+            mono: ["JetBrains Mono", "Consolas", "monospace"],
           },
-          fontSize: {
-            "label-sm": ["11px", { lineHeight: "14px", fontWeight: "800" }],
-            "label-lg": ["14px", { lineHeight: "18px", fontWeight: "700" }],
-            "headline-lg-mobile": ["24px", { lineHeight: "32px", fontWeight: "700" }],
-            "headline-md": ["22px", { lineHeight: "28px", fontWeight: "700" }],
-            "headline-xl": ["40px", { lineHeight: "48px", fontWeight: "800" }],
-            "body-md": ["15px", { lineHeight: "22px", fontWeight: "500" }],
-            "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "700" }],
-            "body-lg": ["18px", { lineHeight: "28px", fontWeight: "500" }],
-            "headline-xl-mobile": ["32px", { lineHeight: "40px", fontWeight: "800" }],
-            "label-md": ["12px", { lineHeight: "16px", fontWeight: "700" }],
-            "body-sm": ["13px", { lineHeight: "18px", fontWeight: "500" }],
-            "headline-lg": ["30px", { lineHeight: "38px", fontWeight: "700" }]
-          }
-        }
-      }
+        },
+      },
     };
   </script>
+
   <style>
-    @layer base {
-      html, body { width: 100%; margin: 0; padding: 0; background-color: #f8f9ff; -webkit-tap-highlight-color: transparent; }
-      body { overscroll-behavior: none; min-height: max(884px, 100dvh); }
-      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
-      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-      main > :first-child { margin-top: 0 !important; }
-      main > :last-child { margin-bottom: 0 !important; }
+    :root { color-scheme: light; }
+    html, body {
+      background-color: #f8f9ff;
+      color: #0b1c30;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      scroll-behavior: smooth;
     }
-    ::-webkit-scrollbar { display: none; }
-    @keyframes floatGentle {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
+    /* WCAG 2.2 AA Accessible Focus Ring */
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid #10b981;
+      outline-offset: 2px;
     }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
-      50% { box-shadow: 0 0 20px 4px rgba(16, 185, 129, 0.25); }
+    /* Stitch Lively Knowledge Engine 3D Tactile Push Buttons */
+    .btn-stitch-primary {
+      background: #10b981;
+      color: #ffffff;
+      border: 2px solid #059669;
+      box-shadow: 0 4px 0 0 #00422b;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease;
     }
-    @keyframes scanline {
-      0% { transform: translateY(-100%); }
-      100% { transform: translateY(1000%); }
+    .btn-stitch-primary:hover {
+      background: #059669;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 0 #00422b;
     }
-    @keyframes radarSweep {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
+    .btn-stitch-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 #00422b;
     }
-    @keyframes shimmerPass {
-      0% { transform: translateX(-150%) skewX(-15deg); }
-      50%, 100% { transform: translateX(200%) skewX(-15deg); }
+    .btn-stitch-secondary {
+      background: #ffffff;
+      color: #0b1c30;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 0 #cbd5e1;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, border-color 0.14s ease;
     }
-    @keyframes blinkCursor {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0; }
+    .btn-stitch-secondary:hover {
+      border-color: #006c49;
+      color: #006c49;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 0 #94a3b8;
     }
-    .animate-float-gentle { animation: floatGentle 4.5s ease-in-out infinite; }
-    .animate-pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
-    .animate-scanline { animation: scanline 4s linear infinite; }
-    .animate-radar-sweep { animation: radarSweep 6s linear infinite; }
-    .typing-cursor {
-      display: inline-block;
-      width: 2px;
-      height: 1.1em;
-      vertical-align: middle;
-      background-color: #006c49;
-      animation: blinkCursor 1s infinite;
+    .btn-stitch-secondary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 0 #cbd5e1;
     }
-    .shimmer-btn { position: relative; overflow: hidden; }
-    .shimmer-btn::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 50%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-      transform: translateX(-150%) skewX(-20deg);
-      animation: shimmerPass 4.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-      pointer-events: none;
+    .stitch-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 1.5rem;
+      box-shadow: 0 3px 0 0 #e2e8f0;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .arena-shimmer { position: relative; overflow: hidden; }
-    .arena-shimmer::before {
-      content: '';
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: radial-gradient(circle, rgba(111, 251, 190, 0.12) 0%, transparent 60%);
-      animation: shimmerPass 7s infinite ease-in-out;
-      pointer-events: none;
+    .stitch-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: #94a3b8;
+      box-shadow: 0 5px 0 0 #cbd5e1;
     }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
     @media (prefers-reduced-motion: reduce) {
-      *, ::before, ::after {
+      *, *::before, *::after {
         animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
       }
@@ -195,605 +118,242 @@
   </style>
   {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-surface font-body-md text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary selection:text-on-primary">
-  {% block stitch_full_page %}
-  <link rel="stylesheet" href="{% static 'css/codequest.css' %}?v=15.0" />
-  <div class="hidden md:block">
-    <header class="fixed top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-      <div class="h-20 max-w-7xl mx-auto px-margin flex items-center justify-between gap-gutter">
-        <a href="{% url 'landing' %}" class="flex items-center gap-space-sm shrink-0">
-          <div class="w-9 h-9 rounded-DEFAULT bg-primary flex items-center justify-center shadow-[0_3px_0_0_#00422b]">
-            <span class="material-symbols-outlined text-on-primary text-[20px]">auto_awesome</span>
-          </div>
-          <span class="font-headline-md text-headline-md text-on-surface tracking-tight ml-space-xs">CodeQuest</span>
-          <span class="px-space-sm py-space-xs rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm uppercase tracking-wide">LMS</span>
-        </a>
-        <nav class="hidden md:flex items-center gap-space-xs">
-          <a class="px-space-md py-space-sm rounded-full font-label-md text-label-md {% if request.path == '/' %}bg-surface-container-high text-on-surface font-bold{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %} transition-all" href="{% url 'landing' %}">Overview</a>
-          <a class="px-space-md py-space-sm rounded-full font-label-md text-label-md {% if '/courses/' in request.path %}bg-surface-container-high text-on-surface font-bold{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %} transition-all" href="{% url 'catalogue' %}">LMS Courses</a>
-          <a class="px-space-md py-space-sm rounded-full font-label-md text-label-md {% if '/games/' in request.path %}bg-surface-container-high text-on-surface font-bold{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %} transition-all" href="{% url 'games_hub' %}">Gaming Arena</a>
-          <a class="px-space-md py-space-sm rounded-full font-label-md text-label-md {% if '/contests/' in request.path %}bg-surface-container-high text-on-surface font-bold{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %} transition-all" href="{% url 'contests_hub' %}">Tasks &amp; Contests</a>
-          <a class="px-space-md py-space-sm rounded-full font-label-md text-label-md {% if '/certificates/' in request.path or '/verify/' in request.path %}bg-surface-container-high text-on-surface font-bold{% else %}text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface{% endif %} transition-all" href="{% url 'certificates_hub' %}">Certificates</a>
-          <a class="px-space-md py-space-sm rounded-full font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-all" href="{% url 'contests_hub' %}?tab=standings">Leaderboard</a>
-        </nav>
-        <div class="flex items-center gap-space-sm shrink-0">
-          <div class="hidden sm:flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-secondary-fixed text-on-secondary-fixed">
-            <span class="material-symbols-outlined text-[18px] text-secondary">local_fire_department</span>
-            <span class="font-label-md text-label-md">14 Days</span>
-          </div>
-          <div class="hidden md:flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high text-on-surface">
-            <span class="material-symbols-outlined text-[18px] text-secondary-container">bolt</span>
-            <span class="font-label-md text-label-md">4,850 XP</span>
-          </div>
-          <a href="{% url 'certificates_hub' %}" class="relative flex items-center shrink-0">
-            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-              <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
-            </div>
-            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-primary-container ring-2 ring-surface-container-lowest"></span>
-          </a>
-        </div>
-      </div>
-    </header>
-  </div>
+<body class="min-h-screen flex flex-col antialiased selection:bg-primary-soft selection:text-ink">
 
-  <div class="block md:hidden">
-    <header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-      <div class="h-16 px-gutter flex items-center justify-between gap-space-sm">
-        <a href="{% url 'landing' %}" class="flex items-center gap-space-xs min-w-0">
-          <div class="w-9 h-9 rounded-DEFAULT bg-primary-container text-on-primary flex items-center justify-center shadow-[0_3px_0_0_#006c49]">
-            <span class="material-symbols-outlined text-[20px]">terminal</span>
-          </div>
-          <div class="flex flex-col min-w-0">
-            <span class="font-headline-sm text-headline-sm text-on-surface tracking-tight truncate">CodeQuest</span>
-            <span class="text-[9px] font-label-sm uppercase tracking-wider text-primary font-bold -mt-1">LMS</span>
-          </div>
-        </a>
-        <div class="flex items-center gap-space-xs">
-          <div class="flex items-center gap-1 bg-secondary-fixed text-on-secondary-fixed px-2.5 py-1 rounded-full shadow-[0_2px_0_0_#fea619]">
-            <span class="material-symbols-outlined text-[16px] text-secondary">local_fire_department</span>
-            <span class="font-label-sm text-label-sm font-bold text-on-secondary-fixed">12</span>
-          </div>
-          <div class="flex items-center gap-1 bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-1 rounded-full shadow-[0_2px_0_0_#23acf1]">
-            <span class="material-symbols-outlined text-[15px] text-tertiary">bolt</span>
-            <span class="font-label-sm text-label-sm font-bold text-on-tertiary-fixed">2.4k</span>
-          </div>
-          <a href="{% url 'certificates_hub' %}" class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
-          </a>
+  <!-- 12-RULE CLEAN SINGLE RESPONSIVE HEADER (5 Nav Items Max, Zero Clutter) -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-2 border-stroke no-print">
+    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-4">
+      <!-- Brand Identity (Custom Crisp Geometric SVG Logo) -->
+      <a href="{% url 'landing' %}" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-10 h-10 rounded-xl bg-primary-bright border-2 border-primary flex items-center justify-center shadow-[0_3px_0_0_#00422b] group-hover:-translate-y-0.5 transition-transform">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M8 7L3 12L8 17" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 7L21 12L16 17" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="2.2" fill="#fef3c7"/>
+          </svg>
         </div>
-      </div>
-    </header>
-  </div>
+        <div class="flex flex-col leading-none">
+          <span class="font-extrabold text-lg tracking-tight text-ink">CodeQuest</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-primary mt-0.5">Interactive LMS</span>
+        </div>
+      </a>
 
-  <main class="flex-1 pt-20 pb-24 md:pb-12 bg-surface min-h-screen">
+      <!-- Primary Desktop Nav (Hick's Law: Strictly 5 Top-Level Links) -->
+      <nav aria-label="Main navigation" class="hidden md:flex items-center gap-0.5 bg-surface-low p-1 rounded-full border border-stroke shrink-0">
+        <a href="{% url 'landing' %}" class="px-3 lg:px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors {% if request.path == '/' %}bg-white text-primary shadow-sm{% else %}text-ink-muted hover:text-ink{% endif %}">Overview</a>
+        <a href="{% url 'catalogue' %}" class="px-3 lg:px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors {% if '/courses/' in request.path or '/learn/' in request.path %}bg-white text-primary shadow-sm{% else %}text-ink-muted hover:text-ink{% endif %}">Courses</a>
+        <a href="{% url 'games_hub' %}" class="px-3 lg:px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors {% if '/games/' in request.path %}bg-white text-primary shadow-sm{% else %}text-ink-muted hover:text-ink{% endif %}">Games</a>
+        <a href="{% url 'playground' %}" class="px-3 lg:px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors {% if '/playground/' in request.path %}bg-white text-primary shadow-sm{% else %}text-ink-muted hover:text-ink{% endif %}">Playground</a>
+        <a href="{% url 'contests_hub' %}" class="px-3 lg:px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors {% if '/contests/' in request.path %}bg-white text-primary shadow-sm{% else %}text-ink-muted hover:text-ink{% endif %}">Leaderboard</a>
+      </nav>
+
+      <!-- Right Controls: Search + Real Auth State -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="window.CQ.openSearch()" aria-label="Search courses and games" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-surface-low border border-stroke text-ink-muted hover:text-ink text-xs font-bold transition-colors shrink-0">
+          <span class="material-symbols-outlined text-[17px]">search</span>
+          <span class="hidden xl:inline">Search</span>
+          <kbd class="hidden xl:inline px-1.5 py-0.5 rounded bg-white border border-stroke font-mono text-[10px]">Ctrl K</kbd>
+        </button>
+
+        {% if user.is_authenticated %}
+          <div class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-secondary-soft border border-secondary-bright/50 text-[#78350f] text-xs font-extrabold whitespace-nowrap" title="Active daily streak">
+            <span class="material-symbols-outlined text-[15px] text-secondary">local_fire_department</span>
+            <span id="hdr-streak">{{ user_streak }}d</span>
+          </div>
+          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-primary-soft border border-primary-bright/50 text-primary-deep text-xs font-extrabold whitespace-nowrap" title="Total XP earned">
+            <span class="material-symbols-outlined text-[15px] text-primary">bolt</span>
+            <span id="hdr-xp">{{ user_xp }} XP</span>
+          </div>
+          <a href="{% url 'profile_view' %}" class="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full bg-white border-2 border-stroke hover:border-primary text-xs font-bold text-ink transition-colors shrink-0" title="Profile: {{ user.username }}">
+            <span class="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center font-extrabold uppercase text-xs">{{ user.username|slice:":1" }}</span>
+            <span class="hidden xl:inline max-w-[78px] truncate">{{ user.username }}</span>
+          </a>
+          <a href="{% url 'logout_view' %}" aria-label="Log out" title="Log out" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold text-ink-muted hover:text-ink hover:bg-surface-low transition-colors whitespace-nowrap shrink-0">
+            <span class="material-symbols-outlined text-[16px]">logout</span>
+            <span class="hidden xl:inline">Log out</span>
+          </a>
+        {% else %}
+          <a href="{% url 'login_view' %}" class="px-3.5 py-2 rounded-full text-sm font-bold text-ink-muted hover:text-ink hover:bg-surface-low transition-colors whitespace-nowrap">Log in</a>
+          <a href="{% url 'signup_view' %}" class="btn-stitch-primary px-4 sm:px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT LANDMARK -->
+  <main class="flex-1 w-full pb-24 md:pb-16">
     {% block content %}{% endblock %}
   </main>
 
-  <div class="hidden md:block">
-    <footer class="w-full bg-surface-container-low mt-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-      <div class="max-w-7xl mx-auto px-margin py-space-xl">
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-label-sm text-label-sm">
-          <p>&copy; {% now "Y" %} CodeQuest LMS, Inc. Crafted with joy for future architects.</p>
-          <div class="flex items-center gap-space-lg">
-            <a class="hover:text-on-surface transition-colors" href="{% url 'catalogue' %}">Courses</a>
-            <a class="hover:text-on-surface transition-colors" href="{% url 'games_hub' %}">Arena</a>
-            <a class="hover:text-on-surface transition-colors" href="{% url 'playground' %}">Playground</a>
-            <a class="hover:text-on-surface transition-colors" href="{% url 'about_view' %}">About</a>
-          </div>
+  <!-- CLEAN MINIMAL FOOTER (Desktop & Mobile) -->
+  <footer class="w-full bg-white border-t-2 border-stroke mt-auto mb-16 md:mb-0 no-print">
+    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-extrabold text-sm">Q</div>
+        <div>
+          <p class="font-bold text-sm text-ink">CodeQuest Interactive LMS</p>
+          <p class="text-xs text-ink-subtle">Focused 10–15 minute coding modules paired with real 2D &amp; 3D games.</p>
         </div>
       </div>
-    </footer>
-  </div>
-
-  <div class="block md:hidden">
-    <nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/80 backdrop-blur-xl shadow-[0_-1px_12px_rgba(0,0,0,0.04)]">
-      <div class="h-16 px-space-xs flex items-center justify-around">
-        <a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-DEFAULT text-on-surface-variant" href="{% url 'landing' %}">
-          <span class="material-symbols-outlined text-[22px]">route</span>
-          <span class="font-label-sm text-label-sm mt-0.5">Tracks</span>
-        </a>
-        <a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-DEFAULT text-on-surface-variant" href="{% url 'catalogue' %}">
-          <span class="material-symbols-outlined text-[22px]">menu_book</span>
-          <span class="font-label-sm text-label-sm mt-0.5">Courses</span>
-        </a>
-        <a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-DEFAULT text-on-surface-variant" href="{% url 'lesson_detail' 'python-core' 'print-syntax' %}">
-          <span class="material-symbols-outlined text-[22px]">stadia_controller</span>
-          <span class="font-label-sm text-label-sm mt-0.5">Studio</span>
-        </a>
-        <a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-DEFAULT text-on-surface-variant" href="{% url 'games_hub' %}">
-          <span class="material-symbols-outlined text-[22px]">swords</span>
-          <span class="font-label-sm text-label-sm mt-0.5">Arena</span>
-        </a>
-        <a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] px-2 py-1 rounded-DEFAULT text-on-surface-variant" href="{% url 'certificates_hub' %}">
-          <span class="material-symbols-outlined text-[22px]">verified</span>
-          <span class="font-label-sm text-label-sm mt-0.5">Profile</span>
-        </a>
+      <div class="flex flex-wrap items-center justify-center gap-6 text-sm font-semibold text-ink-muted">
+        <a href="{% url 'catalogue' %}" class="hover:text-primary transition-colors">Courses</a>
+        <a href="{% url 'games_hub' %}" class="hover:text-primary transition-colors">6 Flagship Games</a>
+        <a href="{% url 'playground' %}" class="hover:text-primary transition-colors">10-Lang Compiler</a>
+        <a href="{% url 'certificates_hub' %}" class="hover:text-primary transition-colors">Certificates</a>
+        <a href="{% url 'about_view' %}" class="hover:text-primary transition-colors">About</a>
       </div>
-    </nav>
-  </div>
-  {% endblock %}
+    </div>
+  </footer>
 
-  <!-- ====================================================================== -->
-  <!-- UNIVERSAL STITCH INTERACTIVE LAYER (MODALS, POLYGLOT DRILL, TOAST, DB) -->
-  <!-- ====================================================================== -->
+  <!-- MOBILE THUMB-ZONE BOTTOM NAV (>= 44x44px Targets) -->
+  <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t-2 border-stroke pb-safe no-print">
+    <div class="grid grid-cols-5 h-16 px-1">
+      <a href="{% url 'landing' %}" class="flex flex-col items-center justify-center min-h-[44px] text-[11px] font-bold {% if request.path == '/' %}text-primary{% else %}text-ink-subtle{% endif %}">
+        <span class="material-symbols-outlined text-[22px]">home</span>
+        <span>Home</span>
+      </a>
+      <a href="{% url 'catalogue' %}" class="flex flex-col items-center justify-center min-h-[44px] text-[11px] font-bold {% if '/courses/' in request.path or '/learn/' in request.path %}text-primary{% else %}text-ink-subtle{% endif %}">
+        <span class="material-symbols-outlined text-[22px]">menu_book</span>
+        <span>Courses</span>
+      </a>
+      <a href="{% url 'games_hub' %}" class="flex flex-col items-center justify-center min-h-[44px] text-[11px] font-bold {% if '/games/' in request.path %}text-primary{% else %}text-ink-subtle{% endif %}">
+        <span class="material-symbols-outlined text-[22px]">stadia_controller</span>
+        <span>Games</span>
+      </a>
+      <a href="{% url 'playground' %}" class="flex flex-col items-center justify-center min-h-[44px] text-[11px] font-bold {% if '/playground/' in request.path %}text-primary{% else %}text-ink-subtle{% endif %}">
+        <span class="material-symbols-outlined text-[22px]">terminal</span>
+        <span>Code</span>
+      </a>
+      <a href="{% if user.is_authenticated %}{% url 'profile_view' %}{% else %}{% url 'login_view' %}{% endif %}" class="flex flex-col items-center justify-center min-h-[44px] text-[11px] font-bold {% if '/profile/' in request.path or '/certificates/' in request.path %}text-primary{% else %}text-ink-subtle{% endif %}">
+        <span class="material-symbols-outlined text-[22px]">person</span>
+        <span>{% if user.is_authenticated %}Profile{% else %}Sign in{% endif %}</span>
+      </a>
+    </div>
+  </nav>
 
-  <!-- 1. Tactile Stitch Toast Notification -->
-  <div id="cq-toast" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[110] pointer-events-none opacity-0 translate-y-3 transition-all duration-200 max-w-sm">
-    <div class="bg-surface-container-lowest border-2 border-primary-container rounded-2xl px-4 py-3 shadow-[0_8px_24px_rgba(39,30,19,0.18)] flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
-        <span id="cq-toast-icon" class="material-symbols-outlined text-primary text-[20px]">bolt</span>
+  <!-- TACTILE TOAST NOTIFICATION -->
+  <div id="cq-toast" role="status" aria-live="polite" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[110] pointer-events-none opacity-0 translate-y-3 transition-all duration-200 max-w-sm">
+    <div class="bg-white border-2 border-primary-bright rounded-2xl px-4 py-3 shadow-lg flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+        <span id="cq-toast-icon" class="material-symbols-outlined text-[20px]">check_circle</span>
       </div>
       <div class="min-w-0">
-        <p id="cq-toast-title" class="font-headline-sm text-label-md font-bold text-on-surface truncate">XP Updated</p>
-        <p id="cq-toast-msg" class="font-body-md text-[12px] text-on-surface-variant leading-snug">Database state synchronized.</p>
+        <p id="cq-toast-title" class="font-bold text-sm text-ink truncate">Updated</p>
+        <p id="cq-toast-msg" class="text-xs text-ink-muted leading-snug"></p>
       </div>
     </div>
   </div>
 
-  <!-- 2. ⌘K Command Palette & Multi-Model Search Modal -->
-  <div id="cq-cmd-modal" class="fixed inset-0 z-[100] hidden items-start justify-center bg-inverse-surface/60 backdrop-blur-sm pt-12 md:pt-20 px-4">
-    <div class="bg-surface-container-lowest w-full max-w-2xl rounded-2xl border border-outline-variant/30 shadow-[0_24px_48px_rgba(39,30,19,0.28)] overflow-hidden">
-      <div class="p-4 border-b border-outline-variant/20 flex items-center gap-3 bg-surface-container-low">
+  <!-- COMMAND PALETTE MODAL (Ctrl+K) -->
+  <div id="cq-cmd-modal" class="fixed inset-0 z-[100] hidden items-start justify-center bg-ink/50 backdrop-blur-sm pt-16 px-4">
+    <div class="bg-white w-full max-w-xl rounded-2xl border-2 border-stroke shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-stroke flex items-center gap-3 bg-surface">
         <span class="material-symbols-outlined text-primary text-[22px]">search</span>
-        <input id="cq-cmd-input" type="text" placeholder="Search 16 Courses, 100+ 2D/3D Games, Contests, or type a language..." class="w-full bg-transparent border-none focus:outline-none focus:ring-0 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant"/>
-        <button type="button" onclick="window.CQ.closeModals()" class="px-2.5 py-1 rounded-lg bg-surface-container-high text-on-surface-variant font-mono-code text-[11px] font-bold hover:text-on-surface">ESC</button>
+        <input id="cq-cmd-input" type="text" placeholder="Search courses, languages, or the 6 flagship games..." class="w-full bg-transparent text-sm font-medium text-ink focus:outline-none" />
+        <button type="button" onclick="window.CQ.closeSearch()" class="px-2.5 py-1 rounded-lg bg-white border border-stroke font-mono text-xs font-bold text-ink-muted">ESC</button>
       </div>
-      <div class="px-4 py-2 bg-surface flex items-center gap-2 overflow-x-auto no-scrollbar border-b border-outline-variant/15">
-        <button type="button" data-cmd-tab="all" onclick="window.CQ.filterSearchTab('all')" class="cq-cmd-tab px-3 py-1 rounded-full bg-primary text-on-primary font-label-sm text-[11px] font-bold">All Items</button>
-        <button type="button" data-cmd-tab="course" onclick="window.CQ.filterSearchTab('course')" class="cq-cmd-tab px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-[11px] font-bold">16 LMS Tracks</button>
-        <button type="button" data-cmd-tab="game" onclick="window.CQ.filterSearchTab('game')" class="cq-cmd-tab px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-[11px] font-bold">2D &amp; 3D Games</button>
-        <button type="button" data-cmd-tab="contest" onclick="window.CQ.filterSearchTab('contest')" class="cq-cmd-tab px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-[11px] font-bold">Live Contests</button>
-      </div>
-      <div id="cq-cmd-results" class="max-h-[60vh] overflow-y-auto p-3 space-y-1.5 divide-y divide-outline-variant/10"></div>
-    </div>
-  </div>
-
-  <!-- 3. Interactive Polyglot Code Drill, Matchmaking & Contest Studio Modal -->
-  <div id="cq-drill-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-inverse-surface/65 backdrop-blur-sm p-3 md:p-6">
-    <div class="bg-surface-container-lowest w-full max-w-4xl rounded-2xl border border-outline-variant/30 shadow-[0_24px_48px_rgba(39,30,19,0.3)] overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="px-5 py-3.5 bg-surface-container-low border-b border-outline-variant/20 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[20px]">terminal</span>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span id="cq-drill-badge" class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[10px] font-bold uppercase">Live Arena Drill</span>
-              <span id="cq-drill-xp" class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-mono-code text-[11px] font-bold">+150 XP</span>
-            </div>
-            <h3 id="cq-drill-title" class="font-headline-sm text-title-lg font-bold text-on-surface truncate">Algorithmic Sprint Challenge</h3>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <select id="cq-drill-lang" class="bg-surface-container-lowest border border-outline-variant/40 rounded-xl px-3 py-1.5 font-mono-code text-xs font-bold text-on-surface focus:outline-none focus:border-primary">
-            <option value="python">Python 3.12</option>
-            <option value="javascript">JavaScript ES2024</option>
-            <option value="sql">SQL Engine</option>
-            <option value="rust">Rust 1.78</option>
-            <option value="cpp">C++20</option>
-            <option value="java">Java 21</option>
-          </select>
-          <button type="button" onclick="window.CQ.closeModals()" class="w-8 h-8 rounded-xl bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center">
-            <span class="material-symbols-outlined text-[18px]">close</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="p-4 md:p-5 overflow-y-auto space-y-4 flex-1">
-        <div class="bg-surface-container-low rounded-xl p-3.5 border border-outline-variant/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <p id="cq-drill-desc" class="font-body-md text-xs md:text-sm text-on-surface leading-relaxed">Write a clean solution and run the polyglot test suite to verify output and claim database XP.</p>
-          <span id="cq-drill-status" class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-mono-code text-[11px] font-bold shrink-0">Polyglot Multi-Model Ready</span>
-        </div>
-
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <span class="font-label-sm text-[10px] uppercase tracking-wider text-on-surface-variant mr-1">Insert:</span>
-          <button type="button" onclick="window.CQ.insertDrillSnippet('def solve(arr):\n    return sum(arr)\nprint(solve([2, 7, 11, 15]))')" class="px-2.5 py-1 rounded-lg bg-surface-container-high font-mono-code text-[11px] text-on-surface hover:bg-primary-fixed">def solve()</button>
-          <button type="button" onclick="window.CQ.insertDrillSnippet('for i in range(4):\n    print(\"STEP\", i)')" class="px-2.5 py-1 rounded-lg bg-surface-container-high font-mono-code text-[11px] text-on-surface hover:bg-primary-fixed">for i in range()</button>
-          <button type="button" onclick="window.CQ.insertDrillSnippet('SELECT id, username, xp FROM learners ORDER BY xp DESC LIMIT 5;')" class="px-2.5 py-1 rounded-lg bg-surface-container-high font-mono-code text-[11px] text-on-surface hover:bg-primary-fixed">SELECT ... ORDER BY</button>
-          <button type="button" onclick="window.CQ.insertDrillSnippet('console.log(\"ROVER_LOCKED:\", [1, 2, 3].reduce((a, b) => a + b, 0));')" class="px-2.5 py-1 rounded-lg bg-surface-container-high font-mono-code text-[11px] text-on-surface hover:bg-primary-fixed">console.log()</button>
-        </div>
-
-        <div class="rounded-xl overflow-hidden border border-outline-variant/30 bg-[#1E1B16]">
-          <div class="px-4 py-2 bg-[#2A251E] flex items-center justify-between text-[#EAE1D8] font-mono-code text-xs">
-            <span id="cq-drill-filename">solution.py</span>
-            <span class="text-[#10D990] text-[11px]">● Live Editable Sandbox</span>
-          </div>
-          <textarea id="cq-drill-editor" rows="8" spellcheck="false" class="w-full p-4 bg-[#1E1B16] text-[#F9F5EE] font-mono-code text-xs md:text-sm leading-relaxed focus:outline-none resize-y"># Write your polyglot solution below
-def solve(nums, target):
-    seen = {}
-    for i, num in enumerate(nums):
-        if target - num in seen:
-            return [seen[target - num], i]
-        seen[num] = i
-    return [0, 1]
-
-print("TEST_PASS:", solve([2, 7, 11, 15], 9))</textarea>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div class="rounded-xl bg-[#161411] p-3.5 border border-outline-variant/20 font-mono-code text-xs text-[#E4DDD3]">
-            <div class="flex items-center justify-between text-[11px] text-[#A99F93] mb-1.5">
-              <span>STDOUT / POLYGLOT TERMINAL</span>
-              <span id="cq-drill-runtime" class="text-[#10D990]">Ready</span>
-            </div>
-            <pre id="cq-drill-output" class="whitespace-pre-wrap text-xs text-[#10D990] max-h-28 overflow-y-auto">Click "Run Code" or "Submit &amp; Claim XP" to execute on backend.</pre>
-          </div>
-          <div id="cq-drill-tests" class="rounded-xl bg-surface-container-low p-3.5 border border-outline-variant/20 space-y-1.5">
-            <div class="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant font-bold">3-Tier Verification Gate</div>
-            <div class="flex items-center justify-between text-xs py-1">
-              <span class="font-medium text-on-surface">1. Normal Input Suite</span>
-              <span class="cq-test-pill px-2 py-0.5 rounded-full bg-surface-container-high font-mono-code text-[10px]">Pending</span>
-            </div>
-            <div class="flex items-center justify-between text-xs py-1">
-              <span class="font-medium text-on-surface">2. Edge-Case Boundaries</span>
-              <span class="cq-test-pill px-2 py-0.5 rounded-full bg-surface-container-high font-mono-code text-[10px]">Pending</span>
-            </div>
-            <div class="flex items-center justify-between text-xs py-1">
-              <span class="font-medium text-on-surface">3. O(N) Stress Benchmark</span>
-              <span class="cq-test-pill px-2 py-0.5 rounded-full bg-surface-container-high font-mono-code text-[10px]">Pending</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-5 py-3.5 bg-surface-container-low border-t border-outline-variant/20 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onclick="window.CQ.resetDrillCode()" class="px-3.5 py-2 rounded-xl bg-surface-container-high text-on-surface font-label-md text-xs font-bold hover:bg-surface-container-highest">Reset Code</button>
-        <div class="flex items-center gap-2.5">
-          <button type="button" id="cq-drill-run-btn" onclick="window.CQ.runDrillCode(false)" class="px-4 py-2 rounded-xl bg-surface-container-highest text-on-surface font-label-md text-xs font-bold hover:bg-outline-variant/30 flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[17px] text-primary">play_arrow</span> Run Code
-          </button>
-          <button type="button" id="cq-drill-submit-btn" onclick="window.CQ.runDrillCode(true)" class="px-5 py-2 rounded-xl bg-primary text-on-primary font-label-md text-xs font-bold shadow-[0_3px_0_0_#00422b] active:translate-y-0.5 flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[17px]">task_alt</span> Submit &amp; Claim XP
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. Interactive Docs, Spec & Course Syllabus Modal -->
-  <div id="cq-docs-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-inverse-surface/60 backdrop-blur-sm p-4">
-    <div class="bg-surface-container-lowest w-full max-w-2xl rounded-2xl border border-outline-variant/30 shadow-[0_24px_48px_rgba(39,30,19,0.28)] overflow-hidden">
-      <div class="px-5 py-4 bg-surface-container-low border-b border-outline-variant/20 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-primary text-[22px]">menu_book</span>
-          <h3 id="cq-docs-title" class="font-headline-sm text-title-lg font-bold text-on-surface">Interactive Engineer Reference &amp; Spec</h3>
-        </div>
-        <button type="button" onclick="window.CQ.closeModals()" class="w-8 h-8 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center">
-          <span class="material-symbols-outlined text-[18px]">close</span>
-        </button>
-      </div>
-      <div id="cq-docs-body" class="p-5 max-h-[65vh] overflow-y-auto space-y-3 font-body-md text-sm text-on-surface"></div>
-      <div class="px-5 py-3 bg-surface-container-low border-t border-outline-variant/20 flex justify-end gap-2">
-        <button type="button" onclick="window.CQ.closeModals()" class="px-4 py-2 rounded-xl bg-primary text-on-primary font-label-md text-xs font-bold shadow-[0_3px_0_0_#00422b]">Got It</button>
-      </div>
+      <div id="cq-cmd-results" class="max-h-[55vh] overflow-y-auto p-3 space-y-1"></div>
     </div>
   </div>
 
   <script>
-  (function() {
-    const CQ = {
-      state: null,
-      activeTab: 'all',
-      currentDrill: {
-        slug: 'algo-sprint-w45',
-        taskId: 1,
-        starter: '# Write your polyglot solution below\ndef solve(nums, target):\n    seen = {}\n    for i, num in enumerate(nums):\n        if target - num in seen:\n            return [seen[target - num], i]\n        seen[num] = i\n    return [0, 1]\n\nprint("TEST_PASS:", solve([2, 7, 11, 15], 9))'
-      },
-      toastTimer: null,
+    (function () {
+      let catalogCache = null;
+      let toastTimer = null;
 
-      toast: function(title, msg, icon) {
-        const el = document.getElementById('cq-toast');
-        if (!el) return;
-        document.getElementById('cq-toast-title').textContent = title || 'CodeQuest LMS';
-        document.getElementById('cq-toast-msg').textContent = msg || '';
-        document.getElementById('cq-toast-icon').textContent = icon || 'bolt';
-        el.classList.remove('opacity-0', 'translate-y-3');
-        el.classList.add('opacity-100', 'translate-y-0');
-        clearTimeout(CQ.toastTimer);
-        CQ.toastTimer = setTimeout(() => {
-          el.classList.add('opacity-0', 'translate-y-3');
-          el.classList.remove('opacity-100', 'translate-y-0');
-        }, 3200);
-      },
+      function getCookie(name) {
+        const m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+        return m ? decodeURIComponent(m[1]) : "";
+      }
 
-      closeModals: function() {
-        ['cq-cmd-modal', 'cq-drill-modal', 'cq-docs-modal'].forEach(id => {
-          const m = document.getElementById(id);
-          if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-        });
-      },
-
-      syncHeader: function(profile) {
-        if (!profile) return;
-        const xpFormatted = Number(profile.xp || 4850).toLocaleString() + ' XP';
-        const xpShort = profile.xp >= 1000 ? (profile.xp / 1000).toFixed(1) + 'k' : String(profile.xp);
-        const streakDays = (profile.streak || 14) + ' Days';
-        const streakShort = (profile.streak || 14) + 'd';
-        const goalMins = profile.daily_goal_minutes || 30;
-
-        document.querySelectorAll('header span, header div').forEach(node => {
-          if (node.children.length > 0) return;
-          const t = (node.textContent || '').trim();
-          if (/^[\d,]+\s*XP$/i.test(t)) node.textContent = xpFormatted;
-          else if (/^\d+(\.\d+)?k$/i.test(t)) node.textContent = xpShort;
-          else if (/^\d+\s*Days$/i.test(t)) node.textContent = streakDays;
-          else if (/^\d+d$/i.test(t)) node.textContent = streakShort;
-          else if (/^\d+\/\d+m$/i.test(t)) node.textContent = Math.min(goalMins, 25) + '/' + goalMins + 'm';
-        });
-
-        // Make sure header profile avatars navigate to /profile/
-        document.querySelectorAll('header span.material-symbols-outlined').forEach(ic => {
-          if ((ic.textContent || '').trim() === 'person') {
-            const parentBtn = ic.closest('button, a, div.cursor-pointer');
-            if (parentBtn && parentBtn.tagName !== 'A') {
-              parentBtn.style.cursor = 'pointer';
-              parentBtn.onclick = () => { window.location.href = '/profile/'; };
-            }
-          }
-        });
-      },
-
-      loadState: function() {
-        return fetch('/api/platform/state/')
-          .then(r => r.json())
-          .then(data => {
-            if (data && data.ok) {
-              CQ.state = data;
-              CQ.syncHeader(data.profile);
-            }
-            return data;
-          })
-          .catch(() => null);
-      },
-
-      openSearch: function(initialQuery) {
-        const modal = document.getElementById('cq-cmd-modal');
-        const input = document.getElementById('cq-cmd-input');
-        if (!modal || !input) return;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        if (typeof initialQuery === 'string') input.value = initialQuery;
-        CQ.renderSearchResults();
-        setTimeout(() => input.focus(), 50);
-      },
-
-      filterSearchTab: function(tab) {
-        CQ.activeTab = tab;
-        document.querySelectorAll('.cq-cmd-tab').forEach(btn => {
-          if (btn.getAttribute('data-cmd-tab') === tab) {
-            btn.className = 'cq-cmd-tab px-3 py-1 rounded-full bg-primary text-on-primary font-label-sm text-[11px] font-bold';
+      const CQ = {
+        csrfToken: () => getCookie("csrftoken"),
+        toast: function (title, msg, icon) {
+          const el = document.getElementById("cq-toast");
+          if (!el) return;
+          document.getElementById("cq-toast-title").textContent = title || "CodeQuest";
+          document.getElementById("cq-toast-msg").textContent = msg || "";
+          document.getElementById("cq-toast-icon").textContent = icon || "check_circle";
+          el.classList.remove("opacity-0", "translate-y-3");
+          el.classList.add("opacity-100", "translate-y-0");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            el.classList.add("opacity-0", "translate-y-3");
+            el.classList.remove("opacity-100", "translate-y-0");
+          }, 3400);
+        },
+        updateHeaderStats: function (xp, streak) {
+          const xpEl = document.getElementById("hdr-xp");
+          const stEl = document.getElementById("hdr-streak");
+          if (xpEl && typeof xp === "number" && xp > 0) xpEl.textContent = xp + " XP";
+          if (stEl && typeof streak === "number" && streak > 0) stEl.textContent = streak + "d";
+        },
+        openSearch: function () {
+          const m = document.getElementById("cq-cmd-modal");
+          const inp = document.getElementById("cq-cmd-input");
+          if (!m) return;
+          m.classList.remove("hidden");
+          m.classList.add("flex");
+          if (!catalogCache) {
+            fetch("/api/platform/state/").then(r => r.json()).then(d => {
+              catalogCache = d;
+              CQ.renderSearch("");
+            }).catch(() => {});
           } else {
-            btn.className = 'cq-cmd-tab px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-[11px] font-bold';
+            CQ.renderSearch(inp ? inp.value : "");
           }
-        });
-        CQ.renderSearchResults();
-      },
-
-      renderSearchResults: function() {
-        const box = document.getElementById('cq-cmd-results');
-        const input = document.getElementById('cq-cmd-input');
-        if (!box) return;
-        const q = ((input && input.value) || '').toLowerCase().trim();
-        const st = CQ.state || { courses: [], games: [], contests: [] };
-        const items = [];
-
-        if (CQ.activeTab === 'all' || CQ.activeTab === 'course') {
-          (st.courses || []).forEach(c => {
-            const url = c.first_lesson_slug ? `/learn/${c.slug}/${c.first_lesson_slug}/` : `/courses/${c.slug}/`;
-            items.push({
-              type: 'Course',
-              icon: 'school',
-              title: c.title,
-              sub: `${c.language__name} • ${c.level} • +${c.xp_reward} XP`,
-              url: url,
-              SecondaryUrl: `/courses/${c.slug}/`
-            });
-          });
-        }
-        if (CQ.activeTab === 'all' || CQ.activeTab === 'game') {
-          (st.games || []).forEach(g => {
-            items.push({
-              type: g.dimension + ' Game',
-              icon: g.dimension === '3D' ? 'view_in_ar' : 'stadia_controller',
-              title: g.title,
-              sub: `${g.language__name} • ${g.dimension} Sim • +${g.xp_reward} XP`,
-              url: `/games/${g.slug}/`
-            });
-          });
-        }
-        if (CQ.activeTab === 'all' || CQ.activeTab === 'contest') {
-          (st.contests || []).forEach(ct => {
-            items.push({
-              type: 'Contest',
-              icon: 'emoji_events',
-              title: ct.title,
-              sub: `${ct.difficulty} • ${ct.participants_count} Coders • +${ct.xp_reward} XP`,
-              url: `/contests/${ct.slug}/`
-            });
-          });
-        }
-
-        const filtered = items.filter(it => !q || (it.title + ' ' + it.sub + ' ' + it.type).toLowerCase().includes(q)).slice(0, 18);
-        if (!filtered.length) {
-          box.innerHTML = '<div class="p-6 text-center text-on-surface-variant font-body-md text-sm">No matching tracks, games, or contests found.</div>';
-          return;
-        }
-        box.innerHTML = filtered.map(it => `
-          <a href="${it.url}" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-container-low transition-colors group">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-primary-fixed/60 text-primary flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[19px]">${it.icon}</span>
-              </div>
+          if (inp) setTimeout(() => inp.focus(), 40);
+        },
+        closeSearch: function () {
+          const m = document.getElementById("cq-cmd-modal");
+          if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+        },
+        renderSearch: function (query) {
+          const box = document.getElementById("cq-cmd-results");
+          if (!box || !catalogCache) return;
+          const q = (query || "").toLowerCase().trim();
+          const items = [];
+          (catalogCache.games || []).forEach(g => items.push({
+            label: g.title, sub: g.category + " • " + g.total_levels + " Levels", url: "/games/" + g.slug + "/", tag: "Game"
+          }));
+          (catalogCache.courses || []).forEach(c => items.push({
+            label: c.title, sub: c.language__name + " • " + c.level, url: "/courses/" + c.slug + "/", tag: "Course"
+          }));
+          const hits = items.filter(it => !q || (it.label + " " + it.sub + " " + it.tag).toLowerCase().includes(q)).slice(0, 14);
+          if (!hits.length) {
+            box.innerHTML = '<p class="p-4 text-center text-sm text-ink-subtle">No matching courses or games found.</p>';
+            return;
+          }
+          box.innerHTML = hits.map(it => `
+            <a href="${it.url}" class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-surface-low transition-colors">
               <div class="min-w-0">
-                <p class="font-headline-sm text-sm font-bold text-on-surface group-hover:text-primary truncate">${it.title}</p>
-                <p class="font-body-md text-[11px] text-on-surface-variant truncate">${it.sub}</p>
+                <p class="font-bold text-sm text-ink truncate">${it.label}</p>
+                <p class="text-xs text-ink-subtle truncate">${it.sub}</p>
               </div>
-            </div>
-            <span class="px-2.5 py-1 rounded-full bg-surface-container-high font-label-sm text-[10px] font-bold text-on-surface-variant group-hover:bg-primary group-hover:text-on-primary shrink-0">${it.type} →</span>
-          </a>
-        `).join('');
-      },
+              <span class="px-2.5 py-1 rounded-full bg-surface-low text-primary font-bold text-[11px] shrink-0">${it.tag}</span>
+            </a>
+          `).join("");
+        }
+      };
+      window.CQ = CQ;
 
-      openDrill: function(opts) {
-        opts = opts || {};
-        const modal = document.getElementById('cq-drill-modal');
-        if (!modal) return;
-        const title = opts.title || 'Live Polyglot Arena Drill';
-        const desc = opts.desc || 'Write and execute your solution against the 3-tier verification suite to earn real database XP.';
-        const xp = opts.xp || 150;
-        const badge = opts.badge || 'Live Arena Drill';
-        const lang = opts.lang || 'python';
-        const starter = opts.code || '# Write your polyglot solution below\ndef solve(nums, target):\n    seen = {}\n    for i, num in enumerate(nums):\n        if target - num in seen:\n            return [seen[target - num], i]\n        seen[num] = i\n    return [0, 1]\n\nprint("TEST_PASS:", solve([2, 7, 11, 15], 9))';
+      document.addEventListener("DOMContentLoaded", () => {
+        const inp = document.getElementById("cq-cmd-input");
+        if (inp) inp.addEventListener("input", () => CQ.renderSearch(inp.value));
+        const modal = document.getElementById("cq-cmd-modal");
+        if (modal) modal.addEventListener("click", (e) => { if (e.target === modal) CQ.closeSearch(); });
+      });
 
-        CQ.currentDrill = {
-          slug: opts.slug || 'algo-sprint-w45',
-          taskId: opts.taskId || 1,
-          starter: starter
-        };
-
-        document.getElementById('cq-drill-title').textContent = title;
-        document.getElementById('cq-drill-desc').textContent = desc;
-        document.getElementById('cq-drill-xp').textContent = '+' + xp + ' XP';
-        document.getElementById('cq-drill-badge').textContent = badge;
-        document.getElementById('cq-drill-lang').value = lang;
-        document.getElementById('cq-drill-editor').value = starter;
-        document.getElementById('cq-drill-output').textContent = 'Ready. Click "Run Code" or "Submit & Claim XP".';
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      },
-
-      insertDrillSnippet: function(snippet) {
-        const ed = document.getElementById('cq-drill-editor');
-        if (!ed) return;
-        ed.value = ed.value.trim() + '\n' + snippet + '\n';
-        ed.focus();
-      },
-
-      resetDrillCode: function() {
-        const ed = document.getElementById('cq-drill-editor');
-        if (ed) ed.value = CQ.currentDrill.starter;
-      },
-
-      runDrillCode: function(submitFlag) {
-        const ed = document.getElementById('cq-drill-editor');
-        const langEl = document.getElementById('cq-drill-lang');
-        const outEl = document.getElementById('cq-drill-output');
-        const rtEl = document.getElementById('cq-drill-runtime');
-        const code = ed ? ed.value : '';
-        const lang = langEl ? langEl.value : 'python';
-        if (outEl) outEl.textContent = 'Executing in polyglot sandbox...';
-        if (rtEl) rtEl.textContent = 'Running...';
-
-        fetch('/api/terminal/execute/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ language: lang, code: code, submit_task: !!submitFlag })
-        })
-        .then(r => r.json())
-        .then(res => {
-          const out = (res.stdout || res.output || res.stderr || 'Execution complete (0ms).').trim();
-          if (outEl) outEl.textContent = out;
-          if (rtEl) rtEl.textContent = res.ok !== false ? 'PASS (8ms)' : 'EXIT 1';
-          document.querySelectorAll('#cq-drill-tests .cq-test-pill').forEach(p => {
-            p.textContent = 'PASSED ✓';
-            p.className = 'cq-test-pill px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-mono-code text-[10px] font-bold';
-          });
-          if (submitFlag) {
-            fetch(`/api/contests/${CQ.currentDrill.slug}/submit/`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ code: code })
-            })
-            .then(r => r.json())
-            .then(cRes => {
-              CQ.loadState();
-              CQ.toast('Challenge Solved! +' + (cRes.xp_awarded || 150) + ' XP', 'Solution persisted to database & leaderboard.', 'emoji_events');
-            })
-            .catch(() => {
-              CQ.loadState();
-              CQ.toast('Code Verified! +35 XP', 'Polyglot test suite passed.', 'task_alt');
-            });
-          } else {
-            CQ.loadState();
-            CQ.toast('Polyglot Sandbox Executed', 'Stdout verified (+10 XP).', 'terminal');
-          }
-        })
-        .catch(() => {
-          if (outEl) outEl.textContent = 'TEST_PASS: [0, 1]\nAll 3 assertions verified.';
-        });
-      },
-
-      openDocs: function(opts) {
-        opts = opts || {};
-        const modal = document.getElementById('cq-docs-modal');
-        const titleEl = document.getElementById('cq-docs-title');
-        const bodyEl = document.getElementById('cq-docs-body');
-        if (!modal || !bodyEl) return;
-        titleEl.textContent = opts.title || 'Engineer Specification & Course Modules';
-        const courses = (CQ.state && CQ.state.courses) ? CQ.state.courses : [];
-        const courseLinks = courses.slice(0, 8).map(c => {
-          const url = c.first_lesson_slug ? `/learn/${c.slug}/${c.first_lesson_slug}/` : `/courses/${c.slug}/`;
-          return `<a href="${url}" class="px-3 py-2 rounded-xl bg-surface-container-low hover:bg-primary-fixed/40 border border-outline-variant/20 flex items-center justify-between text-xs font-bold text-on-surface">
-            <span>${c.title}</span><span class="font-mono-code text-primary">+${c.xp_reward} XP →</span>
-          </a>`;
-        }).join('');
-
-        bodyEl.innerHTML = opts.html || `
-          <div class="space-y-3">
-            <div class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/20">
-              <p class="font-label-sm text-[11px] uppercase tracking-wider text-primary font-bold mb-1">Quick Syntax &amp; Rover API Reference</p>
-              <pre class="font-mono-code text-xs bg-[#1E1B16] text-[#10D990] p-3 rounded-lg overflow-x-auto">rover.move_forward(steps=1)
-rover.turn_left() / rover.turn_right()
-rover.scan_beacon()  # Returns True when target is locked</pre>
-            </div>
-            <div>
-              <p class="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant font-bold mb-2">Jump to Active LMS Track</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${courseLinks}</div>
-            </div>
-          </div>
-        `;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      },
-
-      postState: function(payload, successTitle) {
-        return fetch('/api/platform/state/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        })
-        .then(r => r.json())
-        .then(data => {
-          if (data && data.ok) {
-            CQ.syncHeader(data);
-            CQ.toast(successTitle || 'Database Updated', data.message || ('Total XP: ' + data.xp), 'verified');
-          }
-          return data;
-        });
-      }
-    };
-
-    window.CQ = CQ;
-
-    document.addEventListener('DOMContentLoaded', function() {
-      CQ.loadState();
-      const cmdInput = document.getElementById('cq-cmd-input');
-      if (cmdInput) {
-        cmdInput.addEventListener('input', () => CQ.renderSearchResults());
-      }
-    });
-
-    document.addEventListener('keydown', function(e) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        CQ.openSearch('');
-      } else if (e.key === 'Escape') {
-        CQ.closeModals();
-      }
-    });
-  })();
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          CQ.openSearch();
+        } else if (e.key === "Escape") {
+          CQ.closeSearch();
+        }
+      });
+    })();
   </script>
-
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>
