@@ -122,7 +122,7 @@ if not (TESTING and not os.environ.get("TEST_USE_POSTGRES")):
     )
 
 if db_url:
-    conn_max_age = int(os.environ.get("CONN_MAX_AGE", "0" if IS_VERCEL else "600"))
+    conn_max_age = int(os.environ.get("CONN_MAX_AGE", "60" if IS_VERCEL else "600"))
     # IMPORTANT: Always use dj_database_url.parse(db_url), NEVER .config(default=db_url),
     # because .config() ignores default when an unrelated host DATABASE_URL env var is set!
     db_cfg = dj_database_url.parse(
