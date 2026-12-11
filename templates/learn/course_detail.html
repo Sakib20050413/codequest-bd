@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}{{ course.title }} — Syllabus &amp; Course Video — CodeQuest LMS{% endblock %}
+{% block title %}{{ course.title }} — Syllabus &amp; Video Guide — CodeQuest LMS{% endblock %}
 
 {% block content %}
 <section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-10">
@@ -9,23 +9,22 @@
     <span class="material-symbols-outlined text-[18px]">arrow_back</span> All Courses
   </a>
 
-  <!-- Course Hero + Embedded Short Explainer Video (Course Materials) -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
     <div class="lg:col-span-6 space-y-5">
       <div class="flex flex-wrap items-center gap-2">
         <span class="px-3 py-1 rounded-full bg-primary-soft text-primary-deep text-xs font-extrabold">{{ course.language.name }}</span>
-        <span class="px-3 py-1 rounded-full bg-surface-low text-ink-muted text-xs font-bold">{{ course.level }} &bull; {{ total_lessons }} Modules</span>
-        <span class="px-3 py-1 rounded-full bg-secondary-soft text-[#78350f] font-mono text-xs font-extrabold">+{{ course.xp_reward }} XP</span>
+        <span class="px-3 py-1 rounded-full bg-surface-low border border-stroke text-ink-muted text-xs font-bold">{{ course.level }} &bull; {{ total_lessons }} Modules</span>
+        <span class="px-3 py-1 rounded-full bg-secondary-soft text-secondary font-mono text-xs font-extrabold">+{{ course.xp_reward }} XP</span>
       </div>
 
       <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">{{ course.title }}</h1>
       <p class="text-base text-ink-muted leading-relaxed">{{ course.description }}</p>
 
       {% if user.is_authenticated %}
-      <div class="p-4 rounded-2xl bg-white border-2 border-stroke space-y-2">
+      <div class="p-4 rounded-2xl bg-surface-card border-2 border-stroke space-y-2">
         <div class="flex items-center justify-between text-xs font-bold">
           <span class="text-ink-muted">Your Track Progress</span>
-          <span class="text-primary">{{ done_count }} / {{ total_lessons }} modules ({{ progress_pct }}%)</span>
+          <span class="font-mono text-primary">{{ done_count }} / {{ total_lessons }} modules ({{ progress_pct }}%)</span>
         </div>
         <div class="w-full h-2.5 rounded-full bg-surface-low overflow-hidden">
           <div class="h-full rounded-full bg-primary-bright" style="width: {{ progress_pct }}%"></div>
@@ -33,7 +32,7 @@
       </div>
       {% else %}
       <div class="p-4 rounded-2xl bg-surface-low border-2 border-stroke flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p class="text-xs font-semibold text-ink-muted">Preview Module 1 freely. Sign in to unlock all {{ total_lessons }} modules and earn your verified diploma.</p>
+        <p class="text-xs font-semibold text-ink-muted">Preview Module 1 freely with zero signup. Sign in free to unlock all {{ total_lessons }} modules and track XP.</p>
         <a href="{% url 'login_view' %}?next=/courses/{{ course.slug }}/" class="btn-stitch-primary px-4 py-2 rounded-full text-xs font-extrabold shrink-0 text-center">Sign In to Unlock</a>
       </div>
       {% endif %}
@@ -41,22 +40,21 @@
       <div class="flex flex-wrap items-center gap-3 pt-1">
         {% with first_les=lessons|first %}
         {% if first_les %}
-        <a href="{% url 'lesson_detail' course.slug first_les.slug %}" class="btn-stitch-primary px-6 py-3 rounded-full text-sm font-extrabold inline-flex items-center gap-2">
+        <a href="{% url 'lesson_detail' course.slug first_les.slug %}" class="btn-stitch-primary px-6 py-3 min-h-[46px] rounded-full text-sm font-extrabold inline-flex items-center gap-2">
           <span class="material-symbols-outlined text-[18px]">play_arrow</span>
-          <span>{% if user.is_authenticated %}Start / Continue Class{% else %}Preview Module 1 Free{% endif %}</span>
+          <span>{% if user.is_authenticated %}Start / Continue Track{% else %}Preview Module 1 Free{% endif %}</span>
         </a>
         {% endif %}
         {% endwith %}
         {% if linked_game %}
-        <a href="{% url 'game_play' linked_game.slug %}" class="btn-stitch-secondary px-5 py-3 rounded-full text-sm font-bold inline-flex items-center gap-2">
+        <a href="{% url 'game_play' linked_game.slug %}" class="btn-stitch-secondary px-5 py-3 min-h-[46px] rounded-full text-sm font-bold inline-flex items-center gap-2">
           <span class="material-symbols-outlined text-[18px] text-primary">stadia_controller</span>
-          <span>Practice Game: {{ linked_game.title }}</span>
+          <span>Play: {{ linked_game.title }}</span>
         </a>
         {% endif %}
       </div>
     </div>
 
-    <!-- Course Materials Video Card -->
     <div class="lg:col-span-6">
       <div class="stitch-card overflow-hidden">
         <div class="aspect-video bg-[#0b1424]">
@@ -64,17 +62,16 @@
             <source src="{{ course.video_url|default:'/static/videos/01_platform_overview.mp4' }}" type="video/mp4" />
           </video>
         </div>
-        <div class="px-5 py-3.5 bg-white flex items-center justify-between text-xs font-bold text-ink-muted">
-          <span class="inline-flex items-center gap-1.5 text-ink"><span class="material-symbols-outlined text-[18px] text-primary">smart_display</span> Course Concept Video Explainer</span>
-          <span>{{ course.video_duration_label|default:"0:35" }} &bull; HD 720p</span>
+        <div class="px-5 py-3.5 bg-surface-card border-t border-stroke flex items-center justify-between text-xs font-bold text-ink-muted">
+          <span class="inline-flex items-center gap-1.5 text-ink"><span class="material-symbols-outlined text-[18px] text-primary">smart_display</span> Track Concept Explainer</span>
+          <span>{{ course.video_duration_label|default:"0:32" }} &bull; EN / বাংলা Notes Included</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 10-15 Minute Module Roadmap -->
   <div class="space-y-4">
-    <h2 class="text-2xl font-extrabold text-ink">Course Syllabus ({{ total_lessons }} Bite-Sized Modules)</h2>
+    <h2 class="text-2xl font-extrabold text-ink">Course Syllabus ({{ total_lessons }} Deep Bilingual Modules)</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       {% for les in lessons %}
       <a href="{% url 'lesson_detail' course.slug les.slug %}" class="stitch-card stitch-card-hover p-5 flex items-center justify-between gap-4 group">
@@ -84,7 +81,7 @@
           </div>
           <div class="min-w-0">
             <p class="font-extrabold text-sm text-ink group-hover:text-primary truncate">{{ les.title }}</p>
-            <p class="text-xs text-ink-subtle mt-0.5">10–15 min module &bull; +{{ les.xp }} XP{% if not user.is_authenticated and les.order > 1 %} &bull; Login to unlock{% elif les.order == 1 and not user.is_authenticated %} &bull; Free preview{% endif %}</p>
+            <p class="text-xs text-ink-subtle mt-0.5">{{ les.est_minutes }} min &bull; EN/বাংলা &bull; +{{ les.xp }} XP{% if not user.is_authenticated and les.order > 1 %} &bull; Login to unlock{% elif les.order == 1 and not user.is_authenticated %} &bull; Free preview{% endif %}</p>
           </div>
         </div>
         <span class="material-symbols-outlined text-[20px] text-ink-subtle group-hover:text-primary shrink-0">

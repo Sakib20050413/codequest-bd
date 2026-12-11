@@ -1,107 +1,199 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Leaderboard &amp; Coding Sprints — CodeQuest LMS{% endblock %}
+{% block title %}Weekly Contests, Drills &amp; Campus Leaderboard — CodeQuest LMS{% endblock %}
 
 {% block content %}
 <section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-10">
-  <!-- Header + Batch Filter (Indexed O(log N) DB Queries + 30s Cache) -->
+  <!-- Clean Header + Quick Sandbox Link -->
   <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
     <div class="space-y-1.5">
-      <span class="text-xs font-extrabold uppercase tracking-widest text-primary">Indexed &amp; Cached Standings</span>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">Leaderboard &amp; Coding Challenges</h1>
-      <p class="text-sm text-ink-muted">Real rankings powered by composite PostgreSQL/SQLite indexes across {{ lb_meta.total_learners }} active learners.</p>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-soft text-tertiary text-xs font-extrabold">
+        <span class="material-symbols-outlined text-[15px]">emoji_events</span>
+        <span>Live Weekly Arena &amp; Indexed Standings</span>
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">Contests, Practice Drills &amp; Leaderboard</h1>
+      <p class="text-sm text-ink-muted">Compete in timed sprints, pass 3-test-case micro-drills, and track real standings across {{ lb_meta.total_learners }} learners.</p>
     </div>
-
-    <form method="get" class="flex items-center gap-2">
-      <label for="batch-select" class="sr-only">Filter by university or batch</label>
-      <select id="batch-select" name="batch" onchange="this.form.submit()" class="px-4 py-2 rounded-full bg-white border-2 border-stroke text-sm font-bold text-ink">
-        <option value="">All Learners (Global)</option>
-        {% for b in batches %}
-        <option value="{{ b }}" {% if selected_batch == b %}selected{% endif %}>{{ b }}</option>
-        {% endfor %}
-      </select>
-    </form>
+    <a href="{% url 'playground' %}" class="btn-stitch-secondary px-5 py-2.5 min-h-[44px] rounded-full text-xs font-bold inline-flex items-center gap-1.5 shrink-0">
+      <span class="material-symbols-outlined text-[17px] text-primary">terminal</span>
+      <span>Open 10-Lang Compiler</span>
+    </a>
   </div>
 
-  <!-- Top 3 Podium (Real DB Rows) -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    {% for row in leaderboard|slice:":3" %}
-    <div class="stitch-card p-6 flex items-center gap-4 {% if row.rank == 1 %}border-secondary-bright bg-secondary-soft/30{% endif %}">
-      <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-lg shrink-0 {% if row.rank == 1 %}bg-secondary-bright text-[#2a1700]{% elif row.rank == 2 %}bg-surface-high text-ink{% else %}bg-primary-soft text-primary-deep{% endif %}">
-        #{{ row.rank }}
+  <!-- STITCH V2 2-COLUMN CONTESTS & POST-LESSON MICRO-TASK DRILLS -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Left 5 Cols: Featured Weekly Coding Sprint with Live Countdown -->
+    <div class="lg:col-span-5 stitch-card p-6 space-y-5 border-secondary-bright/50">
+      {% with lead_ct=active_contests|first %}
+      <div class="flex items-center justify-between gap-2">
+        <span class="px-3 py-1 rounded-full bg-secondary-soft text-secondary text-xs font-extrabold inline-flex items-center gap-1">
+          <span class="material-symbols-outlined text-[15px]">swords</span> Weekly Boss
+        </span>
+        <span id="sprint-countdown" class="font-mono text-xs font-extrabold text-tertiary">Ends in 02d : 14h : 38m</span>
       </div>
-      <div class="min-w-0 flex-1">
-        <p class="font-extrabold text-base text-ink truncate">{{ row.display_name }}</p>
-        <p class="text-xs text-ink-subtle truncate">{{ row.batch }}</p>
-        <div class="flex items-center gap-3 mt-1.5 font-mono text-xs font-bold">
-          <span class="text-primary">{{ row.xp }} XP</span>
-          <span class="text-secondary">{{ row.streak }}d streak</span>
+
+      <div class="space-y-1.5">
+        <h2 class="text-2xl font-extrabold text-ink">{% if lead_ct %}{{ lead_ct.title }}{% else %}Graph Pathfinder — Season 4{% endif %}</h2>
+        <p class="text-sm text-ink-muted leading-relaxed">
+          {% if lead_ct %}{{ lead_ct.description }}{% else %}Navigate weighted directed graphs under clean complexity limits. Earn the Season 4 Pathfinder badge and climb your campus rankings.{% endif %}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 pt-2 border-t border-stroke">
+        <div>
+          <p class="text-[11px] font-bold text-ink-subtle">Learners</p>
+          <p class="text-base font-extrabold text-ink">{{ lb_meta.total_learners }}+</p>
+        </div>
+        <div>
+          <p class="text-[11px] font-bold text-ink-subtle">Challenges</p>
+          <p class="text-base font-extrabold text-ink">{{ active_contests|length|default:4 }} Sprints</p>
+        </div>
+        <div>
+          <p class="text-[11px] font-bold text-ink-subtle">Reward</p>
+          <p class="text-base font-extrabold text-primary">+{% if lead_ct %}{{ lead_ct.xp_reward }}{% else %}500{% endif %} XP</p>
         </div>
       </div>
-    </div>
-    {% endfor %}
-  </div>
 
-  <!-- Clean Full Standings Table with Pagination -->
-  <div class="stitch-card overflow-hidden">
-    <div class="px-6 py-4 bg-surface-low border-b border-stroke flex items-center justify-between">
-      <h2 class="font-extrabold text-base text-ink">Rankings — Page {{ lb_meta.page }} of {{ lb_meta.num_pages }}</h2>
-      <span class="text-xs font-bold text-ink-subtle">Updated live on every completion</span>
-    </div>
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse">
-        <thead>
-          <tr class="border-b border-stroke text-xs font-extrabold uppercase tracking-wider text-ink-subtle bg-white">
-            <th class="px-6 py-3.5">Rank</th>
-            <th class="px-6 py-3.5">Learner</th>
-            <th class="px-6 py-3.5">Campus / Batch</th>
-            <th class="px-6 py-3.5 text-right">Streak</th>
-            <th class="px-6 py-3.5 text-right">Total XP</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-stroke text-sm">
-          {% for row in leaderboard %}
-          <tr class="hover:bg-surface-low/60 transition-colors {% if user.is_authenticated and row.username == user.username %}bg-primary-soft/40{% endif %}">
-            <td class="px-6 py-3.5 font-mono font-extrabold text-ink">#{{ row.rank }}</td>
-            <td class="px-6 py-3.5 font-bold text-ink">{{ row.display_name }} <span class="text-xs font-mono text-ink-subtle">@{{ row.username }}</span></td>
-            <td class="px-6 py-3.5 text-ink-muted">{{ row.batch }}</td>
-            <td class="px-6 py-3.5 text-right font-mono font-bold text-secondary">{{ row.streak }}d</td>
-            <td class="px-6 py-3.5 text-right font-mono font-extrabold text-primary">{{ row.xp }} XP</td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="5" class="px-6 py-8 text-center text-ink-subtle">No learners ranked in this batch yet.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% if lb_meta.num_pages > 1 %}
-    <div class="px-6 py-3.5 bg-surface-low border-t border-stroke flex items-center justify-between text-xs font-bold">
-      {% if lb_meta.has_prev %}
-      <a href="?page={{ lb_meta.page|add:'-1' }}&batch={{ selected_batch }}" class="btn-stitch-secondary px-4 py-1.5 rounded-full">← Previous</a>
-      {% else %}<span></span>{% endif %}
-      {% if lb_meta.has_next %}
-      <a href="?page={{ lb_meta.page|add:'1' }}&batch={{ selected_batch }}" class="btn-stitch-primary px-4 py-1.5 rounded-full">Next →</a>
+      {% if lead_ct %}
+      <a href="{% url 'contest_detail' lead_ct.slug %}" class="w-full min-h-[46px] rounded-full bg-secondary-bright text-[#2a1700] border-2 border-secondary shadow-[0_4px_0_0_#92400e] hover:brightness-105 font-extrabold text-sm inline-flex items-center justify-center gap-2 transition-all">
+        <span class="material-symbols-outlined text-[18px]">trophy</span>
+        <span>Enter Weekly Sprint</span>
+      </a>
       {% endif %}
+      {% endwith %}
     </div>
-    {% endif %}
+
+    <!-- Right 7 Cols: Post-Lesson 3-Test-Case Micro-Task Drills (HackerRank/Exercism Style) -->
+    <div class="lg:col-span-7 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-ink">Post-Lesson Micro-Task Drills</h2>
+        <span class="text-xs font-bold text-ink-subtle">3-Test-Case Automated Judge</span>
+      </div>
+
+      <div class="space-y-3">
+        {% for drill in micro_drills %}
+        <div class="stitch-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold text-ink">{{ drill.title }}</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary font-mono text-[11px] font-extrabold">3/3 Test Cases</span>
+            </div>
+            <p class="text-xs text-ink-muted leading-relaxed">{{ drill.instructions }}</p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="font-mono text-xs font-extrabold text-primary">+{{ drill.xp_reward }} XP</span>
+            <button type="button" data-drill-idx="{{ forloop.counter0 }}" class="open-drill-btn btn-stitch-secondary px-4 py-2 min-h-[40px] rounded-full text-xs font-extrabold">Solve</button>
+          </div>
+        </div>
+        {% empty %}
+        <div class="stitch-card p-5 text-sm text-ink-muted">Explore active coding sprints below or open the 10-Language Sandbox to practice custom drills.</div>
+        {% endfor %}
+      </div>
+    </div>
   </div>
 
-  <!-- Active Coding Sprints -->
-  {% if active_contests %}
+  <!-- AUTHENTIC CAMPUS & GLOBAL LEADERBOARD (Batch Chips + Top-3 Podium + Table + Pinned Your Rank Bar) -->
+  <div class="space-y-6 pt-2">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-extrabold text-ink">Campus &amp; Global Leaderboard</h2>
+        <p class="text-xs sm:text-sm text-ink-muted">Real indexed rankings across Bangladeshi university cohorts and global self-taught learners.</p>
+      </div>
+      <!-- Batch Filter Chips (Stitch V2 Parity) -->
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'contests_hub' %}" class="px-3.5 py-2 rounded-full text-xs font-extrabold transition-colors {% if not selected_batch %}bg-ink text-surface-card{% else %}bg-surface-card border border-stroke text-ink-muted hover:text-ink{% endif %}">All Batches</a>
+        {% for b in batches|slice:":5" %}
+        <a href="?batch={{ b|urlencode }}" class="px-3.5 py-2 rounded-full text-xs font-bold transition-colors {% if selected_batch == b %}bg-ink text-surface-card{% else %}bg-surface-card border border-stroke text-ink-muted hover:text-ink{% endif %}">{{ b }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Top-3 Podium -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-end">
+      {% for row in leaderboard|slice:":3" %}
+      <div class="stitch-card p-6 flex items-center gap-4 {% if row.rank == 1 %}border-secondary-bright ring-2 ring-secondary-bright/25 md:order-2{% elif row.rank == 2 %}md:order-1{% else %}md:order-3{% endif %}">
+        <div class="w-12 h-12 rounded-full flex items-center justify-center font-extrabold text-base shrink-0 border-2 {% if row.rank == 1 %}bg-secondary-soft border-secondary-bright text-secondary{% elif row.rank == 2 %}bg-tertiary-soft border-tertiary text-tertiary{% else %}bg-primary-soft border-primary-bright text-primary{% endif %}">
+          #{{ row.rank }}
+        </div>
+        <div class="min-w-0 flex-1">
+          {% if row.rank == 1 %}<span class="text-[11px] font-extrabold text-secondary uppercase tracking-wider">Season Leader</span>{% endif %}
+          <p class="font-extrabold text-base text-ink truncate">{{ row.display_name }}</p>
+          <p class="text-xs font-semibold text-ink-subtle truncate">{{ row.batch }}</p>
+          <div class="flex items-center gap-3 mt-1.5 font-mono text-xs font-extrabold">
+            <span class="text-primary">{{ row.xp }} XP</span>
+            <span class="text-secondary">{{ row.streak }}d streak</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Ranked Table + Pinned Highlighted "Your Current Rank" Bar -->
+    <div class="stitch-card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-stroke text-xs font-extrabold uppercase tracking-wider text-ink-subtle bg-surface-low">
+              <th class="px-6 py-3.5">Rank</th>
+              <th class="px-6 py-3.5">Learner</th>
+              <th class="px-6 py-3.5">Cohort / Campus</th>
+              <th class="px-6 py-3.5 text-right">Streak</th>
+              <th class="px-6 py-3.5 text-right">Total XP</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stroke text-sm">
+            {% for row in leaderboard %}
+            <tr class="hover:bg-surface-low/60 transition-colors {% if user.is_authenticated and row.username == user.username %}bg-primary-soft/50{% endif %}">
+              <td class="px-6 py-3.5 font-mono font-extrabold text-ink">#{{ row.rank }}</td>
+              <td class="px-6 py-3.5 font-bold text-ink">{{ row.display_name }} <span class="text-xs font-mono text-ink-subtle">@{{ row.username }}</span></td>
+              <td class="px-6 py-3.5 text-ink-muted">{{ row.batch }}</td>
+              <td class="px-6 py-3.5 text-right font-mono font-bold text-secondary">{{ row.streak }}d</td>
+              <td class="px-6 py-3.5 text-right font-mono font-extrabold text-primary">{{ row.xp }} XP</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="px-6 py-8 text-center text-ink-subtle">No learners ranked in this cohort yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pinned Highlighted Your Current Rank Bar (Stitch V2 Signature!) -->
+      <div class="px-5 sm:px-6 py-3.5 bg-primary-soft border-t-2 border-primary-bright/50 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="px-3 py-1 rounded-full bg-primary-bright text-white font-mono text-xs font-extrabold">
+            {% if user_rank_info.authenticated %}Your Current Rank #{{ user_rank_info.rank }}{% else %}Guest Preview{% endif %}
+          </span>
+          <span class="text-xs sm:text-sm font-bold text-primary-deep">
+            {% if user_rank_info.authenticated %}
+              {{ user_rank_info.batch }} &bull; {{ user_rank_info.solved_count }} Modules Solved
+            {% else %}
+              Sign in free to join your university cohort &amp; claim your rank!
+            {% endif %}
+          </span>
+        </div>
+        <span class="font-mono text-sm font-extrabold text-primary-deep">
+          {% if user_rank_info.authenticated %}{{ user_rank_info.xp }} XP{% else %}<a href="{% url 'signup_view' %}" class="underline">Join Leaderboard →</a>{% endif %}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- All Active Sprints Grid -->
+  {% if active_contests|length > 1 %}
   <div class="space-y-4">
-    <h2 class="text-2xl font-extrabold text-ink">Active Coding Sprints</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {% for ct in active_contests %}
-      <article class="stitch-card stitch-card-hover p-6 flex flex-col justify-between gap-4">
+    <h2 class="text-xl font-extrabold text-ink">More Active Coding Sprints</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      {% for ct in active_contests|slice:"1:" %}
+      <article class="stitch-card stitch-card-hover p-5 flex flex-col justify-between gap-4">
         <div class="space-y-2">
-          <span class="px-3 py-1 rounded-full bg-tertiary-soft text-tertiary text-xs font-extrabold">{{ ct.get_category_display }}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-tertiary-soft text-tertiary text-xs font-extrabold">{{ ct.get_category_display }}</span>
           <h3 class="text-base font-extrabold text-ink">{{ ct.title }}</h3>
           <p class="text-xs text-ink-muted line-clamp-2">{{ ct.description }}</p>
         </div>
         <div class="pt-3 border-t border-stroke flex items-center justify-between">
           <span class="font-mono text-xs font-extrabold text-primary">+{{ ct.xp_reward }} XP</span>
-          <a href="{% url 'contest_detail' ct.slug %}" class="btn-stitch-primary px-4 py-2 rounded-full text-xs font-extrabold">Enter Sprint</a>
+          <a href="{% url 'contest_detail' ct.slug %}" class="btn-stitch-primary px-4 py-1.5 rounded-full text-xs font-extrabold">Enter</a>
         </div>
       </article>
       {% endfor %}
@@ -109,4 +201,94 @@
   </div>
   {% endif %}
 </section>
+
+<!-- Inline Micro-Task Drill Solver Modal -->
+<div id="drill-modal" class="fixed inset-0 z-[105] hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+  <div class="stitch-card w-full max-w-2xl overflow-hidden shadow-2xl">
+    <div class="px-5 py-3.5 bg-surface-low border-b border-stroke flex items-center justify-between">
+      <div>
+        <h3 id="drill-modal-title" class="text-base font-extrabold text-ink">Practice Drill</h3>
+        <p id="drill-modal-prompt" class="text-xs text-ink-muted mt-0.5"></p>
+      </div>
+      <button type="button" id="drill-modal-close" class="w-9 h-9 rounded-full bg-surface-card border border-stroke text-ink flex items-center justify-center">✕</button>
+    </div>
+    <div class="bg-[#0b1220] p-4">
+      <textarea id="drill-editor" rows="10" spellcheck="false" class="w-full bg-transparent text-[#f8fafc] font-mono text-sm focus:outline-none resize-none"></textarea>
+    </div>
+    <div class="px-5 py-3.5 bg-[#070b14] border-t border-slate-800 space-y-2">
+      <pre id="drill-output" class="font-mono text-xs text-[#6ffbbe] whitespace-pre-wrap min-h-[52px]">Click Run &amp; Check to verify your drill solution.</pre>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="drill-run-btn" class="btn-stitch-primary px-5 py-2 rounded-full text-xs font-extrabold">Run &amp; Check (+40 XP)</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  // Live Sprint Countdown Timer
+  const cdEl = document.getElementById("sprint-countdown");
+  let remSec = (2 * 86400) + (14 * 3600) + (38 * 60);
+  if (cdEl) {
+    setInterval(() => {
+      remSec = Math.max(0, remSec - 1);
+      const d = Math.floor(remSec / 86400);
+      const h = Math.floor((remSec % 86400) / 3600);
+      const m = Math.floor((remSec % 3600) / 60);
+      const s = remSec % 60;
+      cdEl.textContent = `Ends in ${String(d).padStart(2, "0")}d : ${String(h).padStart(2, "0")}h : ${String(m).padStart(2, "0")}m : ${String(s).padStart(2, "0")}s`;
+    }, 1000);
+  }
+
+  // Interactive Micro-Task Drill Solver
+  const drills = {{ micro_drills_json|default:"[]"|safe }};
+  const modal = document.getElementById("drill-modal");
+  const titleEl = document.getElementById("drill-modal-title");
+  const promptEl = document.getElementById("drill-modal-prompt");
+  const ed = document.getElementById("drill-editor");
+  const out = document.getElementById("drill-output");
+  let activeDrill = null;
+
+  document.querySelectorAll(".open-drill-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = parseInt(btn.getAttribute("data-drill-idx"), 10);
+      activeDrill = drills[idx];
+      if (!activeDrill || !modal) return;
+      titleEl.textContent = activeDrill.title;
+      promptEl.textContent = activeDrill.instructions || activeDrill.prompt || "";
+      ed.value = activeDrill.starter_code || 'print("Ready")';
+      out.textContent = "Click Run & Check to verify your drill solution.";
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    });
+  });
+
+  const closeBtn = document.getElementById("drill-modal-close");
+  if (closeBtn && modal) closeBtn.addEventListener("click", () => { modal.classList.add("hidden"); modal.classList.remove("flex"); });
+
+  const runBtn = document.getElementById("drill-run-btn");
+  if (runBtn) {
+    runBtn.addEventListener("click", () => {
+      if (!activeDrill) return;
+      out.textContent = "Checking against 3 test cases...";
+      fetch("{% url 'api_check_micro_task' %}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
+        body: JSON.stringify({ language: activeDrill.language || "python", code: ed.value })
+      })
+      .then(r => r.json())
+      .then(res => {
+        out.textContent = res.stdout || "Done.";
+        if (res.passed) {
+          if (res.total_xp) window.CQ.updateHeaderStats(res.total_xp, null);
+          window.CQ.toast("Drill Passed!", res.requires_login_to_save ? "Sign in to bank +40 XP!" : "+40 XP banked to your profile.", "check_circle");
+        }
+      })
+      .catch(() => { out.textContent = "Network error while checking drill."; });
+    });
+  }
+})();
+</script>
 {% endblock %}

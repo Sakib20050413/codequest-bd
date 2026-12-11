@@ -97,12 +97,14 @@ class CodeQuestSecurityMiddleware:
             "Content-Security-Policy",
             (
                 "default-src 'self'; "
-                "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com; "
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; "
+                "worker-src 'self' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
                 "font-src 'self' data: https://fonts.gstatic.com; "
                 "img-src 'self' data: blob: https:; "
                 "media-src 'self' blob: data:; "
-                "connect-src 'self' https://cdn.jsdelivr.net https://unpkg.com; "
+                "connect-src 'self' https://cdn.jsdelivr.net https://unpkg.com https://cdnjs.cloudflare.com; "
+                "frame-src 'self' blob: data:; "
                 "frame-ancestors 'self'; "
                 "object-src 'none'; "
                 "base-uri 'self';"

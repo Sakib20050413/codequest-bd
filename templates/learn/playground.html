@@ -1,76 +1,145 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}10-Language Polyglot Playground — CodeQuest LMS{% endblock %}
+{% block title %}10-Language Real Browser WASM &amp; Cloud Sandbox — CodeQuest LMS{% endblock %}
 
 {% block content %}
 <section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-6">
   <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-    <div>
-      <span class="text-xs font-extrabold uppercase tracking-widest text-primary">Zero-Setup Compiler</span>
-      <h1 class="text-3xl font-extrabold tracking-tight text-ink mt-1">10-Language Polyglot Playground</h1>
-      <p class="text-sm text-ink-muted mt-1">Write, compile, and test Python, JavaScript, C, C++20, Rust, Java, SQL, PHP, Bash, and HTML/CSS right inside your browser.</p>
+    <div class="space-y-1.5">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-soft text-tertiary text-xs font-extrabold">
+        <span class="material-symbols-outlined text-[15px]">bolt</span>
+        <span>Browser WASM ($0 Client-Side) + Real Cloud Compilers (GCC 14 / Rust 1.85 / JDK 17)</span>
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">10-Language Real Compiler Sandbox</h1>
+      <p class="text-sm text-ink-muted max-w-2xl">Python, JavaScript, HTML/CSS &amp; SQL execute 100% locally in your browser via WebAssembly &amp; Workers. C, C++20, Rust, Java, PHP &amp; Bash compile live on Judge0 CE / Wandbox — zero fake regex output.</p>
     </div>
-    <button type="button" id="pg-run-btn" class="btn-stitch-primary px-6 py-2.5 rounded-full text-sm font-extrabold inline-flex items-center gap-2 shrink-0">
-      <span class="material-symbols-outlined text-[18px]">play_arrow</span>
-      <span>Run Code (Ctrl+Enter)</span>
-    </button>
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="{% url 'contests_hub' %}" class="btn-stitch-secondary px-4 py-2.5 min-h-[44px] rounded-full text-xs font-bold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[17px] text-secondary">emoji_events</span>
+        <span>Sprints &amp; Leaderboard</span>
+      </a>
+      <button type="button" id="pg-run-btn" class="btn-stitch-primary px-6 py-2.5 min-h-[44px] rounded-full text-sm font-extrabold inline-flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+        <span>Run Code (Ctrl+Enter)</span>
+      </button>
+    </div>
   </div>
 
-  <!-- Clean 10-Language Pill Bar -->
-  <div class="stitch-card p-3 flex flex-wrap items-center gap-2">
-    <button type="button" data-lang="python" class="pg-tab px-3.5 py-1.5 rounded-full text-xs font-extrabold">Python 3</button>
-    <button type="button" data-lang="javascript" class="pg-tab px-3.5 py-1.5 rounded-full text-xs font-bold">JavaScript</button>
-    <button type="button" data-lang="c" class="pg-tab px-3.5 py-1.5 rounded-full text-xs font-bold">C (C17)</button>
-    <button type="button" data-lang="cpp" class="pg-tab px-3.5 py-1.5 rounded-full text-xs font-bold">C++20</button>
-    <button type="button" data-lang="rust" class="pg-tab px-3.5 py-1.5 rounded-full text-xs font-bold">Rust 1.78</button>
-    <button type="button" data-lang="java" class="pg-tab px-3.5 py-1.5 rounded-full text-xs font-bold">Java 21</button>
-    <button type="button" data-lang="sql" class="pg-tab px-3.5 py-1.5 rounded-full text-xs font-bold">SQL / SQLite</button>
-    <button type="button" data-lang="php" class="pg-tab px-3.5 py-1.5 rounded-full text-xs font-bold">PHP 8</button>
-    <button type="button" data-lang="bash" class="pg-tab px-3.5 py-1.5 rounded-full text-xs font-bold">Bash CLI</button>
-    <button type="button" data-lang="html" class="pg-tab px-3.5 py-1.5 rounded-full text-xs font-bold">HTML &amp; CSS</button>
+  <!-- 10-Language Pill Bar (Clearly Distinguished: Browser WASM vs Live Cloud Compiler) -->
+  <div class="stitch-card p-3.5 flex flex-wrap items-center gap-2">
+    <button type="button" data-lang="python" class="pg-tab px-3.5 py-2 rounded-full text-xs font-extrabold">Python 3 &bull; WASM</button>
+    <button type="button" data-lang="javascript" class="pg-tab px-3.5 py-2 rounded-full text-xs font-bold">JavaScript &bull; Worker</button>
+    <button type="button" data-lang="sql" class="pg-tab px-3.5 py-2 rounded-full text-xs font-bold">SQL &bull; sql.js</button>
+    <button type="button" data-lang="html" class="pg-tab px-3.5 py-2 rounded-full text-xs font-bold">HTML/CSS &bull; Live</button>
+    <span class="hidden sm:inline-block w-px h-5 bg-stroke mx-1"></span>
+    <button type="button" data-lang="c" class="pg-tab px-3.5 py-2 rounded-full text-xs font-bold">C (GCC 14)</button>
+    <button type="button" data-lang="cpp" class="pg-tab px-3.5 py-2 rounded-full text-xs font-bold">C++20 (G++ 14)</button>
+    <button type="button" data-lang="rust" class="pg-tab px-3.5 py-2 rounded-full text-xs font-bold">Rust 1.85</button>
+    <button type="button" data-lang="java" class="pg-tab px-3.5 py-2 rounded-full text-xs font-bold">Java 17</button>
+    <button type="button" data-lang="php" class="pg-tab px-3.5 py-2 rounded-full text-xs font-bold">PHP 8.3</button>
+    <button type="button" data-lang="bash" class="pg-tab px-3.5 py-2 rounded-full text-xs font-bold">Bash 5</button>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <!-- Editor (7 cols) -->
     <div class="lg:col-span-7 stitch-card overflow-hidden">
-      <div class="px-5 py-3 bg-surface-low border-b border-stroke flex items-center justify-between">
-        <span id="pg-filename" class="font-mono text-xs font-bold text-ink">main.py</span>
-        <button type="button" id="pg-reset-btn" class="text-xs font-bold text-ink-muted hover:text-primary">Reset Template</button>
+      <div class="px-5 py-3 bg-surface-low border-b border-stroke flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-primary-bright"></span>
+          <span id="pg-filename" class="font-mono text-xs font-extrabold text-ink">main.py</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="pg-engine-pill" class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary font-mono text-[11px] font-bold">Browser WASM</span>
+          <button type="button" id="pg-reset-btn" class="text-xs font-bold text-ink-muted hover:text-primary">Reset</button>
+        </div>
       </div>
-      <div class="bg-[#0f172a] p-4">
+      <div class="bg-[#0b1220] p-4">
         <label for="pg-editor" class="sr-only">Polyglot code editor</label>
         <textarea id="pg-editor" rows="16" spellcheck="false" class="w-full bg-transparent text-[#f8fafc] font-mono text-sm leading-relaxed focus:outline-none resize-y"></textarea>
       </div>
     </div>
 
-    <!-- Console Output / Live Preview (5 cols) -->
-    <div class="lg:col-span-5 stitch-card overflow-hidden flex flex-col">
-      <div class="px-5 py-3 bg-surface-low border-b border-stroke flex items-center justify-between">
-        <span class="font-mono text-xs font-bold text-ink">Execution Console</span>
-        <span id="pg-runtime" class="font-mono text-xs text-primary font-bold">Ready</span>
+    <!-- Console Output + Live Preview + Socratic Debugging Coach (5 cols) -->
+    <div class="lg:col-span-5 space-y-5">
+      <div class="stitch-card overflow-hidden flex flex-col">
+        <div class="px-5 py-3 bg-surface-low border-b border-stroke flex items-center justify-between">
+          <span class="font-mono text-xs font-extrabold text-ink">Execution Console (stdout / stderr)</span>
+          <span id="pg-runtime" class="font-mono text-xs text-primary font-bold">Ready</span>
+        </div>
+        <pre id="pg-output" class="flex-1 p-5 bg-[#070b14] text-[#6ffbbe] font-mono text-xs leading-relaxed whitespace-pre-wrap overflow-auto min-h-[260px]">Select any of the 10 languages and click Run Code (Ctrl+Enter).</pre>
+        <iframe id="pg-html-preview" title="Live HTML Preview" sandbox="allow-scripts" class="hidden w-full h-72 bg-white border-t border-stroke"></iframe>
       </div>
-      <pre id="pg-output" class="flex-1 p-5 bg-[#090f1d] text-[#6ffbbe] font-mono text-xs leading-relaxed whitespace-pre-wrap overflow-auto min-h-[320px]">Select any of the 10 languages and press Run Code.</pre>
-      <iframe id="pg-html-preview" title="Live HTML Preview" sandbox="allow-scripts" class="hidden w-full h-80 bg-white border-t border-stroke"></iframe>
+
+      <!-- Bilingual Socratic Debug Coach -->
+      <div class="stitch-card p-5 space-y-2 border-tertiary/40">
+        <div class="flex items-center gap-2 text-tertiary">
+          <span class="material-symbols-outlined text-[18px]">psychology_alt</span>
+          <h2 class="text-sm font-extrabold text-ink">Socratic Debug Coach (EN / বাংলা)</h2>
+        </div>
+        <p id="pg-coach-en" class="text-xs text-ink-muted leading-relaxed">Write real loops, functions, pointers, or SQL queries. If anything fails, I will diagnose why without spoiling the answer.</p>
+        <p id="pg-coach-bn" class="text-xs text-primary font-bn leading-relaxed"></p>
+      </div>
     </div>
   </div>
 </section>
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/engines/wasm_runtime.js' %}"></script>
 <script>
 (function () {
   const TEMPLATES = {
-    python: { file: "main.py", code: 'import math\n\nscores = [78, 84, 92, 96]\navg = sum(scores) / len(scores)\nprint(f"Average Score: {avg:.1f}")\nprint("Top Performer:", max(scores))' },
-    javascript: { file: "app.js", code: 'const tracks = ["Python", "Rust", "C++20", "SQL"];\ntracks.forEach((t, i) => console.log(`${i + 1}. ${t} Ready`));' },
-    c: { file: "main.c", code: '#include <stdio.h>\n\nint main() {\n    int nodes = 6;\n    printf("C17 Memory Core Initialized: %d nodes\\n", nodes);\n    return 0;\n}' },
-    cpp: { file: "main.cpp", code: '#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int i = 1; i <= 3; i++) {\n        cout << "C++20 Fast Loop Step " << i << endl;\n    }\n    return 0;\n}' },
-    rust: { file: "main.rs", code: 'fn main() {\n    let engine = "Rust 1.78";\n    for step in 1..=3 {\n        println!("{} safe step {}", engine, step);\n    }\n}' },
-    java: { file: "Main.java", code: 'public class Main {\n    public static void main(String[] args) {\n        int level = 6;\n        System.out.println("Java 21 JVM Active — Levels: " + level);\n    }\n}' },
-    sql: { file: "query.sql", code: 'SELECT student_id, name, department, xp\nFROM students\nORDER BY xp DESC;' },
-    php: { file: "index.php", code: '<?php\n$platform = "CodeQuest LMS";\necho "Connected to " . $platform . "\\n";\n// Real SQL query bridge:\n$sql = "SELECT name, xp FROM students LIMIT 3";\n?>' },
-    bash: { file: "script.sh", code: 'pwd\nls -la\necho "CodeQuest Linux Sandbox Ready"' },
-    html: { file: "index.html", code: '<div style="font-family:sans-serif;padding:24px;background:#f8f9ff;border-radius:16px;text-align:center;">\n  <h2 style="color:#006c49;margin:0 0 8px;">Hello from HTML5 &amp; CSS3!</h2>\n  <p style="color:#475569;margin:0;">Edit this markup and click Run to render live.</p>\n</div>' }
+    python: {
+      file: "main.py",
+      badge: "Browser WASM (Pyodide)",
+      code: '# Real Python 3.12 running directly in your browser via WebAssembly!\ndef shortest_path_steps(nodes):\n    return [f"Sector {n} -> Verified" for n in nodes]\n\nscores = [78, 84, 92, 96]\nprint("Path:", " | ".join(shortest_path_steps(["A", "B", "D"])))\nprint(f"Average Score: {sum(scores)/len(scores):.1f} | Top: {max(scores)}")'
+    },
+    javascript: {
+      file: "app.js",
+      badge: "Browser Web Worker",
+      code: '// Real ES2024 JavaScript inside an isolated Web Worker\nconst missions = [\n  { name: "Mars Rover 3D", xp: 120 },\n  { name: "Drone Skyway 3D", xp: 130 },\n  { name: "SQL Detective", xp: 120 }\n];\nconst total = missions.reduce((sum, m) => sum + m.xp, 0);\nmissions.forEach((m, i) => console.log(`${i + 1}. ${m.name} (+${m.xp} XP)`));\nconsole.log("Total Available XP:", total);'
+    },
+    sql: {
+      file: "query.sql",
+      badge: "Browser WASM (sql.js)",
+      code: '-- Real SQLite engine running directly in your browser!\nSELECT student_id, name, department, cgpa, xp\nFROM students\nWHERE xp >= 1800\nORDER BY xp DESC;'
+    },
+    html: {
+      file: "index.html",
+      badge: "Live Sandboxed Iframe",
+      code: '<div style="font-family:Plus Jakarta Sans,sans-serif;padding:24px;background:linear-gradient(135deg,#0b1c30,#006c49);color:#fff;border-radius:18px;text-align:center;">\n  <h2 style="margin:0 0 8px;font-size:20px;">HTML5 &amp; CSS3 Live Studio</h2>\n  <p style="margin:0;opacity:.9;font-size:14px;">Edit markup or Flexbox styles and click Run Code to preview instantly.</p>\n</div>'
+    },
+    c: {
+      file: "main.c",
+      badge: "Live Cloud Compiler (GCC 14)",
+      code: '#include <stdio.h>\n\nint main() {\n    int sum = 0;\n    for (int i = 1; i <= 5; i++) {\n        sum += i * i;\n        printf("Step %d -> Running Sum = %d\\n", i, sum);\n    }\n    return 0;\n}'
+    },
+    cpp: {
+      file: "main.cpp",
+      badge: "Live Cloud Compiler (G++ 14)",
+      code: '#include <iostream>\n#include <vector>\n#include <numeric>\nusing namespace std;\n\nint main() {\n    vector<int> xp = {120, 150, 200, 180};\n    int total = accumulate(xp.begin(), xp.end(), 0);\n    cout << "C++20 STL Vector Sum = " << total << " XP\\n";\n    return 0;\n}'
+    },
+    rust: {
+      file: "main.rs",
+      badge: "Live Cloud Compiler (Rust 1.85)",
+      code: 'fn main() {\n    let checkpoints = [10, 20, 30, 40];\n    let total: i32 = checkpoints.iter().sum();\n    for (idx, val) in checkpoints.iter().enumerate() {\n        println!("Sector {} power: {} kW", idx + 1, val);\n    }\n    println!("Total Safe Output: {} kW", total);\n}'
+    },
+    java: {
+      file: "Main.java",
+      badge: "Live Cloud Compiler (JDK 17)",
+      code: 'public class Main {\n    public static void main(String[] args) {\n        int[] levels = {1, 2, 3, 4, 5, 6};\n        int total = 0;\n        for (int lvl : levels) total += lvl * 20;\n        System.out.println("Java 17 JVM Verified — Total Mission XP: " + total);\n    }\n}'
+    },
+    php: {
+      file: "index.php",
+      badge: "Live Cloud Compiler (PHP 8.3)",
+      code: '<?php\n$tracks = ["Python" => 8, "JavaScript" => 8, "SQL" => 8];\nforeach ($tracks as $lang => $mods) {\n    echo "$lang Track: $mods deep modules\\n";\n}\n?>'
+    },
+    bash: {
+      file: "script.sh",
+      badge: "Live Cloud Compiler (Bash 5)",
+      code: '#!/bin/bash\nfor sector in Alpha Beta Gamma; do\n  echo "Verifying Mars Sector: $sector [OK]"\ndone'
+    }
   };
 
   let currentLang = "{{ initial_lang|default:'python' }}";
@@ -79,19 +148,23 @@
   const ed = document.getElementById("pg-editor");
   const out = document.getElementById("pg-output");
   const fname = document.getElementById("pg-filename");
+  const engPill = document.getElementById("pg-engine-pill");
   const rt = document.getElementById("pg-runtime");
   const preview = document.getElementById("pg-html-preview");
+  const coachEn = document.getElementById("pg-coach-en");
+  const coachBn = document.getElementById("pg-coach-bn");
 
   function setLang(lang) {
     currentLang = lang;
     const t = TEMPLATES[lang] || TEMPLATES.python;
     ed.value = t.code;
     fname.textContent = t.file;
+    engPill.textContent = t.badge;
     document.querySelectorAll(".pg-tab").forEach(b => {
       const on = b.getAttribute("data-lang") === lang;
       b.className = on
-        ? "pg-tab px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-primary text-white"
-        : "pg-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-surface-low text-ink-muted hover:text-ink";
+        ? "pg-tab px-3.5 py-2 rounded-full text-xs font-extrabold bg-primary text-white"
+        : "pg-tab px-3.5 py-2 rounded-full text-xs font-bold bg-surface-low text-ink-muted hover:text-ink";
     });
     if (lang === "html") {
       preview.classList.remove("hidden");
@@ -101,24 +174,48 @@
     }
   }
 
-  function runCode() {
-    if (currentLang === "html") {
-      preview.classList.remove("hidden");
-      preview.srcdoc = ed.value;
-    }
+  async function runCode() {
+    rt.textContent = "Running...";
     out.textContent = "Executing " + currentLang.toUpperCase() + "...";
-    fetch("/api/terminal/execute/", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
-      body: JSON.stringify({ language: currentLang, code: ed.value })
-    })
-    .then(r => r.json())
-    .then(res => {
-      out.textContent = res.stdout || "Executed.";
-      rt.textContent = (res.ok ? "PASS • " : "ERR • ") + (res.execution_time_ms || 3) + " ms";
-      if (res.xp_total) window.CQ.updateHeaderStats(res.xp_total, res.streak);
-    })
-    .catch(() => { out.textContent = "Network error executing code."; });
+    let res;
+    try {
+      if (window.CodeQuestWasm && typeof window.CodeQuestWasm.execute === "function") {
+        res = await window.CodeQuestWasm.execute(currentLang, ed.value, {
+          iframeEl: preview,
+          csrfToken: window.CQ.csrfToken(),
+          onStatus: (msg) => { engPill.textContent = msg; }
+        });
+      } else {
+        const r = await fetch("/api/terminal/execute/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
+          body: JSON.stringify({ language: currentLang, code: ed.value })
+        });
+        res = await r.json();
+      }
+    } catch (e) {
+      res = { ok: false, stdout: String(e), engine: "Error" };
+    }
+
+    out.textContent = res.stdout || "(No output)";
+    if (res.engine) engPill.textContent = res.engine;
+    rt.textContent = (res.ok ? "PASS • " : "ERR • ") + (res.execution_time_ms || 4) + " ms";
+    if (res.xp_total) window.CQ.updateHeaderStats(res.xp_total, res.streak);
+
+    // Fetch Socratic hint on error (or confirmation on pass)
+    if (res.socratic_hint) {
+      coachEn.textContent = res.socratic_hint.en || "";
+      coachBn.textContent = res.socratic_hint.bn || "";
+    } else {
+      fetch("/api/socratic-hint/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
+        body: JSON.stringify({ language: currentLang, code: ed.value, stdout: res.stdout || "", ok: !!res.ok })
+      }).then(r => r.json()).then(h => {
+        if (h.en) coachEn.textContent = h.en;
+        if (h.bn) coachBn.textContent = h.bn;
+      }).catch(() => {});
+    }
   }
 
   document.querySelectorAll(".pg-tab").forEach(b => b.addEventListener("click", () => setLang(b.getAttribute("data-lang"))));

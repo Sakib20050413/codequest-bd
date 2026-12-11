@@ -1,26 +1,39 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Gaming Arena — 6 Flagship 2D &amp; 3D Coding Studios — CodeQuest LMS{% endblock %}
+{% block title %}Curated 6-Game 2D &amp; 3D Studio — CodeQuest LMS{% endblock %}
 
 {% block content %}
 <section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-10">
   <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
     <div class="space-y-2">
-      <span class="text-xs font-extrabold uppercase tracking-widest text-primary">Curated Coding Studios</span>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">6 Flagship 2D &amp; 3D Coding Games</h1>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-soft text-primary-deep text-xs font-extrabold">
+        <span class="material-symbols-outlined text-[15px]">stadia_controller</span>
+        <span>Curated 6-Game 2D &amp; 3D Studio</span>
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">Master Logic Through Interactive Worlds</h1>
       <p class="text-base text-ink-muted max-w-2xl">
-        Zero clutter. Every game features <strong>6 handcrafted levels ({{ total_levels }} playable challenges total)</strong>, sculpted PBR 3D models or 60 FPS Canvas 2D engines, and real code execution.
+        Six handcrafted 2D and 3D coding studios, each featuring <strong>6 progressive levels ({{ total_levels }} playable challenges)</strong>, sculpted Blender PBR models, and real-time code verification.
       </p>
     </div>
-    <a href="{% url 'playground' %}" class="btn-stitch-secondary px-5 py-2.5 rounded-full text-sm font-bold shrink-0">Open 10-Language Compiler</a>
+
+    <div class="flex items-center gap-3 shrink-0">
+      <div class="stitch-card px-4 py-2.5 flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-full bg-secondary-soft text-secondary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">stars</span>
+        </span>
+        <div>
+          <p class="text-sm font-extrabold text-ink leading-none">{{ total_levels }} Total Levels</p>
+          <p class="text-[11px] font-semibold text-ink-subtle mt-0.5">{{ total_games_count }} Flagship Studios</p>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Clean 6-Card Grid (3 Columns Desktop, 2 Tablet, 1 Mobile) -->
+  <!-- Clean 3x2 Stitch V2 Flagship Studio Grid -->
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     {% for g in games %}
     <article class="stitch-card stitch-card-hover overflow-hidden flex flex-col justify-between">
-      <!-- Clean Text-Free Visual Banner (Real Blender PBR Renders & Bespoke 2D Studio Art) -->
       <div class="relative h-44 bg-[#0b1424] overflow-hidden border-b border-stroke">
         {% if g.engine_type == "rover_3d" %}
           <img src="{% static 'img/games/rover_3d.jpg' %}" alt="Mars Rover 3D Pathfinder Blender PBR render" class="w-full h-full object-cover" />
@@ -35,10 +48,10 @@
         {% else %}
           <img src="{% static 'img/games/codetype.jpg' %}" alt="CodeType Velocity Arena starship thruster artwork" class="w-full h-full object-cover" />
         {% endif %}
-        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-ink font-mono text-[11px] font-extrabold shadow-sm">
+        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-surface-card/95 text-ink font-mono text-[11px] font-extrabold shadow-sm">
           {{ g.total_levels }} Levels
         </span>
-        <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-primary text-white font-mono text-[11px] font-extrabold shadow-sm">
+        <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-primary-bright text-white font-mono text-[11px] font-extrabold shadow-sm">
           +{{ g.xp_per_win }} XP
         </span>
       </div>
@@ -50,9 +63,9 @@
           <p class="text-sm text-ink-muted leading-relaxed">{{ g.description }}</p>
         </div>
 
-        <div class="pt-4 border-t border-stroke flex items-center justify-between">
+        <div class="pt-4 border-t border-stroke flex items-center justify-between gap-2">
           <span class="text-xs font-bold text-ink-subtle">{{ g.difficulty }}</span>
-          <a href="{% url 'game_play' g.slug %}" class="btn-stitch-primary px-5 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
+          <a href="{% url 'game_play' g.slug %}" class="btn-stitch-primary px-5 py-2 min-h-[40px] rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[16px]">play_arrow</span>
             <span>Launch Studio</span>
           </a>

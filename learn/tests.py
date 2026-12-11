@@ -218,7 +218,65 @@ class CodeQuestFullStackTests(TestCase):
         ver = self.client.get(cdata["verify_url"])
         self.assertEqual(ver.status_code, 200)
         self.assertContains(ver, "Download 300-DPI PNG")
+        self.assertContains(ver, "Add to LinkedIn")
         self.assertContains(ver, cdata["cert_hash"])
+
+    def test_dual_theme_socratic_coach_wasm_csp_and_portfolio_export(self):
+        # 1. Playable Hero Rover + Dual Theme Toggle + WASM CSP headers
+        home = self.client.get(reverse("landing"))
+        self.assertEqual(home.status_code, 200)
+        self.assertContains(home, "hero-rover-canvas")
+        self.assertContains(home, "cq-theme-toggle")
+        self.assertIn("wasm-unsafe-eval", home["Content-Security-Policy"])
+        self.assertIn("worker-src", home["Content-Security-Policy"])
+
+        # 2. Playground loads WASM runtime engine
+        pg = self.client.get(reverse("playground"))
+        self.assertEqual(pg.status_code, 200)
+        self.assertContains(pg, "wasm_runtime.js")
+
+        # 3. Contests page renders Micro-Task Drills + Podium + Your Current Rank bar
+        ct = self.client.get(reverse("contests_hub"))
+        self.assertEqual(ct.status_code, 200)
+        self.assertContains(ct, "Post-Lesson Micro-Task Drills")
+        self.assertContains(ct, "Weekly Boss")
+
+        # 4. Bilingual Socratic Debugging Coach API
+        hint_res = self.client.post(
+            reverse("api_socratic_hint"),
+            data=json.dumps({
+                "language": "python",
+                "code": "for i in range(5)\n    print(i)",
+                "stdout": "SyntaxError: expected ':'",
+                "ok": False,
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(hint_res.status_code, 200)
+        hdata = hint_res.json()
+        self.assertTrue(hdata.get("en"))
+        self.assertTrue(hdata.get("bn"))
+
+        # 5. Theme persistence + Profile 30-Day Activity Matrix + GitHub Portfolio README export
+        self.client.login(username="sakib_test", password="StrongPass2026!")
+        th = self.client.post(
+            reverse("api_set_theme"),
+            data=json.dumps({"theme": "dark"}),
+            content_type="application/json",
+        )
+        self.assertEqual(th.status_code, 200)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.theme_pref, "dark")
+
+        prof = self.client.get(reverse("profile_view"))
+        self.assertEqual(prof.status_code, 200)
+        self.assertContains(prof, "30-Day Activity Habit Matrix")
+        self.assertContains(prof, "Weekly Quests Tracker")
+        self.assertContains(prof, "Export GitHub Portfolio")
+
+        exp = self.client.get(reverse("api_portfolio_export"))
+        self.assertEqual(exp.status_code, 200)
+        self.assertIn("CodeQuest", exp.json().get("markdown", ""))
 
 
 @override_settings(RATE_LIMIT_ENABLED=True)

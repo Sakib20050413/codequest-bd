@@ -1,119 +1,277 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}CodeQuest LMS — Learn Programming by Playing Real 2D &amp; 3D Games{% endblock %}
+{% block title %}CodeQuest LMS — Learn Programming by Commanding Real 2D &amp; 3D Games{% endblock %}
 
 {% block content %}
-<!-- SECTION 1: CLEAN 12-COLUMN HERO (Clear Human Value Prop + Single Primary CTA + Live Interactive Sandbox) -->
-<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 md:pt-16 pb-16">
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-    <!-- Left 6 Cols: Direct Human Copy (Zero AI Slop, Zero Clutter) -->
-    <div class="lg:col-span-6 space-y-6">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-soft text-primary-deep text-xs font-extrabold">
-        <span class="w-2 h-2 rounded-full bg-primary-bright"></span>
-        <span>{{ total_languages }} Languages &bull; {{ total_lessons }} Hands-On Modules &bull; 6 Flagship Games</span>
+<!-- SECTION 1: ZERO-SIGNUP PLAYABLE 2D/3D HERO (12-Column Stitch V2 + Instant 15-Second Aha Moment!) -->
+<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-14 pb-16">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+    <!-- Left 5 Cols: Unmistakable Value Proposition + 2 Crisp CTAs -->
+    <div class="lg:col-span-5 space-y-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary-soft border border-secondary-bright/40 text-secondary text-xs font-extrabold">
+        <span class="material-symbols-outlined text-[16px]">rocket_launch</span>
+        <span>Interactive 2D &amp; 3D Coding Engine &bull; EN / বাংলা</span>
       </div>
 
-      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink leading-[1.12]">
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink leading-[1.1]">
         Learn to code by commanding real <span class="text-primary">2D &amp; 3D games</span>.
       </h1>
 
-      <p class="text-base sm:text-lg text-ink-muted leading-relaxed max-w-xl">
-        Skip long passive lectures. Every CodeQuest module takes <strong>10–15 minutes</strong>: watch a concise explainer, write real Python, JavaScript, C++, Rust, or SQL in your browser, and prove your logic in interactive 3D and 2D game worlds.
+      <p class="text-base sm:text-lg text-ink-muted leading-relaxed">
+        Write real Python, JavaScript, SQL, C++20, and Rust in your browser to steer Mars rovers, debug visual physics, and build verifiable GitHub proof-of-work — with zero setup.
       </p>
 
-      <div class="flex flex-wrap items-center gap-4 pt-2">
-        <a href="{% url 'catalogue' %}" class="btn-stitch-primary px-7 py-3.5 rounded-full text-base font-extrabold inline-flex items-center gap-2">
-          <span>Explore All Courses</span>
-          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+      <div class="flex flex-wrap items-center gap-3.5 pt-1">
+        <a href="{% url 'game_play' 'rover-3d' %}" class="btn-stitch-primary px-6 py-3.5 min-h-[48px] rounded-full text-sm sm:text-base font-extrabold inline-flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px]">play_arrow</span>
+          <span>Start Free 3D Level</span>
         </a>
-        <a href="{% url 'games_hub' %}" class="btn-stitch-secondary px-6 py-3.5 rounded-full text-base font-bold inline-flex items-center gap-2">
-          <span class="material-symbols-outlined text-[20px] text-primary">stadia_controller</span>
-          <span>Play 6 Coding Games</span>
+        <a href="{% url 'catalogue' %}" class="btn-stitch-secondary px-6 py-3.5 min-h-[48px] rounded-full text-sm sm:text-base font-bold inline-flex items-center gap-2">
+          <span>Browse {{ total_courses }} Tracks</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
         </a>
       </div>
 
-      <p class="text-xs font-semibold text-ink-subtle">
-        No login required to browse courses &amp; try Lesson 1. {% if not user.is_authenticated %}<a href="{% url 'signup_view' %}" class="text-primary underline hover:text-primary-deep">Create a free account</a> anytime to save progress, climb the leaderboard, and earn verified diplomas.{% else %}Signed in as <strong>{{ user.username }}</strong> — your XP and certificates are saving live.{% endif %}
+      <p class="text-xs font-semibold text-ink-subtle leading-relaxed">
+        Zero login wall &mdash; try the live rover right here or preview Module 1 of every course freely.
+        {% if not user.is_authenticated %}<a href="{% url 'signup_view' %}" class="text-primary underline hover:text-primary-deep">Create a free account</a> to save XP &amp; export diplomas.{% else %}Signed in as <strong class="text-ink">{{ user.username }}</strong>.{% endif %}
       </p>
     </div>
 
-    <!-- Right 6 Cols: Interactive Live Try-It Sandbox (Real Backend Polyglot Execution!) -->
-    <div class="lg:col-span-6">
+    <!-- Right 7 Cols: PLAYABLE Split Hero IDE + Live Mars Sector 7G Canvas + Time-Travel Scrubber -->
+    <div class="lg:col-span-7">
       <div class="stitch-card overflow-hidden">
-        <div class="px-5 py-3.5 bg-surface-low border-b border-stroke flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <button type="button" data-hero-lang="python" class="hero-lang-tab px-3 py-1 rounded-full text-xs font-bold bg-primary text-white">Python</button>
-            <button type="button" data-hero-lang="javascript" class="hero-lang-tab px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink">JavaScript</button>
-            <button type="button" data-hero-lang="cpp" class="hero-lang-tab px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink">C++20</button>
-            <button type="button" data-hero-lang="rust" class="hero-lang-tab px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink">Rust</button>
-            <button type="button" data-hero-lang="sql" class="hero-lang-tab px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink">SQL</button>
+        <!-- Window Chrome -->
+        <div class="px-4 sm:px-5 py-3 bg-surface-low border-b border-stroke flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="font-mono text-xs font-bold text-ink ml-1.5">rover_sector7g.py</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-primary-soft text-primary font-mono text-[11px] font-bold">Live Simulation</span>
           </div>
-          <button type="button" id="hero-run-btn" class="btn-stitch-primary px-4 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-            <span>Run Code</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="hero-rover-reset" class="px-3 py-1.5 rounded-full bg-surface-card border border-stroke text-xs font-bold text-ink-muted hover:text-ink transition-colors">Reset</button>
+            <button type="button" id="hero-rover-run" class="btn-stitch-primary px-4 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+              <span>Run Simulation</span>
+            </button>
+          </div>
         </div>
 
-        <div class="bg-[#0f172a] p-4">
-          <label for="hero-editor" class="sr-only">Interactive code editor</label>
-          <textarea id="hero-editor" rows="7" spellcheck="false" class="w-full bg-transparent text-[#f8fafc] font-mono text-sm leading-relaxed focus:outline-none resize-none"># Try editing and running real Python right here
-for step in range(1, 4):
-    print(f"Rover moved to tile ({step}, 1)")
-print("Beacon unlocked! Ready for Module 1.")</textarea>
-        </div>
+        <!-- Split Workspace: Real Python Editor + Live Interactive Rover Canvas -->
+        <div class="grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-6 bg-[#0b1220] p-4 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col justify-between">
+            <div>
+              <label for="hero-rover-editor" class="sr-only">Playable Mars Rover Python editor</label>
+              <textarea id="hero-rover-editor" rows="9" spellcheck="false" class="w-full bg-transparent text-[#f8fafc] font-mono text-[13px] leading-relaxed focus:outline-none resize-none"># Mission 01: Collect Crystal [2,2] &amp; Reach Beacon [4,2]
+for step in range(2):
+    rover.scan()
+    rover.move_east()
+rover.collect()
+rover.move_south()
+for step in range(2):
+    rover.scan()
+    rover.move_east()
+rover.move_north()</textarea>
+            </div>
+            <div class="pt-2.5 mt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span id="hero-rover-status">Edit code &amp; click Run Simulation</span>
+              <span class="text-emerald-400">0-Signup</span>
+            </div>
+          </div>
 
-        <div class="px-5 py-3.5 bg-[#090f1d] border-t border-slate-800 flex items-start justify-between gap-3">
-          <pre id="hero-output" class="font-mono text-xs text-[#6ffbbe] whitespace-pre-wrap leading-relaxed">Click "Run Code" to execute in the hardened polyglot sandbox.</pre>
-          <span id="hero-ms" class="font-mono text-[11px] text-slate-400 shrink-0">Ready</span>
+          <div class="md:col-span-6 p-4 bg-surface-card flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between gap-2 text-xs font-bold">
+              <span class="px-2.5 py-0.5 rounded-full bg-tertiary-soft text-tertiary font-mono whitespace-nowrap shrink-0">Mars Sector 7G</span>
+              <span id="hero-rover-telemetry" class="font-mono text-[11px] text-ink-muted truncate">POS (0, 2) &bull; READY</span>
+            </div>
+
+            <!-- Interactive Live Rover Canvas -->
+            <div class="relative rounded-xl overflow-hidden border border-stroke bg-surface-low">
+              <canvas id="hero-rover-canvas" width="380" height="220" class="w-full h-[185px] sm:h-[205px] block"></canvas>
+            </div>
+
+            <!-- Time-Travel Step Scrubber -->
+            <div class="flex items-center gap-2.5 text-[11px] font-mono text-ink-muted">
+              <span class="shrink-0 font-bold text-ink">Step</span>
+              <input id="hero-rover-scrubber" type="range" min="0" max="0" value="0" aria-label="Time-travel execution scrubber" class="w-full accent-emerald-500 cursor-pointer" />
+              <span id="hero-rover-step-label" class="shrink-0 font-bold text-primary">0/0</span>
+            </div>
+
+            <!-- 3 Live AST & Mission Verification Checks + Share Button -->
+            <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="hero-check-loop" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-low border border-stroke text-ink-muted text-[11px] font-bold [&[data-passed=true]]:bg-primary-soft [&[data-passed=true]]:text-primary [&[data-passed=true]]:border-primary-bright/50"><span data-check-icon class="material-symbols-outlined text-[14px]">radio_button_unchecked</span><span data-check-text>AST Loop</span></span>
+                <span id="hero-check-hazard" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-low border border-stroke text-ink-muted text-[11px] font-bold [&[data-passed=true]]:bg-primary-soft [&[data-passed=true]]:text-primary [&[data-passed=true]]:border-primary-bright/50"><span data-check-icon class="material-symbols-outlined text-[14px]">radio_button_unchecked</span><span data-check-text>0 Collisions</span></span>
+                <span id="hero-check-beacon" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-low border border-stroke text-ink-muted text-[11px] font-bold [&[data-passed=true]]:bg-primary-soft [&[data-passed=true]]:text-primary [&[data-passed=true]]:border-primary-bright/50"><span data-check-icon class="material-symbols-outlined text-[14px]">radio_button_unchecked</span><span data-check-text>Beacon</span></span>
+              </div>
+              <button type="button" id="hero-rover-share" class="px-2.5 py-1 rounded-full bg-primary-soft text-primary text-[11px] font-extrabold hover:underline inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px]">share</span> Share Card
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- SECTION 2: SHORT PLATFORM EXPLAINER VIDEO (Kokoro-82M + Blender 3D PBR + GTX 1060 NVENC) -->
-<section class="bg-white border-y-2 border-stroke py-16">
+<!-- SECTION 2: 34-SECOND PLATFORM TOUR VIDEO -->
+<section class="bg-surface-card border-y-2 border-stroke py-16">
   <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-7">
-        <div class="rounded-2xl overflow-hidden border-2 border-stroke shadow-md bg-[#0b1424] aspect-video">
-          <video controls preload="metadata" poster="{% static 'img/videos/01_platform_overview.jpg' %}" class="w-full h-full object-cover">
-            <source src="{% static 'videos/01_platform_overview.mp4' %}" type="video/mp4" />
-            Your browser does not support HTML5 video playback.
-          </video>
+    <div class="stitch-card p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-tertiary-soft text-tertiary text-xs font-extrabold uppercase tracking-wide">34-Second Platform Tour</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink mt-1.5">See CodeQuest in 34 seconds</h2>
+          <p class="text-sm text-ink-muted mt-1">Watch how browser-native WebAssembly and real 3D physics turn 10–15 minute modules into muscle memory.</p>
         </div>
+        <span class="px-3.5 py-1.5 rounded-full bg-surface-low border border-stroke font-mono text-xs font-bold text-ink shrink-0 self-start">0:34 &bull; HD 720p</span>
       </div>
 
-      <div class="lg:col-span-5 space-y-5">
-        <span class="inline-block px-3 py-1 rounded-full bg-tertiary-soft text-tertiary text-xs font-extrabold uppercase tracking-wide">34-Second Platform Tour</span>
-        <h2 class="text-3xl font-extrabold tracking-tight text-ink">How a 10-minute module builds real fluency</h2>
-        <ol class="space-y-4 text-sm text-ink-muted">
-          <li class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-primary-soft text-primary font-extrabold flex items-center justify-center shrink-0">1</span>
-            <div><strong class="text-ink">Watch &amp; Read Briefly:</strong> One short narrated video and clear concept notes under 150 words.</div>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-secondary-soft text-secondary font-extrabold flex items-center justify-center shrink-0">2</span>
-            <div><strong class="text-ink">Write Real Code:</strong> Test solutions immediately across 10 languages with instant automated checks.</div>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="w-7 h-7 rounded-full bg-tertiary-soft text-tertiary font-extrabold flex items-center justify-center shrink-0">3</span>
-            <div><strong class="text-ink">Play &amp; Lock It In:</strong> Apply the exact same syntax inside 3D rovers, drones, circuits, SQL mysteries, or velocity typing.</div>
-          </li>
-        </ol>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7">
+          <div class="rounded-2xl overflow-hidden border-2 border-stroke bg-[#0b1424] aspect-video">
+            <video controls preload="metadata" poster="{% static 'img/videos/01_platform_overview.jpg' %}" class="w-full h-full object-cover">
+              <source src="{% static 'videos/01_platform_overview.mp4' %}" type="video/mp4" />
+              Your browser does not support HTML5 video playback.
+            </video>
+          </div>
+        </div>
+        <div class="lg:col-span-5 space-y-4">
+          <div class="p-4 rounded-2xl bg-surface-low border border-stroke flex items-start gap-3">
+            <span class="w-8 h-8 rounded-full bg-primary-soft text-primary font-extrabold flex items-center justify-center shrink-0">1</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-ink">Read Concise Bilingual Notes (EN / বাংলা)</h3>
+              <p class="text-xs text-ink-muted mt-0.5 leading-relaxed">Switch between international English and clear Bengali mental models while writing 100% real English syntax.</p>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-surface-low border border-stroke flex items-start gap-3">
+            <span class="w-8 h-8 rounded-full bg-secondary-soft text-secondary font-extrabold flex items-center justify-center shrink-0">2</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-ink">Run Real Code Directly in Browser</h3>
+              <p class="text-xs text-ink-muted mt-0.5 leading-relaxed">Python (Pyodide WASM), SQL (sql.js), JavaScript (Web Worker), HTML/CSS + live GCC/Rust/JDK cloud compilers.</p>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-surface-low border border-stroke flex items-start gap-3">
+            <span class="w-8 h-8 rounded-full bg-tertiary-soft text-tertiary font-extrabold flex items-center justify-center shrink-0">3</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-ink">Command 3D/2D Arenas &amp; Export Proof</h3>
+              <p class="text-xs text-ink-muted mt-0.5 leading-relaxed">Beat 36 handcrafted levels, debug with our Socratic coach, export GitHub portfolio proof &amp; 300-DPI diplomas.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- SECTION 3: 6 CURATED FLAGSHIP 2D & 3D GAMES (Zero Bloat, 36 Handcrafted Levels) -->
-<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
-  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+<!-- SECTION 3: 4 CLEAN CORE PILLARS -->
+<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
+  <div class="space-y-1.5">
+    <span class="text-xs font-extrabold uppercase tracking-widest text-primary">Core Architecture</span>
+    <h2 class="text-3xl font-extrabold tracking-tight text-ink">Built for Mastery, Not Passive Watching</h2>
+    <p class="text-sm text-ink-muted max-w-2xl">Every component is designed around active problem-solving, visual feedback, and zero environment setup friction.</p>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <article class="stitch-card p-6 space-y-3">
+      <div class="w-11 h-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-[24px]">stadia_controller</span>
+      </div>
+      <h3 class="text-base font-extrabold text-ink">6 Curated 2D &amp; 3D Arenas</h3>
+      <p class="text-sm text-ink-muted leading-relaxed">Command PBR 3D rovers, autonomous drones, tower turrets, CSS bridges, and SQL crime dossiers across {{ total_flagship_levels }} levels.</p>
+    </article>
+
+    <article class="stitch-card p-6 space-y-3">
+      <div class="w-11 h-11 rounded-2xl bg-secondary-soft text-secondary flex items-center justify-center">
+        <span class="material-symbols-outlined text-[24px]">translate</span>
+      </div>
+      <h3 class="text-base font-extrabold text-ink">10–15 Min EN / বাংলা Modules</h3>
+      <p class="text-sm text-ink-muted leading-relaxed">Deep, structured lessons with 1-click Bangla conceptual guides, Memory Hook cards, and Socratic debugging hints.</p>
+    </article>
+
+    <article class="stitch-card p-6 space-y-3">
+      <div class="w-11 h-11 rounded-2xl bg-tertiary-soft text-tertiary flex items-center justify-center">
+        <span class="material-symbols-outlined text-[24px]">memory</span>
+      </div>
+      <h3 class="text-base font-extrabold text-ink">Browser WASM + Real Compilers</h3>
+      <p class="text-sm text-ink-muted leading-relaxed">Instant zero-latency Python, JS, HTML/CSS &amp; SQL in your browser plus real GCC 14, Rust 1.85 &amp; JDK 17 cloud compilation.</p>
+    </article>
+
+    <article class="stitch-card p-6 space-y-3">
+      <div class="w-11 h-11 rounded-2xl bg-primary-soft text-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-[24px]">workspace_premium</span>
+      </div>
+      <h3 class="text-base font-extrabold text-ink">GitHub Proof &amp; 300-DPI Diplomas</h3>
+      <p class="text-sm text-ink-muted leading-relaxed">Export verifiable GitHub portfolio summaries, shareable mission replay cards, and SHA-256 signed print diplomas.</p>
+    </article>
+  </div>
+</section>
+
+<!-- SECTION 4: HONEST 3-COLUMN COMPARISON MATRIX (Zero Fabricated Numbers!) -->
+<section class="bg-surface-card border-y-2 border-stroke py-16">
+  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div class="text-center max-w-2xl mx-auto space-y-2">
+      <h2 class="text-3xl font-extrabold tracking-tight text-ink">Why Active Game-Coding Beats 40-Hour Video Lectures</h2>
+      <p class="text-sm text-ink-muted">How hands-on visual simulation compares to traditional tutorials and drag-and-drop block toys.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="stitch-card p-6 space-y-4">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-ink-subtle">Traditional MOOCs</span>
+        <h3 class="text-xl font-extrabold text-ink">Passive Video Courses</h3>
+        <div class="p-4 rounded-2xl bg-surface-low border border-stroke">
+          <p class="text-2xl font-extrabold text-ink">3% – 15%</p>
+          <p class="text-xs text-ink-muted mt-0.5">Published MOOC completion range (edX/Coursera research)</p>
+        </div>
+        <ul class="space-y-2.5 text-sm text-ink-muted">
+          <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">✕</span> Hours of passive watching without typing code</li>
+          <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">✕</span> No instant state visualization when bugs happen</li>
+          <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">✕</span> Local compiler setup stalls beginners on Day 1</li>
+        </ul>
+      </div>
+
+      <div class="stitch-card p-6 space-y-4">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-ink-subtle">Gamified Toys</span>
+        <h3 class="text-xl font-extrabold text-ink">Drag-and-Drop Block Coding</h3>
+        <div class="p-4 rounded-2xl bg-surface-low border border-stroke">
+          <p class="text-2xl font-extrabold text-ink">No Real Syntax</p>
+          <p class="text-xs text-ink-muted mt-0.5">Puzzle blocks or fake 1-line helper buttons</p>
+        </div>
+        <ul class="space-y-2.5 text-sm text-ink-muted">
+          <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">✕</span> Does not transfer to real VS Code / GitHub repos</li>
+          <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">✕</span> Zero memory, pointer, SQL JOIN, or AST depth</li>
+          <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">✕</span> Feels gimmicky for CSE &amp; adult learners</li>
+        </ul>
+      </div>
+
+      <div class="stitch-card p-6 space-y-4 border-primary-bright ring-2 ring-primary-bright/20">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-primary-soft text-primary text-xs font-extrabold">Active Engineering</span>
+        <h3 class="text-xl font-extrabold text-ink">CodeQuest Interactive LMS</h3>
+        <div class="p-4 rounded-2xl bg-primary-soft border border-primary-bright/40">
+          <p class="text-2xl font-extrabold text-primary-deep">100% Real Code</p>
+          <p class="text-xs text-primary-deep/80 mt-0.5">WASM browser execution + live GCC/Rust/JDK sandboxes</p>
+        </div>
+        <ul class="space-y-2.5 text-sm text-ink">
+          <li class="flex items-start gap-2"><span class="text-primary font-bold">✓</span> Multi-line Python, JS, CSS &amp; SQL driving real 2D/3D arenas</li>
+          <li class="flex items-start gap-2"><span class="text-primary font-bold">✓</span> Socratic EN/বাংলা hints explain <em>why</em> logic failed</li>
+          <li class="flex items-start gap-2"><span class="text-primary font-bold">✓</span> 10–15 min focused modules + GitHub proof export</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: 6 CURATED FLAGSHIP 2D & 3D GAMES -->
+<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
     <div>
       <span class="text-xs font-extrabold uppercase tracking-widest text-primary">Interactive Game Studios</span>
-      <h2 class="text-3xl font-extrabold tracking-tight text-ink mt-1">6 focused games. {{ total_flagship_levels }} handcrafted levels.</h2>
-      <p class="text-sm text-ink-muted mt-1 max-w-2xl">Instead of overwhelming you with hundreds of shallow stubs, we engineered 6 deep coding studios with smooth 3D PBR models, real physics, and multi-level progression.</p>
+      <h2 class="text-3xl font-extrabold tracking-tight text-ink mt-1">6 Flagship Games &bull; {{ total_flagship_levels }} Handcrafted Levels</h2>
+      <p class="text-sm text-ink-muted mt-1 max-w-2xl">Every course connects directly into one of these 6 deep, zero-bloat interactive arenas.</p>
     </div>
     <a href="{% url 'games_hub' %}" class="text-sm font-extrabold text-primary hover:underline inline-flex items-center gap-1 shrink-0">
       Open Gaming Arena <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
@@ -125,7 +283,7 @@ print("Beacon unlocked! Ready for Module 1.")</textarea>
     <article class="stitch-card stitch-card-hover p-6 flex flex-col justify-between gap-5">
       <div class="space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <span class="px-3 py-1 rounded-full text-xs font-extrabold {% if '3D' in g.category %}bg-tertiary-soft text-tertiary{% elif 'Typing' in g.category %}bg-secondary-soft text-secondary{% else %}bg-primary-soft text-primary{% endif %}">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold {% if '3D' in g.category %}bg-tertiary-soft text-tertiary{% elif 'Reflex' in g.category %}bg-secondary-soft text-secondary{% else %}bg-primary-soft text-primary{% endif %}">
             {{ g.total_levels }} Levels
           </span>
           <span class="font-mono text-xs font-bold text-primary">+{{ g.xp_per_win }} XP</span>
@@ -135,93 +293,43 @@ print("Beacon unlocked! Ready for Module 1.")</textarea>
       </div>
       <div class="pt-4 border-t border-stroke flex items-center justify-between gap-2">
         <span class="text-xs font-semibold text-ink-subtle truncate">{{ g.category }}</span>
-        <a href="{% url 'game_play' g.slug %}" class="btn-stitch-primary px-4 py-2 rounded-full text-xs font-extrabold shrink-0">Play Now</a>
+        <a href="{% url 'game_play' g.slug %}" class="btn-stitch-primary px-4 py-2 rounded-full text-xs font-extrabold shrink-0">Launch</a>
       </div>
     </article>
     {% endfor %}
   </div>
 </section>
 
-<!-- SECTION 4: STRUCTURED COURSE TRACKS (Public Syllabus Preview) -->
-<section class="bg-white border-t-2 border-stroke py-16">
-  <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-      <div>
-        <span class="text-xs font-extrabold uppercase tracking-widest text-primary">Curriculum Overview</span>
-        <h2 class="text-3xl font-extrabold tracking-tight text-ink mt-1">{{ total_courses }} structured engineering tracks</h2>
-        <p class="text-sm text-ink-muted mt-1">Inspect any syllabus freely before signing in. Every track includes video explainers, runnable labs, and a verified diploma.</p>
-      </div>
-      <a href="{% url 'catalogue' %}" class="btn-stitch-secondary px-5 py-2.5 rounded-full text-sm font-bold shrink-0">Browse Full Catalog</a>
+<!-- SECTION 6: 10 PRODUCTION LANGUAGES STRIP -->
+<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+  <div class="stitch-card p-6 sm:p-8 text-center space-y-5">
+    <div class="space-y-1">
+      <h2 class="text-lg sm:text-xl font-extrabold text-ink">4 Browser-Native WASM Core Tracks + 6 Live Cloud-Compiled Systems Languages</h2>
+      <p class="text-xs sm:text-sm text-ink-muted">Click any language to launch its live in-browser sandbox immediately.</p>
     </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {% for c in featured_courses|slice:":6" %}
-      <article class="stitch-card stitch-card-hover p-6 flex flex-col justify-between gap-4">
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="px-3 py-1 rounded-full bg-surface-low text-ink text-xs font-extrabold">{{ c.language.name }}</span>
-            <span class="text-xs font-bold text-ink-subtle">{{ c.num_lessons }} modules &bull; 10–15m each</span>
-          </div>
-          <h3 class="text-lg font-extrabold text-ink">{{ c.title }}</h3>
-          <p class="text-sm text-ink-muted line-clamp-2">{{ c.description }}</p>
-        </div>
-        <div class="pt-4 border-t border-stroke flex items-center justify-between">
-          <span class="font-mono text-xs font-bold text-primary">+{{ c.xp_reward }} XP</span>
-          <a href="{% url 'course_detail' c.slug %}" class="text-sm font-extrabold text-primary hover:underline inline-flex items-center gap-1">
-            View Syllabus <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-          </a>
-        </div>
-      </article>
-      {% endfor %}
+    <div class="flex flex-wrap items-center justify-center gap-2.5">
+      <a href="{% url 'playground' %}?lang=python" class="px-4 py-2 rounded-full bg-primary-soft border border-primary-bright/40 text-primary-deep text-xs font-extrabold hover:scale-105 transition-transform">Python 3 (WASM)</a>
+      <a href="{% url 'playground' %}?lang=javascript" class="px-4 py-2 rounded-full bg-primary-soft border border-primary-bright/40 text-primary-deep text-xs font-extrabold hover:scale-105 transition-transform">JavaScript (Worker)</a>
+      <a href="{% url 'playground' %}?lang=html" class="px-4 py-2 rounded-full bg-primary-soft border border-primary-bright/40 text-primary-deep text-xs font-extrabold hover:scale-105 transition-transform">HTML5 &amp; CSS3 (Live)</a>
+      <a href="{% url 'playground' %}?lang=sql" class="px-4 py-2 rounded-full bg-primary-soft border border-primary-bright/40 text-primary-deep text-xs font-extrabold hover:scale-105 transition-transform">SQL (sql.js)</a>
+      <a href="{% url 'playground' %}?lang=c" class="px-4 py-2 rounded-full bg-surface-low border border-stroke text-ink text-xs font-bold hover:border-primary transition-colors">C (GCC 14)</a>
+      <a href="{% url 'playground' %}?lang=cpp" class="px-4 py-2 rounded-full bg-surface-low border border-stroke text-ink text-xs font-bold hover:border-primary transition-colors">C++20 (G++ 14)</a>
+      <a href="{% url 'playground' %}?lang=rust" class="px-4 py-2 rounded-full bg-surface-low border border-stroke text-ink text-xs font-bold hover:border-primary transition-colors">Rust 1.85</a>
+      <a href="{% url 'playground' %}?lang=java" class="px-4 py-2 rounded-full bg-surface-low border border-stroke text-ink text-xs font-bold hover:border-primary transition-colors">Java 17</a>
+      <a href="{% url 'playground' %}?lang=php" class="px-4 py-2 rounded-full bg-surface-low border border-stroke text-ink text-xs font-bold hover:border-primary transition-colors">PHP 8.3</a>
+      <a href="{% url 'playground' %}?lang=bash" class="px-4 py-2 rounded-full bg-surface-low border border-stroke text-ink text-xs font-bold hover:border-primary transition-colors">Bash 5</a>
     </div>
   </div>
 </section>
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/engines/hero_rover_playable.js' %}"></script>
 <script>
-(function () {
-  const SAMPLES = {
-    python: '# Try editing and running real Python right here\nfor step in range(1, 4):\n    print(f"Rover moved to tile ({step}, 1)")\nprint("Beacon unlocked! Ready for Module 1.")',
-    javascript: '// Live JavaScript ES2024 execution\nconst scores = [45, 78, 92];\nconst passed = scores.filter(s => s >= 60);\nconsole.log("Passed modules:", passed.join(", "));',
-    cpp: '#include <iostream>\nusing namespace std;\nint main() {\n    for (int i = 1; i <= 3; i++) {\n        cout << "C++20 Vector Step " << i << endl;\n    }\n    return 0;\n}',
-    rust: 'fn main() {\n    let lang = "Rust 1.78";\n    for i in 1..=3 {\n        println!("{} checkpoint {}", lang, i);\n    }\n}',
-    sql: 'SELECT student_id, name, department, xp\nFROM students\nORDER BY xp DESC\nLIMIT 3;'
-  };
-  let activeLang = "python";
-  const ed = document.getElementById("hero-editor");
-  const out = document.getElementById("hero-output");
-  const msEl = document.getElementById("hero-ms");
-
-  document.querySelectorAll(".hero-lang-tab").forEach(btn => {
-    btn.addEventListener("click", () => {
-      activeLang = btn.getAttribute("data-hero-lang");
-      document.querySelectorAll(".hero-lang-tab").forEach(b => {
-        b.className = "hero-lang-tab px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink";
-      });
-      btn.className = "hero-lang-tab px-3 py-1 rounded-full text-xs font-bold bg-primary text-white";
-      if (ed) ed.value = SAMPLES[activeLang] || "";
-    });
-  });
-
-  const runBtn = document.getElementById("hero-run-btn");
-  if (runBtn) {
-    runBtn.addEventListener("click", () => {
-      if (out) out.textContent = "Running in hardened sandbox...";
-      fetch("/api/terminal/execute/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
-        body: JSON.stringify({ language: activeLang, code: ed ? ed.value : "" })
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (out) out.textContent = res.stdout || "Done.";
-        if (msEl) msEl.textContent = (res.execution_time_ms || 4) + " ms";
-        if (res.xp_total) window.CQ.updateHeaderStats(res.xp_total, res.streak);
-      })
-      .catch(() => { if (out) out.textContent = "Execution failed. Please retry."; });
-    });
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.CodeQuestHeroRover && typeof window.CodeQuestHeroRover.init === "function") {
+    window.CodeQuestHeroRover.init();
   }
-})();
+});
 </script>
 {% endblock %}

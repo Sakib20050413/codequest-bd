@@ -35,8 +35,16 @@
       </button>
       <button type="button" onclick="window.print()" class="btn-stitch-secondary px-4 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
         <span class="material-symbols-outlined text-[17px]">print</span>
-        <span>Print / Save PDF</span>
+        <span>Save PDF</span>
       </button>
+      <button type="button" id="copy-verify-url" class="btn-stitch-secondary px-4 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[17px]">content_copy</span>
+        <span>Copy URL</span>
+      </button>
+      <a href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name={{ cert.track_title|urlencode }}&organizationName=CodeQuest+Interactive+LMS&certId={{ cert.credential_id|urlencode }}&certUrl={{ verify_full_url|urlencode }}" target="_blank" rel="noopener" class="btn-stitch-secondary px-4 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[17px] text-tertiary">share</span>
+        <span>Add to LinkedIn</span>
+      </a>
     </div>
   </div>
 
@@ -96,5 +104,13 @@ document.getElementById("dl-hd-png").addEventListener("click", function () {
   });
   window.CQ.toast("300-DPI PNG Downloaded", "Saved crisp 2400x1700 px diploma.", "download");
 });
+const copyVerifyBtn = document.getElementById("copy-verify-url");
+if (copyVerifyBtn) {
+  copyVerifyBtn.addEventListener("click", function () {
+    navigator.clipboard.writeText("{{ verify_full_url|escapejs }}").then(function () {
+      window.CQ.toast("Verification URL Copied", "Share directly on LinkedIn or your CV.", "content_copy");
+    });
+  });
+}
 </script>
 {% endblock %}

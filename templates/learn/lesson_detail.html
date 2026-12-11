@@ -4,19 +4,19 @@
 {% block title %}{{ lesson.title }} — {{ course.title }} — CodeQuest LMS{% endblock %}
 
 {% block content %}
-<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-6">
-  <!-- Clean Top Lesson Bar -->
-  <div class="stitch-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3 min-w-0">
+<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-5">
+  <!-- Clean Top Module Header -->
+  <div class="stitch-card px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
       <a href="{% url 'course_detail' course.slug %}" class="px-3 py-1.5 rounded-full bg-surface-low hover:bg-primary-soft text-xs font-bold text-ink inline-flex items-center gap-1 shrink-0">
         <span class="material-symbols-outlined text-[16px]">arrow_back</span> {{ course.language.name }}
       </a>
-      <h1 class="text-base sm:text-lg font-extrabold text-ink truncate">Module {{ lesson.order }}: {{ lesson.title }}</h1>
-      <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-secondary-soft text-[#78350f] font-mono text-xs font-extrabold shrink-0">+{{ lesson.xp }} XP</span>
+      <h1 class="text-sm sm:text-lg font-extrabold text-ink truncate">Module {{ lesson.order }}: {{ lesson.title }}</h1>
+      <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-secondary-soft text-secondary font-mono text-xs font-extrabold shrink-0">+{{ lesson.xp }} XP</span>
     </div>
 
     <div class="flex items-center gap-2">
-      <select aria-label="Jump to module" onchange="if(this.value) window.location.href=this.value" class="px-3 py-1.5 rounded-full bg-surface border border-stroke text-xs font-bold text-ink max-w-[190px]">
+      <select aria-label="Jump to module" onchange="if(this.value) window.location.href=this.value" class="px-3 py-1.5 rounded-full bg-surface-low border border-stroke text-xs font-bold text-ink max-w-[180px]">
         {% for l in all_lessons %}
         <option value="{% url 'lesson_detail' course.slug l.slug %}" {% if l.id == lesson.id %}selected{% endif %}>#{{ l.order }} {{ l.title }}</option>
         {% endfor %}
@@ -38,7 +38,7 @@
     </div>
     <h2 class="text-2xl font-extrabold text-ink">Sign in to continue Module {{ lesson.order }}</h2>
     <p class="text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
-      You can explore every course syllabus and Module 1 freely. Create a free account or sign in to unlock all {{ all_lessons|length }} modules in <strong>{{ course.title }}</strong>, save your XP, and earn your official diploma.
+      You can explore every syllabus and Module 1 freely. Create a free account or sign in to unlock all {{ all_lessons|length }} modules in <strong>{{ course.title }}</strong>, save your XP, and earn verified credentials.
     </p>
     <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
       <a href="{% url 'login_view' %}?next={{ request.path }}" class="btn-stitch-primary px-7 py-3 rounded-full text-sm font-extrabold">Sign In to Continue</a>
@@ -46,93 +46,151 @@
     </div>
   </div>
   {% else %}
-  <!-- Clean 2-Column 12-Rule Study & Live Code Workspace (Zero Clutter) -->
+
+  <!-- MOBILE 3-TAB SEGMENTED SWITCHER (< 1024px) -->
+  <div class="lg:hidden grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-surface-low border-2 border-stroke" role="tablist" aria-label="Lesson workspace tabs">
+    <button type="button" data-mob-tab="notes" class="mob-tab py-2.5 rounded-xl text-xs font-extrabold bg-surface-card text-primary shadow-sm min-h-[44px]">Concept &amp; Tips</button>
+    <button type="button" data-mob-tab="code" class="mob-tab py-2.5 rounded-xl text-xs font-bold text-ink-muted min-h-[44px]">Code IDE</button>
+    <button type="button" data-mob-tab="judge" class="mob-tab py-2.5 rounded-xl text-xs font-bold text-ink-muted min-h-[44px]">Tests &amp; Coach</button>
+  </div>
+
+  <!-- 12-COLUMN SPLIT WORKSPACE (Left 5: Bilingual Concept + Tips | Right 7: WASM/Cloud IDE + 3-Check Judge + Socratic Coach) -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- Left 5 Cols: Course Material (Video + Concept Notes + Task + Hint) -->
-    <div class="lg:col-span-5 space-y-5">
-      <!-- Short Explainer Video -->
-      <div class="stitch-card overflow-hidden">
-        <div class="aspect-video bg-[#0b1424]">
-          <video controls preload="metadata" poster="{{ course.video_poster|default:'/static/img/videos/02_python_loops_rover.jpg' }}" class="w-full h-full object-cover">
-            <source src="{{ lesson.video_url|default:course.video_url|default:'/static/videos/02_python_loops_rover.mp4' }}" type="video/mp4" />
-          </video>
-        </div>
-        <div class="px-4 py-2.5 bg-surface-low flex items-center justify-between text-xs font-bold text-ink-muted">
-          <span>Module Video Explainer</span>
-          <span>10–15 min self-paced</span>
-        </div>
-      </div>
-
-      <!-- Concise Study Notes & Mission Task -->
-      <div class="stitch-card p-6 space-y-4">
-        <div>
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-primary">Core Concept</span>
-          <div class="mt-2 text-sm text-ink-muted leading-relaxed whitespace-pre-line">{{ lesson.body_md }}</div>
+    <!-- Left 5 Cols: Deep Bilingual Concept + Memory Hook + Mission Task -->
+    <div id="pane-notes" class="lg:col-span-5 space-y-5">
+      <!-- Deep Concept Card with 1-Click EN / বাংলা Toggle -->
+      <div class="stitch-card p-6 space-y-5">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-stroke">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-primary">10–15 Min Active Module</span>
+            <h2 class="text-lg font-extrabold text-ink mt-0.5">{{ lesson.title }}</h2>
+          </div>
+          <!-- EN / বাংলা Bilingual Concept Switcher -->
+          <div class="inline-flex items-center p-1 rounded-full bg-surface-low border border-stroke shrink-0" role="group" aria-label="Concept language toggle">
+            <button type="button" id="lang-btn-en" class="px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white transition-colors">EN</button>
+            <button type="button" id="lang-btn-bn" class="px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink font-bn transition-colors">বাংলা</button>
+          </div>
         </div>
 
-        <div class="p-4 rounded-xl bg-primary-soft/50 border border-primary-bright/40 space-y-1.5">
-          <p class="text-xs font-extrabold uppercase tracking-wider text-primary-deep">Hands-On Task</p>
-          <p class="text-sm font-semibold text-ink leading-relaxed">{{ lesson.task_prompt }}</p>
+        <textarea id="raw-lesson-body" class="hidden">{{ lesson.body_md }}</textarea>
+        <div id="lesson-body-rendered" class="text-sm text-ink-muted leading-relaxed space-y-3 whitespace-pre-line"></div>
+
+        <!-- Hands-On Mission Task -->
+        <div class="p-4 rounded-2xl bg-primary-soft/60 border-2 border-primary-bright/40 space-y-1.5">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-primary-deep flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">flag</span>
+            <span>Mission Objective</span>
+          </p>
+          <p class="text-sm font-bold text-ink leading-relaxed">{{ lesson.task_prompt }}</p>
         </div>
 
+        <!-- Amber Tips & Tricks / Memory Hook Box -->
         {% if lesson.tips_tricks %}
-        <div class="p-4 rounded-xl bg-secondary-soft/60 border border-secondary-bright/40">
-          <p class="text-xs font-extrabold text-[#78350f] mb-1">Pro Tip</p>
-          <p class="text-xs text-[#78350f] leading-relaxed">{{ lesson.tips_tricks }}</p>
+        <div class="p-4 rounded-2xl bg-secondary-soft border-2 border-secondary-bright/50 space-y-1.5">
+          <p class="text-xs font-extrabold text-secondary flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">lightbulb</span>
+            <span>Tips &amp; Tricks &mdash; Memory Hook</span>
+          </p>
+          <p class="text-xs sm:text-sm text-ink leading-relaxed">{{ lesson.tips_tricks }}</p>
         </div>
         {% endif %}
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stroke">
-          <button type="button" id="lesson-hint-btn" class="text-xs font-extrabold text-tertiary hover:underline inline-flex items-center gap-1">
-            <span class="material-symbols-outlined text-[16px]">lightbulb</span> Show Hint
+        <!-- Progressive Hints + Linked 2D/3D Game -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stroke">
+          <button type="button" id="lesson-hint-btn" class="px-3.5 py-2 rounded-full bg-surface-low border border-stroke text-xs font-extrabold text-tertiary hover:border-tertiary inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">psychology</span>
+            <span id="lesson-hint-label">Progressive Hint (1/3)</span>
           </button>
           {% if linked_game %}
-          <a href="{% url 'game_play' linked_game.slug %}" class="text-xs font-extrabold text-primary hover:underline inline-flex items-center gap-1">
-            <span class="material-symbols-outlined text-[16px]">stadia_controller</span> Play {{ linked_game.title }}
+          <a href="{% url 'game_play' linked_game.slug %}" class="px-3.5 py-2 rounded-full bg-primary-soft text-primary-deep text-xs font-extrabold hover:underline inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">stadia_controller</span>
+            <span>Play {{ linked_game.title }}</span>
           </a>
           {% endif %}
         </div>
-        <p id="lesson-hint-box" class="hidden text-xs font-mono bg-surface-low p-3 rounded-xl text-ink"></p>
+        <div id="lesson-hint-box" class="hidden p-3.5 rounded-xl bg-tertiary-soft border border-tertiary/30 text-xs font-medium text-ink leading-relaxed"></div>
       </div>
+
+      <!-- Collapsible Track Video Explainer -->
+      <details class="stitch-card overflow-hidden group">
+        <summary class="px-5 py-3.5 bg-surface-low cursor-pointer flex items-center justify-between text-xs font-extrabold text-ink select-none">
+          <span class="inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-primary">smart_display</span>
+            <span>Watch Track Concept Video ({{ course.video_duration_label|default:"0:32" }})</span>
+          </span>
+          <span class="material-symbols-outlined text-[18px] text-ink-subtle group-open:rotate-180 transition-transform">expand_more</span>
+        </summary>
+        <div class="aspect-video bg-[#0b1424]">
+          <video controls preload="metadata" poster="{{ course.video_poster|default:'/static/img/videos/02_python_loops_rover.jpg' }}" class="w-full h-full object-cover">
+            <source src="{{ course.video_url|default:'/static/videos/02_python_loops_rover.mp4' }}" type="video/mp4" />
+          </video>
+        </div>
+      </details>
     </div>
 
-    <!-- Right 7 Cols: Interactive Code Editor & Live Verification Terminal -->
-    <div class="lg:col-span-7 space-y-5">
+    <!-- Right 7 Cols: Interactive WASM/Cloud IDE + Quick Syntax Bar + 3-Check Judge + Socratic Coach -->
+    <div id="pane-code" class="lg:col-span-7 space-y-5 hidden lg:block">
       <div class="stitch-card overflow-hidden">
-        <div class="px-5 py-3 bg-surface-low border-b border-stroke flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-primary-bright"></span>
-            <span class="font-mono text-xs font-bold text-ink">{{ course.language.name }} Sandbox</span>
+        <div class="px-4 sm:px-5 py-3 bg-surface-low border-b border-stroke flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary-bright shrink-0"></span>
+            <span class="font-mono text-xs font-extrabold text-ink truncate">{{ course.language.name }}</span>
+            <span id="lesson-engine-badge" class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary font-mono text-[11px] font-bold">Ready</span>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" id="lesson-reset-btn" class="px-3 py-1.5 rounded-full bg-white border border-stroke text-xs font-bold text-ink-muted hover:text-ink">Reset</button>
+            <button type="button" id="lesson-reset-btn" class="px-3 py-1.5 rounded-full bg-surface-card border border-stroke text-xs font-bold text-ink-muted hover:text-ink">Reset</button>
             <button type="button" id="lesson-run-btn" class="btn-stitch-primary px-5 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[16px]">play_arrow</span>
-              <span>Run &amp; Check</span>
+              <span>Run &amp; Verify</span>
             </button>
           </div>
         </div>
 
-        <div class="bg-[#0f172a] p-4">
+        <!-- Quick Syntax Snippet Insert Bar -->
+        <div id="quick-syntax-bar" class="px-4 py-2 bg-surface-card border-b border-stroke flex items-center gap-2 overflow-x-auto">
+          <span class="text-[11px] font-bold text-ink-subtle shrink-0">Insert:</span>
+        </div>
+
+        <div class="bg-[#0b1220] p-4">
           <label for="lesson-code-editor" class="sr-only">Lesson code editor</label>
           <textarea id="lesson-code-editor" rows="13" spellcheck="false" class="w-full bg-transparent text-[#f8fafc] font-mono text-sm leading-relaxed focus:outline-none resize-y">{{ lesson.starter_code }}</textarea>
         </div>
 
-        <div class="px-5 py-4 bg-[#090f1d] border-t border-slate-800 space-y-2">
+        <div class="px-5 py-4 bg-[#070b14] border-t border-slate-800 space-y-2.5">
           <div class="flex items-center justify-between text-xs font-mono">
-            <span class="text-slate-400">OUTPUT &amp; VERIFICATION</span>
+            <span class="text-slate-400">CONSOLE OUTPUT</span>
             <span id="lesson-status-pill" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">Ready</span>
           </div>
-          <pre id="lesson-output" class="font-mono text-xs text-[#6ffbbe] whitespace-pre-wrap min-h-[72px]">Write your solution above and click "Run &amp; Check" (or press Ctrl+Enter).</pre>
+          <pre id="lesson-output" class="font-mono text-xs text-[#6ffbbe] whitespace-pre-wrap min-h-[76px]">Write your solution above and click "Run &amp; Verify" (or press Ctrl+Enter).</pre>
         </div>
       </div>
 
       {% if course.language.slug in "html,css" %}
       <div class="stitch-card overflow-hidden">
-        <div class="px-5 py-2.5 bg-surface-low border-b border-stroke text-xs font-bold text-ink">Live HTML / CSS Preview</div>
+        <div class="px-5 py-2.5 bg-surface-low border-b border-stroke text-xs font-extrabold text-ink">Live HTML5 / CSS3 Preview</div>
         <iframe id="lesson-preview-frame" title="Live HTML Preview" sandbox="allow-scripts" class="w-full h-56 bg-white"></iframe>
       </div>
       {% endif %}
+
+      <!-- 3-Check Automated Judge & Socratic Debugging Coach -->
+      <div id="pane-judge-inner" class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        <div class="md:col-span-7 stitch-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-ink">Automated 3-Check Judge</h3>
+            <span id="judge-summary" class="font-mono text-xs font-bold text-ink-subtle">0 / 3 passed</span>
+          </div>
+          <ul id="judge-checklist" class="space-y-2 text-xs font-semibold text-ink-muted"></ul>
+        </div>
+
+        <div class="md:col-span-5 stitch-card p-5 space-y-2.5 border-tertiary/40">
+          <div class="flex items-center gap-2 text-tertiary">
+            <span class="material-symbols-outlined text-[18px]">psychology_alt</span>
+            <h3 class="text-sm font-extrabold text-ink">Socratic Debug Coach</h3>
+          </div>
+          <p id="socratic-en" class="text-xs text-ink-muted leading-relaxed">Run your code to get real-time logic diagnostics — never spoilers, always clear reasoning.</p>
+          <p id="socratic-bn" class="text-xs text-primary font-bn leading-relaxed"></p>
+        </div>
+      </div>
     </div>
   </div>
   {% endif %}
@@ -140,75 +198,226 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/engines/wasm_runtime.js' %}"></script>
 <script>
 (function () {
-  const ed = document.getElementById("lesson-code-editor");
-  const out = document.getElementById("lesson-output");
-  const pill = document.getElementById("lesson-status-pill");
-  const runBtn = document.getElementById("lesson-run-btn");
-  const resetBtn = document.getElementById("lesson-reset-btn");
-  const hintBtn = document.getElementById("lesson-hint-btn");
-  const hintBox = document.getElementById("lesson-hint-box");
-  const iframe = document.getElementById("lesson-preview-frame");
-  const starter = ed ? ed.value : "";
-  const hints = {{ hints_json_str|safe }};
+  // 1. Bilingual Concept Renderer (splits on <!-- BN_GUIDE -->)
+  const rawEl = document.getElementById("raw-lesson-body");
+  const renderEl = document.getElementById("lesson-body-rendered");
+  const btnEn = document.getElementById("lang-btn-en");
+  const btnBn = document.getElementById("lang-btn-bn");
+  const rawBody = rawEl ? rawEl.value : "";
+  const parts = rawBody.split("<!-- BN_GUIDE -->");
+  const enText = (parts[0] || rawBody).trim();
+  const bnText = (parts[1] || "এই মডিউলের মূল কনসেপ্ট বুঝতে উপরের ইংরেজি কোড উদাহরণটি দেখে নিজে রান করে পরীক্ষা করো।").trim();
 
-  function updateIframe() {
-    if (iframe && ed) {
-      iframe.srcdoc = ed.value;
+  function formatCleanMarkdown(md) {
+    let safe = (md || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    safe = safe.replace(/```[\w]*\n([\s\S]*?)```/g, '<pre class="p-3.5 rounded-xl bg-[#0b1220] text-[#6ffbbe] font-mono text-xs overflow-x-auto my-2">$1</pre>');
+    safe = safe.replace(/^###\s+(.+)$/gm, '<h3 class="text-sm font-extrabold text-ink pt-1">$1</h3>');
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-extrabold text-ink">$1</strong>');
+    safe = safe.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-surface-low border border-stroke font-mono text-xs text-primary font-bold">$1</code>');
+    return safe;
+  }
+
+  function renderNotes(lang) {
+    if (!renderEl) return;
+    renderEl.innerHTML = formatCleanMarkdown(lang === "bn" ? bnText : enText);
+    renderEl.classList.toggle("font-bn", lang === "bn");
+    if (btnEn && btnBn) {
+      btnEn.className = lang === "en" ? "px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white transition-colors" : "px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink transition-colors";
+      btnBn.className = lang === "bn" ? "px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white font-bn transition-colors" : "px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink font-bn transition-colors";
     }
   }
-  updateIframe();
+  renderNotes("en");
+  if (btnEn) btnEn.addEventListener("click", () => renderNotes("en"));
+  if (btnBn) btnBn.addEventListener("click", () => renderNotes("bn"));
 
+  // 2. Mobile 3-Tab Switcher
+  const paneNotes = document.getElementById("pane-notes");
+  const paneCode = document.getElementById("pane-code");
+  document.querySelectorAll(".mob-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const tab = btn.getAttribute("data-mob-tab");
+      document.querySelectorAll(".mob-tab").forEach(b => {
+        b.className = "mob-tab py-2.5 rounded-xl text-xs font-bold text-ink-muted min-h-[44px]";
+      });
+      btn.className = "mob-tab py-2.5 rounded-xl text-xs font-extrabold bg-surface-card text-primary shadow-sm min-h-[44px]";
+      if (tab === "notes") {
+        paneNotes.classList.remove("hidden");
+        paneCode.classList.add("hidden");
+      } else {
+        paneNotes.classList.add("hidden");
+        paneCode.classList.remove("hidden");
+        if (tab === "judge") {
+          const jEl = document.getElementById("pane-judge-inner");
+          if (jEl) jEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    });
+  });
+
+  // 3. Quick Syntax Snippet Insert Bar
+  const langSlug = "{{ course.language.slug|escapejs }}";
+  const SNIPPETS = {
+    python: ["for i in range(5):", "if x > 0:", "def solve(n):", "print(f\"{val}\")"],
+    javascript: ["for (let i = 0; i < 5; i++) {}", "const fn = (x) => x;", "console.log()", ".filter(x => x)"],
+    sql: ["SELECT * FROM students", "WHERE xp > 2000", "ORDER BY xp DESC", "INNER JOIN"],
+    html: ["<section>", "<h1>Heading</h1>", "<button>Click</button>", "<nav></nav>"],
+    css: ["display: flex;", "justify-content: center;", "display: grid;", "gap: 16px;"],
+    "c-lang": ["for (int i = 0; i < 5; i++) {}", "printf(\"%d\\n\", x);", "int *ptr = &x;"],
+    cpp: ["for (int i = 0; i < 5; i++) {}", "std::cout << x << \"\\n\";", "std::vector<int> v;"],
+    rust: ["for i in 1..=5 {}", "let mut x = 0;", "println!(\"{}\", x);"],
+    java: ["for (int i = 0; i < 5; i++) {}", "System.out.println();"],
+    php: ["<?php", "echo $val . \"\\n\";", "foreach ($arr as $x) {}"],
+    bash: ["for i in 1 2 3; do", "echo \"$i\"", "done"]
+  };
+  const ed = document.getElementById("lesson-code-editor");
+  const bar = document.getElementById("quick-syntax-bar");
+  if (bar && ed) {
+    (SNIPPETS[langSlug] || SNIPPETS.python).forEach(snip => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "px-2.5 py-1 rounded-full bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary shrink-0";
+      b.textContent = snip;
+      b.addEventListener("click", () => {
+        const s = ed.selectionStart || ed.value.length;
+        ed.value = ed.value.slice(0, s) + snip + ed.value.slice(ed.selectionEnd || s);
+        ed.focus();
+      });
+      bar.appendChild(b);
+    });
+  }
+
+  // 4. Progressive 3-Level Hint Ladder
+  const hints = {{ hints_json_str|safe }};
+  const tests = {{ tests_json_str|safe }};
+  let hintIdx = 0;
+  const hintBtn = document.getElementById("lesson-hint-btn");
+  const hintLabel = document.getElementById("lesson-hint-label");
+  const hintBox = document.getElementById("lesson-hint-box");
   if (hintBtn && hintBox) {
     hintBtn.addEventListener("click", () => {
       hintBox.classList.remove("hidden");
-      hintBox.textContent = hints && hints.length ? hints[0] : "Review the Core Concept notes above and verify your syntax punctuation.";
+      const list = Array.isArray(hints) && hints.length ? hints : ["Break the problem into input, logic, and output.", "Check indentation, quotes, and variable names.", "Review the code walkthrough in the Concept panel."];
+      hintBox.textContent = "Hint " + (hintIdx + 1) + "/" + list.length + ": " + list[hintIdx % list.length];
+      hintIdx = (hintIdx + 1) % list.length;
+      if (hintLabel) hintLabel.textContent = "Next Hint (" + (hintIdx + 1) + "/" + list.length + ")";
     });
   }
+
+  // 5. Render Initial 3-Check Judge List
+  const judgeList = document.getElementById("judge-checklist");
+  const judgeSummary = document.getElementById("judge-summary");
+  function renderChecks(results) {
+    if (!judgeList) return;
+    const rows = results && results.length ? results : (Array.isArray(tests) && tests.length ? tests.map(t => ({ desc: t.desc || "Check", passed: null })) : [
+      { desc: "Syntax & Runtime Execution Clean", passed: null },
+      { desc: "Required Logic / Structure Present", passed: null },
+      { desc: "Expected Output Verified", passed: null }
+    ]);
+    let passCount = 0;
+    judgeList.innerHTML = rows.map(r => {
+      if (r.passed) passCount++;
+      const badge = r.passed === true ? '<span class="text-primary font-extrabold">✓</span>' : (r.passed === false ? '<span class="text-rose-500 font-extrabold">✕</span>' : '<span class="text-ink-subtle">○</span>');
+      return '<li class="p-2.5 rounded-xl bg-surface-low border border-stroke flex items-center gap-2">' + badge + '<span class="text-ink">' + r.desc + '</span></li>';
+    }).join("");
+    if (judgeSummary) judgeSummary.textContent = passCount + " / " + rows.length + " passed";
+  }
+  renderChecks(null);
+
+  // 6. Execute via Browser-Native WASM (Python/JS/HTML/CSS/SQL) or Real Cloud Compilers (C/C++/Rust/Java/PHP/Bash)
+  const out = document.getElementById("lesson-output");
+  const pill = document.getElementById("lesson-status-pill");
+  const engBadge = document.getElementById("lesson-engine-badge");
+  const runBtn = document.getElementById("lesson-run-btn");
+  const resetBtn = document.getElementById("lesson-reset-btn");
+  const iframe = document.getElementById("lesson-preview-frame");
+  const socEn = document.getElementById("socratic-en");
+  const socBn = document.getElementById("socratic-bn");
+  const starter = ed ? ed.value : "";
+
+  if (iframe && ed) iframe.srcdoc = ed.value;
 
   if (resetBtn && ed) {
     resetBtn.addEventListener("click", () => {
       ed.value = starter;
-      updateIframe();
+      if (iframe) iframe.srcdoc = starter;
       if (out) out.textContent = "Workspace reset to starter code.";
+      renderChecks(null);
     });
   }
 
-  function runCheck() {
+  async function runAndVerify() {
     if (!ed) return;
-    updateIframe();
-    if (out) out.textContent = "Running code & checking assertions...";
-    if (pill) { pill.textContent = "Running"; pill.className = "px-2.5 py-0.5 rounded-full bg-amber-900/60 text-amber-300 font-bold"; }
+    if (pill) { pill.textContent = "Running..."; pill.className = "px-2.5 py-0.5 rounded-full bg-amber-900/60 text-amber-300 font-bold"; }
+    if (out) out.textContent = "Executing in sandbox...";
 
+    let res;
+    try {
+      if (window.CodeQuestWasm && typeof window.CodeQuestWasm.execute === "function") {
+        res = await window.CodeQuestWasm.execute(langSlug, ed.value, {
+          iframeEl: iframe,
+          csrfToken: window.CQ.csrfToken(),
+          onStatus: (msg) => { if (engBadge) engBadge.textContent = msg; }
+        });
+      } else {
+        const r = await fetch("/api/terminal/execute/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
+          body: JSON.stringify({ language: langSlug, code: ed.value })
+        });
+        res = await r.json();
+      }
+    } catch (err) {
+      res = { ok: false, stdout: String(err), engine: "Runtime Error" };
+    }
+
+    if (out) out.textContent = res.stdout || "(No output)";
+    if (engBadge && res.engine) engBadge.textContent = res.engine;
+
+    const testResults = (window.CodeQuestWasm && typeof window.CodeQuestWasm.runTests === "function")
+      ? window.CodeQuestWasm.runTests(ed.value, res.stdout || "", tests, res.ok)
+      : [{ desc: "Runtime executed cleanly", passed: !!res.ok }];
+    renderChecks(testResults);
+    const allPassed = !!res.ok && testResults.every(t => t.passed);
+
+    if (pill) {
+      pill.textContent = allPassed ? "PASSED (" + (res.execution_time_ms || 5) + "ms)" : "NEEDS FIX";
+      pill.className = allPassed
+        ? "px-2.5 py-0.5 rounded-full bg-emerald-900/70 text-emerald-300 font-bold"
+        : "px-2.5 py-0.5 rounded-full bg-rose-900/70 text-rose-300 font-bold";
+    }
+
+    // Fetch Socratic Debug Coach hint if needed or show success
+    fetch("/api/socratic-hint/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
+      body: JSON.stringify({ language: langSlug, code: ed.value, stdout: res.stdout || "", ok: allPassed })
+    }).then(r => r.json()).then(h => {
+      if (socEn && h.en) socEn.textContent = h.en;
+      if (socBn && h.bn) socBn.textContent = h.bn;
+    }).catch(() => {});
+
+    // Persist XP & Lesson Progress to Django DB
     fetch("{% url 'api_check_lesson' lesson.id %}", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
-      body: JSON.stringify({ code: ed.value, passed: true })
-    })
-    .then(r => r.json())
-    .then(res => {
-      if (out) out.textContent = res.stdout || (res.passed ? "All lesson checks passed!" : "Check failed — fix syntax and retry.");
-      if (res.passed) {
-        if (pill) { pill.textContent = "PASSED ✓"; pill.className = "px-2.5 py-0.5 rounded-full bg-emerald-900/70 text-[#6ffbbe] font-bold"; }
-        if (res.requires_login_to_save) {
-          window.CQ.toast("Module Preview Passed!", "Sign in to save +" + {{ lesson.xp }} + " XP and unlock Module 2.", "login");
+      body: JSON.stringify({ code: ed.value, passed: allPassed })
+    }).then(r => r.json()).then(saveRes => {
+      if (allPassed) {
+        if (saveRes.requires_login_to_save) {
+          window.CQ.toast("Module Verified!", "Sign in free to bank +" + {{ lesson.xp }} + " XP and unlock Module 2+.", "check_circle");
         } else {
-          window.CQ.updateHeaderStats(res.total_xp, res.streak);
-          window.CQ.toast("Module Complete! +" + (res.xp_awarded || {{ lesson.xp }}) + " XP", "Progress saved to your account.", "task_alt");
+          window.CQ.updateHeaderStats(saveRes.total_xp, saveRes.streak);
+          window.CQ.toast("Module Complete! +" + (saveRes.xp_awarded || {{ lesson.xp }}) + " XP", "All checks passed and progress saved.", "emoji_events");
         }
-      } else {
-        if (pill) { pill.textContent = "ERROR"; pill.className = "px-2.5 py-0.5 rounded-full bg-red-900/70 text-red-200 font-bold"; }
       }
-    });
+    }).catch(() => {});
   }
 
-  if (runBtn) runBtn.addEventListener("click", runCheck);
-  if (ed) {
-    ed.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runCheck(); }
-    });
-  }
+  if (runBtn) runBtn.addEventListener("click", runAndVerify);
+  if (ed) ed.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runAndVerify(); } });
 })();
 </script>
 {% endblock %}

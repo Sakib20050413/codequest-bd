@@ -38,6 +38,9 @@ urlpatterns = [
     path("api/micro-task/check/", views.api_check_micro_task, name="api_check_micro_task"),
     path("api/profile/daily-goal/", views.api_update_daily_goal, name="api_update_daily_goal"),
     path("api/terminal/execute/", views.api_terminal_execute, name="api_terminal_execute"),
+    path("api/socratic-hint/", views.api_socratic_hint, name="api_socratic_hint"),
+    path("api/theme/", views.api_set_theme, name="api_set_theme"),
+    path("api/portfolio-export/", views.api_portfolio_export, name="api_portfolio_export"),
     path("api/platform/state/", views.api_platform_state, name="api_platform_state"),
     path("api/leaderboard/", views.api_leaderboard, name="api_leaderboard"),
 

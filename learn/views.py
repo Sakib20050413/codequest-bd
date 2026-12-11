@@ -1,3 +1,4 @@
+from datetime import timedelta
 import hashlib
 import json
 import os
@@ -13,15 +14,63 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_GET
 
 from .models import (
     Badge, Certificate, Contest, ContestSubmission, Course, Feedback,
     Game, Language, Lesson, MicroTask, UserProfile, UserProgress
 )
-from .polyglot_engine import run_polyglot_code
+from .polyglot_engine import diagnose_socratic_hint, run_polyglot_code
 from .quests_data import PRACTICE_QUESTS
 from .tasks_data import CODING_TASKS
+
+CORE_WASM_COURSE_SLUGS = (
+    "python-core",
+    "javascript-core",
+    "html-core",
+    "css-core",
+    "sql-core",
+)
+CORE_WASM_LANG_SLUGS = ("python", "javascript", "html", "css", "sql")
+SANDBOX_COURSE_SLUGS = (
+    "c-lang-core",
+    "cpp-core",
+    "rust-core",
+    "java-core",
+    "php-core",
+    "bash-core",
+)
+
+FLAGSHIP_GAME_TITLES = {
+    "rover-3d": "Mars Rover 3D Pathfinder",
+    "drone-flight-3d": "Autonomous Drone 3D Skyway",
+    "circuit-defense-2d": "Signal Tower Defense 2D",
+    "flexbox-bridge-2d": "Flexbox & Grid Bridge Architect",
+    "sql-detective": "SQL Crime Scene Detective",
+    "codetype-velocity": "CodeType Velocity Arena",
+}
+
+
+def _resolve_flagship_game_for_course(course, flagship_title_map=None):
+    """Map every course/language strictly to one of the 6 real Flagship Games."""
+    title_map = flagship_title_map or FLAGSHIP_GAME_TITLES
+    lang_slug = (course.language.slug if course.language_id else "").lower()
+    course_slug = (course.slug or "").lower()
+
+    if lang_slug in ("html", "css") or course_slug in ("html-core", "css-core"):
+        g_slug = "flexbox-bridge-2d"
+    elif lang_slug in ("sql", "mysql", "postgresql", "mongodb") or course_slug in ("sql-core", "mysql-core", "mongodb-core"):
+        g_slug = "sql-detective"
+    elif lang_slug in ("javascript", "react", "java") or course_slug in ("javascript-core", "react-core", "java-core"):
+        g_slug = "circuit-defense-2d"
+    elif lang_slug in ("c", "c-lang", "cpp", "rust") or course_slug in ("c-lang-core", "cpp-core", "rust-core"):
+        g_slug = "drone-flight-3d"
+    elif lang_slug in ("php", "bash") or course_slug in ("php-core", "bash-core"):
+        g_slug = "codetype-velocity"
+    else:
+        g_slug = "rover-3d"
+
+    return g_slug, title_map.get(g_slug) or FLAGSHIP_GAME_TITLES[g_slug]
 
 LEGACY_GAME_REDIRECTS = {
     "cyber-grid-rover": "rover-3d",
@@ -55,11 +104,14 @@ def custom_admin_404(request):
 @ensure_csrf_cookie
 def landing(request):
     """Public open overview — zero login wall. Clear value prop, 10 languages, 6 flagship games & explainer video."""
-    courses = list(
+    all_courses = list(
         Course.objects.select_related("language")
         .annotate(num_lessons=Count("lessons"))
-        .order_by("order")[:10]
+        .order_by("order")
     )
+    courses = all_courses[:10]
+    core_courses = [c for c in all_courses if c.slug in CORE_WASM_COURSE_SLUGS]
+    sandbox_courses = [c for c in all_courses if c.slug in SANDBOX_COURSE_SLUGS]
     flagship_games = list(Game.objects.filter(is_flagship=True).order_by("order")[:6])
     total_courses = Course.objects.count()
     total_lessons = Lesson.objects.count()
@@ -70,6 +122,8 @@ def landing(request):
         "learn/landing.html",
         {
             "featured_courses": courses,
+            "core_courses": core_courses,
+            "sandbox_courses": sandbox_courses,
             "flagship_games": flagship_games,
             "total_courses": total_courses,
             "total_lessons": total_lessons,
@@ -103,6 +157,7 @@ def catalogue(request):
             active_course = last_prog.lesson.course
             continue_lesson = last_prog.lesson
 
+    flagship_title_map = dict(Game.objects.filter(is_flagship=True).values_list("slug", "title"))
     courses = []
     for lang in languages:
         for c in lang.courses.all():
@@ -113,8 +168,12 @@ def catalogue(request):
             c.user_total = total_l
             c.user_pct = int(round((done_l / total_l) * 100)) if total_l else 0
             c.first_lesson = les_list[0] if les_list else None
-            # Categorize cleanly for filters
             slug = lang.slug.lower()
+            c.is_wasm_core = (slug in CORE_WASM_LANG_SLUGS) or (c.slug in CORE_WASM_COURSE_SLUGS)
+            g_slug, g_title = _resolve_flagship_game_for_course(c, flagship_title_map)
+            c.linked_game_slug = g_slug
+            c.linked_game_title = g_title
+            # Categorize cleanly for filters
             if slug in ("html", "css", "javascript", "react"):
                 c.filter_cat = "frontend"
             elif slug in ("sql", "mysql", "postgresql", "mongodb"):
@@ -483,6 +542,52 @@ def _get_paginated_leaderboard(batch_filter="", page_num=1):
     return result
 
 
+CURATED_MICRO_DRILLS = [
+    {
+        "id": "drill-py-loop",
+        "title": "Array Sum & Even Filter",
+        "language": "python",
+        "task_type": "Core Syntax",
+        "xp_reward": 30,
+        "instructions": "Sum all even integers in `nums = [4, 7, 12, 9, 16]` and print the total.",
+        "starter_code": "nums = [4, 7, 12, 9, 16]\nprint(sum(x for x in nums if x % 2 == 0))",
+        "test_cases": [
+            {"label": "Normal", "desc": "Handles mixed odd/even list -> 32"},
+            {"label": "Edge", "desc": "Returns 0 when no even numbers exist"},
+            {"label": "Stress", "desc": "Runs in O(N) time under 2.0s"},
+        ],
+    },
+    {
+        "id": "drill-cpp-fastio",
+        "title": "C++20 Vector Prefix Sum",
+        "language": "cpp",
+        "task_type": "Edge-Case Opt",
+        "xp_reward": 40,
+        "instructions": "Compute cumulative sum of `[3, 5, 2, 8]` using a C++ loop and `std::cout`.",
+        "starter_code": '#include <iostream>\nint main() {\n    int arr[] = {3, 5, 2, 8};\n    int sum = 0;\n    for (int i = 0; i < 4; i++) sum += arr[i];\n    std::cout << sum << std::endl;\n    return 0;\n}',
+        "test_cases": [
+            {"label": "Normal", "desc": "Outputs total sum 18"},
+            {"label": "Edge", "desc": "Handles single-element or zero values"},
+            {"label": "Stress", "desc": "Zero heap allocations (O(1) memory)"},
+        ],
+    },
+    {
+        "id": "drill-sql-audit",
+        "title": "SQL Vault Breach Audit",
+        "language": "sql",
+        "task_type": "Mini Boss",
+        "xp_reward": 50,
+        "instructions": "Query `access_logs` to list `suspect_name` and `room` where `cleared = 0`.",
+        "starter_code": "SELECT suspect_name, room, entry_hour FROM access_logs WHERE cleared = 0 ORDER BY entry_hour;",
+        "test_cases": [
+            {"label": "Normal", "desc": "Filters uncleared entries only"},
+            {"label": "Edge", "desc": "Orders chronologically by entry_hour"},
+            {"label": "Stress", "desc": "Returns structured rows without full scan crash"},
+        ],
+    },
+]
+
+
 @ensure_csrf_cookie
 def contests_view(request):
     """Optimized Indexed & Paginated Global/Batch Leaderboard + Active Coding Challenges."""
@@ -493,6 +598,13 @@ def contests_view(request):
         page_num = 1
 
     lb_data = _get_paginated_leaderboard(batch_filter=batch, page_num=page_num)
+    if page_num == 1:
+        top_three = lb_data["rows"][:3]
+        rest_leaderboard = lb_data["rows"][3:]
+    else:
+        top_three = _get_paginated_leaderboard(batch_filter=batch, page_num=1)["rows"][:3]
+        rest_leaderboard = lb_data["rows"]
+
     batches = list(
         UserProfile.objects.exclude(university_batch="")
         .values_list("university_batch", flat=True)
@@ -501,15 +613,75 @@ def contests_view(request):
     )
     active_contests = list(Contest.objects.filter(is_active=True)[:6])
 
+    db_tasks = list(
+        MicroTask.objects.select_related("lesson__course__language")
+        .order_by("task_number", "id")[:6]
+    )
+    micro_drills = []
+    for mt in db_tasks:
+        lang_slug = (
+            mt.lesson.course.language.slug
+            if mt.lesson_id and mt.lesson.course_id and mt.lesson.course.language_id
+            else "python"
+        )
+        tcs = mt.test_cases_json if isinstance(mt.test_cases_json, list) and len(mt.test_cases_json) >= 3 else [
+            {"label": "Normal", "desc": "Core expected output check"},
+            {"label": "Edge", "desc": "Boundary / empty input validation"},
+            {"label": "Stress", "desc": "Executes cleanly within timeout budget"},
+        ]
+        micro_drills.append({
+            "id": mt.id,
+            "title": mt.title,
+            "language": lang_slug,
+            "task_type": mt.get_task_type_display(),
+            "xp_reward": mt.xp_reward,
+            "instructions": mt.instructions,
+            "starter_code": mt.starter_code,
+            "test_cases": tcs[:3],
+        })
+    for fallback_drill in CURATED_MICRO_DRILLS:
+        if len(micro_drills) >= 3:
+            break
+        micro_drills.append(fallback_drill)
+
+    if request.user.is_authenticated:
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        user_rank = UserProfile.objects.filter(xp__gt=profile.xp).count() + 1
+        solved_count = UserProgress.objects.filter(user=request.user, status="COMPLETED").count()
+        user_rank_info = {
+            "authenticated": True,
+            "rank": user_rank,
+            "display_name": profile.display_name or request.user.get_full_name() or request.user.username,
+            "batch": profile.university_batch or "Open Learner",
+            "xp": profile.xp,
+            "streak": max(1, profile.streak),
+            "solved_count": solved_count,
+        }
+    else:
+        user_rank_info = {
+            "authenticated": False,
+            "rank": "—",
+            "display_name": "Guest Challenger",
+            "batch": "Preview Mode",
+            "xp": 0,
+            "streak": 0,
+            "solved_count": 0,
+        }
+
     return render(
         request,
         "learn/contests.html",
         {
             "leaderboard": lb_data["rows"],
+            "top_three": top_three,
+            "rest_leaderboard": rest_leaderboard,
             "lb_meta": lb_data,
             "batches": batches,
             "selected_batch": batch,
             "active_contests": active_contests,
+            "micro_drills": micro_drills,
+            "micro_drills_json": json.dumps(micro_drills),
+            "user_rank_info": user_rank_info,
         },
     )
 
@@ -707,17 +879,96 @@ def profile_view(request):
     if not request.user.is_authenticated:
         return redirect("/login/?next=/profile/")
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
-    progress_list = list(
-        request.user.progress.select_related("lesson__course__language").filter(status="COMPLETED")[:25]
-    )
+    all_completed_qs = request.user.progress.select_related("lesson__course__language").filter(status="COMPLETED")
+    all_completed_ids = set(all_completed_qs.values_list("lesson_id", flat=True))
+    progress_list = list(all_completed_qs[:25])
     user_certs = list(Certificate.objects.filter(user=request.user).order_by("-issued_at"))
     courses = list(Course.objects.select_related("language").prefetch_related("lessons").order_by("order"))
-    completed_ids = {p.lesson_id for p in progress_list}
     course_progress = []
     for c in courses:
         total_l = c.lessons.count()
-        done_l = sum(1 for l in c.lessons.all() if l.id in completed_ids)
+        done_l = sum(1 for l in c.lessons.all() if l.id in all_completed_ids)
         course_progress.append({"course": c, "done": done_l, "total": total_l, "pct": int(round((done_l / total_l) * 100)) if total_l else 0})
+
+    # Build 30-day activity heatmap from activity_heatmap_json or streak state
+    today = timezone.now().date()
+    heatmap = profile.activity_heatmap_json if isinstance(profile.activity_heatmap_json, dict) else {}
+    streak_len = max(0, min(30, profile.streak or 0))
+    anchor_date = profile.last_active if profile.last_active and profile.last_active <= today else today
+    active_window_start = anchor_date - timedelta(days=max(0, streak_len - 1)) if streak_len else None
+    freeze_day = (active_window_start - timedelta(days=1)) if (active_window_start and profile.freeze_shields > 0) else None
+
+    activity_30d = []
+    for offset in range(29, -1, -1):
+        day_date = today - timedelta(days=offset)
+        d_iso = day_date.isoformat()
+        raw_val = heatmap.get(d_iso)
+        if raw_val == "freeze" or (isinstance(raw_val, dict) and raw_val.get("status") == "freeze"):
+            status = "freeze"
+        elif raw_val:
+            status = "active"
+        elif active_window_start and active_window_start <= day_date <= anchor_date:
+            status = "active"
+        elif freeze_day and day_date == freeze_day:
+            status = "freeze"
+        else:
+            status = "idle"
+        activity_30d.append({"day": day_date.strftime("%b %d"), "date": d_iso, "status": status})
+
+    completed_total = len(all_completed_ids)
+    contest_subs_count = ContestSubmission.objects.filter(user=request.user).count()
+    streak_now = max(1, profile.streak)
+    weekly_quests = [
+        {
+            "id": "wq-lessons",
+            "title": "Complete 3 Interactive Modules",
+            "current": min(3, completed_total),
+            "target": 3,
+            "pct": min(100, int(round((min(3, completed_total) / 3) * 100))),
+            "xp": 150,
+            "done": completed_total >= 3,
+            "action_url": "/courses/",
+        },
+        {
+            "id": "wq-xp",
+            "title": "Earn 500 Total XP",
+            "current": min(500, profile.xp),
+            "target": 500,
+            "pct": min(100, int(round((min(500, profile.xp) / 500) * 100))),
+            "xp": 200,
+            "done": profile.xp >= 500,
+            "action_url": "/playground/",
+        },
+        {
+            "id": "wq-arena",
+            "title": "Hold a 3-Day Streak or Enter Arena",
+            "current": min(3, streak_now + min(1, contest_subs_count)),
+            "target": 3,
+            "pct": min(100, int(round((min(3, streak_now + min(1, contest_subs_count)) / 3) * 100))),
+            "xp": 120,
+            "done": streak_now >= 3 or contest_subs_count >= 1,
+            "action_url": "/games/",
+        },
+    ]
+
+    goal_xp = max(1, profile.daily_goal_xp or 100)
+    today_lessons_xp = sum(
+        p.lesson.xp
+        for p in all_completed_qs.filter(completed_at__date=today)
+    )
+    heatmap_today = heatmap.get(today.isoformat())
+    if isinstance(heatmap_today, (int, float)) and heatmap_today > 0:
+        today_xp = max(today_lessons_xp, int(heatmap_today))
+    elif today_lessons_xp > 0:
+        today_xp = today_lessons_xp
+    elif profile.last_active == today and profile.xp > 0:
+        today_xp = min(goal_xp, max(25, profile.xp % goal_xp or goal_xp))
+    else:
+        today_xp = 0
+    daily_goal_pct = min(100, int(round((today_xp / goal_xp) * 100)))
+    daily_goal_done = int(round((daily_goal_pct / 100.0) * (profile.daily_goal_minutes or 30)))
+    active_days_count = sum(1 for d in activity_30d if d["status"] in ("active", "freeze"))
+    consistency_pct = round((active_days_count / 30.0) * 100, 1)
 
     return render(
         request,
@@ -727,7 +978,12 @@ def profile_view(request):
             "progress_list": progress_list,
             "user_certs": user_certs,
             "course_progress": course_progress,
-            "completed_count": len(completed_ids),
+            "completed_count": completed_total,
+            "activity_30d": activity_30d,
+            "weekly_quests": weekly_quests,
+            "daily_goal_pct": daily_goal_pct,
+            "daily_goal_done": daily_goal_done,
+            "consistency_pct": consistency_pct,
         },
     )
 
@@ -983,7 +1239,138 @@ def api_terminal_execute(request):
     result["xp_total"] = xp_total
     result["streak"] = streak
     result["authenticated"] = request.user.is_authenticated
+    result["socratic_hint"] = diagnose_socratic_hint(
+        lang, code or cli_command, result.get("stdout", ""), bool(result.get("ok", False))
+    )
     return JsonResponse(result)
+
+
+@require_POST
+def api_set_theme(request):
+    """Persist dark/light UI theme preference to UserProfile (and session for guests)."""
+    try:
+        data = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        data = request.POST or {}
+
+    theme = (data.get("theme") or "dark").strip().lower()
+    if theme not in ("dark", "light"):
+        theme = "dark"
+
+    request.session["theme_pref"] = theme
+    if request.user.is_authenticated:
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        profile.theme_pref = theme
+        profile.save(update_fields=["theme_pref"])
+
+    return JsonResponse({"ok": True, "theme": theme})
+
+
+@require_POST
+def api_socratic_hint(request):
+    """Return bilingual (EN/BN) Socratic debugging guidance without leaking final answers."""
+    try:
+        data = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        data = {}
+
+    language = data.get("language", "python")
+    code = data.get("code", "")
+    stdout = data.get("stdout", "")
+    ok = bool(data.get("ok", False))
+    hint = diagnose_socratic_hint(language, code, stdout, ok)
+    return JsonResponse({"ok": True, "hint": hint, **hint})
+
+
+@require_GET
+def api_portfolio_export(request):
+    """Generate a ready-to-paste GitHub Profile README.md proof-of-work summary."""
+    flagship_games = list(Game.objects.filter(is_flagship=True).order_by("order")[:6])
+    games_lines = [
+        f"- **{g.title}** (`{g.slug}` — {g.total_levels} levels, {g.category})"
+        for g in flagship_games
+    ] or ["- **Mars Rover 3D Pathfinder** (`rover-3d` — 6 levels)"]
+
+    cert_items = []
+    track_lines = []
+
+    if request.user.is_authenticated:
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        display_name = profile.display_name or request.user.get_full_name() or request.user.username
+        batch = profile.university_batch or "Open Learner"
+        xp = profile.xp
+        streak = max(1, profile.streak)
+        completed_ids = set(
+            UserProgress.objects.filter(user=request.user, status="COMPLETED").values_list("lesson_id", flat=True)
+        )
+        completed_lessons_count = len(completed_ids)
+        for c in Course.objects.select_related("language").prefetch_related("lessons").order_by("order"):
+            total_l = c.lessons.count()
+            done_l = sum(1 for l in c.lessons.all() if l.id in completed_ids)
+            if done_l > 0:
+                pct = int(round((done_l / total_l) * 100)) if total_l else 0
+                track_lines.append(f"- **{c.title}** (`{c.slug}`): {done_l}/{total_l} modules ({pct}%)")
+        if not track_lines:
+            track_lines.append("- Active in CodeQuest BD Core Engineering Tracks (0 modules completed yet)")
+
+        for cert in Certificate.objects.filter(user=request.user).order_by("-issued_at"):
+            v_url = request.build_absolute_uri(f"/verify/{cert.credential_id}/")
+            cert_items.append({
+                "credential_id": cert.credential_id,
+                "track_title": cert.track_title,
+                "verify_url": v_url,
+            })
+    else:
+        display_name = "CodeQuest Learner (Demo Preview)"
+        batch = "BAIUST CSE • Demo Batch"
+        xp = 1450
+        streak = 9
+        completed_lessons_count = 14
+        track_lines = [
+            "- **Python 3 Algorithmic Core** (`python-core`): 8/8 modules (100%)",
+            "- **SQL Relational Queries & Data Engineering** (`sql-core`): 6/6 modules (100%)",
+        ]
+        demo_verify = request.build_absolute_uri("/verify/CQ-2026-PYTH-0001/")
+        cert_items = [{
+            "credential_id": "CQ-2026-PYTH-0001",
+            "track_title": "Python 3 Algorithmic Core",
+            "verify_url": demo_verify,
+        }]
+
+    cert_lines = [
+        f"- [{c['track_title']} — `{c['credential_id']}`]({c['verify_url']})"
+        for c in cert_items
+    ] or ["- No verified credentials issued yet — complete a track to mint yours at `/certificates/`"]
+
+    md_lines = [
+        f"### CodeQuest BD Engineering Portfolio — {display_name}",
+        f"**Batch / Cohort:** {batch} | **Total XP:** {xp} XP | **Active Streak:** {streak} day(s) | **Completed Modules:** {completed_lessons_count}",
+        "",
+        "#### Completed & Active Tracks",
+        *track_lines,
+        "",
+        "#### Flagship Interactive Coding Arenas",
+        *games_lines,
+        "",
+        "#### Verified Credentials",
+        *cert_lines,
+    ]
+    markdown_text = "\n".join(md_lines)
+
+    return JsonResponse({
+        "ok": True,
+        "authenticated": request.user.is_authenticated,
+        "markdown": markdown_text,
+        "stats": {
+            "display_name": display_name,
+            "batch": batch,
+            "xp": xp,
+            "streak": streak,
+            "completed_lessons": completed_lessons_count,
+            "certificates_count": len(cert_items),
+        },
+        "certificates": cert_items,
+    })
 
 
 def api_platform_state(request):

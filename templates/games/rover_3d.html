@@ -4,10 +4,10 @@
 {% block title %}{{ game.title }} — 3D WebGL Studio — CodeQuest LMS{% endblock %}
 
 {% block content %}
-<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-6">
+<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-5">
   <!-- Clean Top Game Studio Header -->
-  <div class="stitch-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3 min-w-0">
+  <div class="stitch-card px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
       <a href="{% url 'games_hub' %}" class="px-3 py-1.5 rounded-full bg-surface-low hover:bg-primary-soft text-xs font-bold text-ink inline-flex items-center gap-1 shrink-0">
         <span class="material-symbols-outlined text-[16px]">arrow_back</span> All 6 Games
       </a>
@@ -16,10 +16,10 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <select id="g3d-level-select" aria-label="Select game level" class="px-3 py-1.5 rounded-full bg-surface border border-stroke text-xs font-bold text-ink"></select>
-      <button type="button" id="g3d-speed" class="px-3 py-1.5 rounded-full bg-surface-low text-xs font-bold text-ink">1x Speed</button>
-      <button type="button" id="g3d-mute" class="px-3 py-1.5 rounded-full bg-surface-low text-xs font-bold text-ink">Sound On</button>
-      <select aria-label="Switch game studio" onchange="if(this.value) window.location.href=this.value" class="px-3 py-1.5 rounded-full bg-white border border-stroke text-xs font-bold text-primary">
+      <select id="g3d-level-select" aria-label="Select game level" class="px-3 py-1.5 rounded-full bg-surface-low border border-stroke text-xs font-bold text-ink"></select>
+      <button type="button" id="g3d-speed" class="px-3 py-1.5 rounded-full bg-surface-low border border-stroke text-xs font-bold text-ink">1x Speed</button>
+      <button type="button" id="g3d-mute" class="px-3 py-1.5 rounded-full bg-surface-low border border-stroke text-xs font-bold text-ink">Sound On</button>
+      <select aria-label="Switch game studio" onchange="if(this.value) window.location.href=this.value" class="px-3 py-1.5 rounded-full bg-surface-card border border-stroke text-xs font-bold text-primary">
         {% for g in all_games %}
         <option value="{% url 'game_play' g.slug %}" {% if g.slug == game.slug %}selected{% endif %}>{{ g.title }}</option>
         {% endfor %}
@@ -27,54 +27,114 @@
     </div>
   </div>
 
-  <!-- 12-Column Split: 3D PBR WebGL Viewport (7 Cols) + Code Command Editor (5 Cols) -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <div class="lg:col-span-7 space-y-4">
-      <div class="stitch-card overflow-hidden">
-        <div class="px-5 py-3 bg-surface-low border-b border-stroke flex items-center justify-between">
-          <div>
-            <h2 id="g3d-level-title" class="text-sm font-extrabold text-ink">Level 1</h2>
-            <p id="g3d-objective" class="text-xs text-ink-muted"></p>
-          </div>
-          <span class="px-2.5 py-1 rounded-full bg-primary-soft text-primary-deep font-mono text-xs font-extrabold">+{{ game.xp_per_win }} XP</span>
+  <!-- MOBILE 3-TAB SEGMENTED SWITCHER -->
+  <div class="lg:hidden grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-surface-low border-2 border-stroke" role="tablist">
+    <button type="button" data-g3d-tab="brief" class="g3d-mob-tab py-2.5 rounded-xl text-xs font-bold text-ink-muted min-h-[44px]">Concept &amp; Tips</button>
+    <button type="button" data-g3d-tab="arena" class="g3d-mob-tab py-2.5 rounded-xl text-xs font-extrabold bg-surface-card text-primary shadow-sm min-h-[44px]">3D Arena</button>
+    <button type="button" data-g3d-tab="ide" class="g3d-mob-tab py-2.5 rounded-xl text-xs font-bold text-ink-muted min-h-[44px]">Code IDE</button>
+  </div>
+
+  <!-- STITCH V2 3-ZONE SPLIT-PANE 3D CODING STUDIO (Left 3: Concept + Tips & Tricks + Objectives | Center 4: Full-Syntax IDE + Quick Insert | Right 5: Live 3D PBR Arena + AST Judge) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Zone 1: Distilled Concept + Amber Memory Hook + Mission Objectives + Docs/Hint/Lives -->
+    <div id="g3d-pane-brief" class="lg:col-span-3 stitch-card p-5 space-y-4 hidden lg:block">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-primary">Distilled Concept</span>
+        <h2 id="g3d-level-title" class="text-base font-extrabold text-ink mt-1">Level 1</h2>
+        <p id="g3d-objective" class="text-xs text-ink-muted leading-relaxed mt-1"></p>
+      </div>
+
+      <!-- Highlighted Amber Tips & Tricks / Memory Hook Box -->
+      <div class="p-3.5 rounded-2xl bg-secondary-soft border-2 border-secondary-bright/50 space-y-1">
+        <p class="text-xs font-extrabold text-secondary flex items-center gap-1">
+          <span class="material-symbols-outlined text-[15px]">lightbulb</span>
+          <span>Tips &amp; Tricks — Critical Order of Ops</span>
+        </p>
+        <p class="text-xs text-ink leading-relaxed">
+          {% if game.engine_type == "drone_3d" %}
+          Adjust altitude (<code class="font-mono font-bold">drone.ascend()</code>) <strong>before</strong> moving forward through elevated skyway rings!
+          {% else %}
+          Verify heading with <code class="font-mono font-bold">turn_right()</code> / <code class="font-mono font-bold">turn_left()</code> <strong>before</strong> calling <code class="font-mono font-bold">rover.forward()</code> so you avoid crater hazards!
+          {% endif %}
+        </p>
+      </div>
+
+      <!-- Mission Objectives Checklist -->
+      <div class="space-y-2">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-ink">Mission Objectives</p>
+        <ul class="space-y-1.5 text-xs text-ink-muted">
+          <li id="g3d-obj-1" class="flex items-center gap-2"><span class="text-primary font-bold">○</span> Write multi-step real commands</li>
+          <li id="g3d-obj-2" class="flex items-center gap-2"><span class="text-primary font-bold">○</span> Zero hazard or boundary collisions</li>
+          <li id="g3d-obj-3" class="flex items-center gap-2"><span class="text-primary font-bold">○</span> Reach target beacon (+{{ game.xp_per_win }} XP)</li>
+        </ul>
+      </div>
+
+      <!-- Docs / Hint / 3 Shield Lives Row -->
+      <div class="pt-3 border-t border-stroke flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <a href="{% url 'course_detail' 'python-core' %}" class="px-2.5 py-1.5 rounded-full bg-surface-low border border-stroke text-xs font-bold text-ink hover:border-primary">Docs</a>
+          <button type="button" id="g3d-hint" class="px-2.5 py-1.5 rounded-full bg-tertiary-soft text-tertiary text-xs font-extrabold">Hint</button>
         </div>
-        <div id="g3d-mount" class="w-full h-[380px] sm:h-[440px] bg-[#0d1b2a]"></div>
-        <div class="px-5 py-2.5 bg-white border-t border-stroke flex items-center justify-between text-xs text-ink-subtle">
-          <span>Drag to orbit camera &bull; Scroll to zoom &bull; Blender PBR 3D Models</span>
-          <button type="button" id="g3d-next" class="font-extrabold text-primary hover:underline">Next Level →</button>
-        </div>
+        <span class="px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-500 text-xs font-extrabold" title="3 Shield Lives">♥♥♥</span>
       </div>
     </div>
 
-    <div class="lg:col-span-5 space-y-4">
-      <div class="stitch-card overflow-hidden">
-        <div class="px-5 py-3 bg-surface-low border-b border-stroke flex items-center justify-between">
-          <span class="font-mono text-xs font-bold text-ink">Command Script (Python / JS / C++ / Rust)</span>
-          <div class="flex items-center gap-2">
-            <button type="button" id="g3d-hint" class="text-xs font-bold text-tertiary hover:underline">Hint</button>
-            <button type="button" id="g3d-reset" class="px-3 py-1 rounded-full bg-white border border-stroke text-xs font-bold text-ink-muted">Reset</button>
-          </div>
-        </div>
-        <div class="bg-[#0f172a] p-4">
-          <label for="g3d-editor" class="sr-only">Game command editor</label>
-          <textarea id="g3d-editor" rows="11" spellcheck="false" class="w-full bg-transparent text-[#f8fafc] font-mono text-sm leading-relaxed focus:outline-none resize-none"></textarea>
-        </div>
-        <div class="px-5 py-3 bg-[#090f1d] border-t border-slate-800 space-y-3">
-          <pre id="g3d-output" class="font-mono text-xs text-[#6ffbbe] whitespace-pre-wrap min-h-[48px]">Loading 3D PBR assets...</pre>
-          <button type="button" id="g3d-run" class="btn-stitch-primary w-full py-3 rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2">
-            <span class="material-symbols-outlined text-[20px]">play_arrow</span>
-            <span>Run &amp; Play 3D</span>
-          </button>
+    <!-- Zone 2: Full-Syntax IDE + Quick Syntax Snippet Insert Bar + Run & Verify -->
+    <div id="g3d-pane-ide" class="lg:col-span-4 stitch-card overflow-hidden hidden lg:block">
+      <div class="px-4 py-3 bg-surface-low border-b border-stroke flex items-center justify-between">
+        <span class="font-mono text-xs font-extrabold text-ink">{% if game.engine_type == "drone_3d" %}drone_skyway.py{% else %}rover_pathfinder.py{% endif %}</span>
+        <button type="button" id="g3d-reset" class="px-3 py-1 rounded-full bg-surface-card border border-stroke text-xs font-bold text-ink-muted hover:text-ink">Reset</button>
+      </div>
+
+      <div class="bg-[#0b1220] p-4">
+        <label for="g3d-editor" class="sr-only">Game command editor</label>
+        <textarea id="g3d-editor" rows="11" spellcheck="false" class="w-full bg-transparent text-[#f8fafc] font-mono text-sm leading-relaxed focus:outline-none resize-none"></textarea>
+      </div>
+
+      <!-- Quick Syntax Snippet Insert Bar -->
+      <div class="px-4 py-2.5 bg-surface-card border-t border-stroke space-y-2">
+        <p class="text-[11px] font-bold text-ink-subtle">Quick Syntax Insert:</p>
+        <div class="flex flex-wrap gap-1.5">
+          {% if game.engine_type == "drone_3d" %}
+          <button type="button" data-snip="for i in range(3):&#10;    " class="g3d-snip px-2.5 py-1 rounded-full bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary">for loop</button>
+          <button type="button" data-snip="drone.ascend(1)&#10;" class="g3d-snip px-2.5 py-1 rounded-full bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary">drone.ascend(1)</button>
+          <button type="button" data-snip="drone.forward(2)&#10;" class="g3d-snip px-2.5 py-1 rounded-full bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary">drone.forward(2)</button>
+          <button type="button" data-snip="drone.turn_right()&#10;" class="g3d-snip px-2.5 py-1 rounded-full bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary">drone.turn_right()</button>
+          {% else %}
+          <button type="button" data-snip="for step in range(3):&#10;    " class="g3d-snip px-2.5 py-1 rounded-full bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary">for loop</button>
+          <button type="button" data-snip="rover.forward(2)&#10;" class="g3d-snip px-2.5 py-1 rounded-full bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary">rover.forward(2)</button>
+          <button type="button" data-snip="rover.turn_right()&#10;" class="g3d-snip px-2.5 py-1 rounded-full bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary">rover.turn_right()</button>
+          <button type="button" data-snip="rover.turn_left()&#10;" class="g3d-snip px-2.5 py-1 rounded-full bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary">rover.turn_left()</button>
+          {% endif %}
         </div>
       </div>
 
-      <div class="stitch-card p-4 text-xs text-ink-muted space-y-1.5">
-        <p class="font-extrabold text-ink">Available Commands:</p>
-        {% if game.engine_type == "drone_3d" %}
-        <p class="font-mono text-primary">drone.ascend(1) &bull; drone.descend(1) &bull; drone.forward(3) &bull; drone.turn_right() &bull; drone.turn_left()</p>
-        {% else %}
-        <p class="font-mono text-primary">rover.forward(3) &bull; rover.turn_right() &bull; rover.turn_left() &bull; for step in range(4):</p>
-        {% endif %}
+      <div class="p-4 bg-surface-low border-t border-stroke">
+        <button type="button" id="g3d-run" class="btn-stitch-primary w-full py-3 min-h-[46px] rounded-full text-sm font-extrabold inline-flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[20px]">play_arrow</span>
+          <span>Run &amp; Verify 3D</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Zone 3: Live 3D PBR WebGL Arena + 3-Check Automated AST Judge Console -->
+    <div id="g3d-pane-arena" class="lg:col-span-5 space-y-4">
+      <div class="stitch-card overflow-hidden">
+        <div class="px-4 py-3 bg-surface-low border-b border-stroke flex items-center justify-between">
+          <span class="text-xs font-extrabold text-ink">Live 3D PBR Arena</span>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary font-mono text-[11px] font-extrabold">60 FPS WebGL</span>
+            <button type="button" id="g3d-next" class="text-xs font-extrabold text-primary hover:underline">Next Level →</button>
+          </div>
+        </div>
+        <div id="g3d-mount" class="w-full h-[340px] sm:h-[380px] bg-[#090f1d]"></div>
+        <div class="px-4 py-3 bg-[#070b14] border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+            <span>AUTOMATED AST JUDGE &amp; TELEMETRY</span>
+            <span>Drag to orbit &bull; Scroll to zoom</span>
+          </div>
+          <pre id="g3d-output" class="font-mono text-xs text-[#6ffbbe] whitespace-pre-wrap min-h-[54px]">Loading Blender PBR 3D models...</pre>
+        </div>
       </div>
     </div>
   </div>
@@ -89,6 +149,38 @@
 <script src="{% static 'js/engines/games_3d.js' %}"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+  // Mobile 3-tab switcher
+  const panes = {
+    brief: document.getElementById("g3d-pane-brief"),
+    arena: document.getElementById("g3d-pane-arena"),
+    ide: document.getElementById("g3d-pane-ide")
+  };
+  document.querySelectorAll(".g3d-mob-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = btn.getAttribute("data-g3d-tab");
+      document.querySelectorAll(".g3d-mob-tab").forEach(b => {
+        b.className = "g3d-mob-tab py-2.5 rounded-xl text-xs font-bold text-ink-muted min-h-[44px]";
+      });
+      btn.className = "g3d-mob-tab py-2.5 rounded-xl text-xs font-extrabold bg-surface-card text-primary shadow-sm min-h-[44px]";
+      Object.keys(panes).forEach(k => {
+        if (panes[k]) panes[k].classList.toggle("hidden", k !== t);
+      });
+      window.dispatchEvent(new Event("resize"));
+    });
+  });
+
+  // Quick syntax snippet insert
+  const ed = document.getElementById("g3d-editor");
+  document.querySelectorAll(".g3d-snip").forEach(b => {
+    b.addEventListener("click", () => {
+      if (!ed) return;
+      const snip = b.getAttribute("data-snip") || "";
+      const pos = ed.selectionStart || ed.value.length;
+      ed.value = ed.value.slice(0, pos) + snip + ed.value.slice(ed.selectionEnd || pos);
+      ed.focus();
+    });
+  });
+
   const muteBtn = document.getElementById("g3d-mute");
   if (muteBtn) {
     muteBtn.addEventListener("click", () => {
@@ -96,6 +188,7 @@ document.addEventListener("DOMContentLoaded", function () {
       muteBtn.textContent = m ? "Muted" : "Sound On";
     });
   }
+
   window.initCodeQuest3DGame({
     engineType: "{{ game.engine_type }}",
     mountId: "g3d-mount",
@@ -110,7 +203,11 @@ document.addEventListener("DOMContentLoaded", function () {
     speedBtnId: "g3d-speed",
     nextLevelBtnId: "g3d-next",
     hintBtnId: "g3d-hint",
-    onWin: function (lvlIdx, totalLvls) {
+    onWin: function (lvlIdx) {
+      ["g3d-obj-1", "g3d-obj-2", "g3d-obj-3"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = el.innerHTML.replace("○", "✓");
+      });
       fetch("{% url 'api_record_game_score' game.slug %}", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
@@ -119,7 +216,7 @@ document.addEventListener("DOMContentLoaded", function () {
       .then(r => r.json())
       .then(res => {
         if (res.requires_login_to_save) {
-          window.CQ.toast("Level " + (lvlIdx + 1) + " Cleared!", "Sign in to save +" + res.xp_earned + " XP to the leaderboard.", "emoji_events");
+          window.CQ.toast("Level " + (lvlIdx + 1) + " Cleared!", "Sign in to bank +" + res.xp_earned + " XP on the leaderboard.", "emoji_events");
         } else {
           window.CQ.updateHeaderStats(res.total_xp, res.streak);
           window.CQ.toast("Level " + (lvlIdx + 1) + " Victory! +" + res.xp_earned + " XP", "Click Next Level to continue.", "emoji_events");
