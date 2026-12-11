@@ -3,12 +3,24 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Environments
+# Environments & Secrets
 .env
+.env.*
+!.env.example
 .venv
 env/
 venv/
 ENV/
+
+# Databases & Static Build Mirrors (Never commit SQLite sessions/hashes or 2x staticfiles)
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+staticfiles_build/
+
+# Academic & Legacy Archives
+docs/
+php_sessional_crud/
 
 # IDE & OS
 .vscode/
@@ -16,7 +28,7 @@ ENV/
 .DS_Store
 Thumbs.db
 .playwright-mcp/
+.pytest_cache/
 
 # Temporary media renders
 *.raw.wav
-staticfiles_build/

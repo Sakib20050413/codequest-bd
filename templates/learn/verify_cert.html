@@ -7,80 +7,81 @@
 <style>
 @media print {
   @page { size: landscape A4; margin: 10mm; }
-  body { background: #ffffff !important; }
+  body { background: #ffffff !important; color: #0B1220 !important; }
   .no-print { display: none !important; }
-  #cert-sheet { box-shadow: none !important; border: 4px solid #0b1c30 !important; }
+  #cert-sheet { box-shadow: none !important; border: 4px solid #0B1220 !important; }
 }
 </style>
 {% endblock %}
 
 {% block content %}
 <section class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-16 space-y-6">
-  <!-- Verification Action Bar -->
-  <div class="no-print stitch-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-primary-bright/50">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-full bg-primary-bright text-white flex items-center justify-center shrink-0">
+  <div class="no-print cq-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-full bg-signal-pass text-white flex items-center justify-center shrink-0">
         <span class="material-symbols-outlined text-[22px]">verified</span>
       </div>
-      <div>
-        <p class="font-extrabold text-sm text-primary-deep">Official Credential Authenticated</p>
-        <p class="text-xs font-mono text-ink-subtle">ID: {{ cert.credential_id }} &bull; SHA-256: {{ cert_hash }}</p>
+      <div class="min-w-0">
+        <p class="font-extrabold text-sm text-ink">Official Credential Authenticated</p>
+        <p class="text-xs font-mono text-ink-subtle truncate">ID: {{ cert.credential_id }} &bull; HMAC-SHA256: {{ cert_hash }}</p>
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5">
-      <button type="button" id="dl-hd-png" class="btn-stitch-primary px-5 py-2.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" id="dl-hd-png" class="btn-cq-primary px-5 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5">
         <span class="material-symbols-outlined text-[17px]">download</span>
         <span>Download 300-DPI PNG</span>
       </button>
-      <button type="button" onclick="window.print()" class="btn-stitch-secondary px-4 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
+      <button type="button" onclick="window.print()" class="btn-cq-secondary px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
         <span class="material-symbols-outlined text-[17px]">print</span>
         <span>Save PDF</span>
       </button>
-      <button type="button" id="copy-verify-url" class="btn-stitch-secondary px-4 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
+      <button type="button" id="copy-verify-url" class="btn-cq-secondary px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
         <span class="material-symbols-outlined text-[17px]">content_copy</span>
         <span>Copy URL</span>
       </button>
-      <a href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name={{ cert.track_title|urlencode }}&organizationName=CodeQuest+Interactive+LMS&certId={{ cert.credential_id|urlencode }}&certUrl={{ verify_full_url|urlencode }}" target="_blank" rel="noopener" class="btn-stitch-secondary px-4 py-2.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[17px] text-tertiary">share</span>
+      <a href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name={{ cert.track_title|urlencode }}&organizationName=CodeQuest+Interactive+LMS&certId={{ cert.credential_id|urlencode }}&certUrl={{ verify_full_url|urlencode }}" target="_blank" rel="noopener noreferrer" class="btn-cq-secondary px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[17px] text-primary">share</span>
         <span>Add to LinkedIn</span>
       </a>
     </div>
   </div>
 
-  <!-- Crisp Vector Diploma Preview -->
-  <div id="cert-sheet" class="relative rounded-3xl bg-white border-4 border-ink p-8 sm:p-14 shadow-xl overflow-hidden text-center space-y-7">
-    <div class="absolute inset-3 rounded-2xl border-2 border-primary pointer-events-none"></div>
-    <div class="absolute inset-5 rounded-xl border border-dashed border-stroke pointer-events-none"></div>
+  <!-- Museum-Grade Polar Blueprint Diploma Preview (Always Clean Print White!) -->
+  <div id="cert-sheet" class="relative rounded-3xl bg-white text-[#0B1220] border-4 border-[#0B1220] p-8 sm:p-14 shadow-xl overflow-hidden text-center space-y-7">
+    <div class="absolute inset-3 rounded-2xl border-2 border-[#1D4ED8] pointer-events-none"></div>
+    <div class="absolute inset-5 rounded-xl border border-dashed border-[#CBD5E1] pointer-events-none"></div>
 
     <div class="relative z-10 flex flex-col items-center gap-2">
-      <div class="w-12 h-12 rounded-xl bg-primary text-white font-extrabold text-2xl flex items-center justify-center">Q</div>
-      <p class="font-extrabold text-lg tracking-tight text-ink">CODEQUEST INTERACTIVE LMS</p>
-      <p class="text-xs font-extrabold uppercase tracking-[0.22em] text-primary">Certificate of Engineering Competence</p>
+      <div class="w-12 h-12 rounded-xl bg-[#1D4ED8] text-white font-display font-bold text-2xl flex items-center justify-center">Q</div>
+      <p class="font-display font-bold text-lg tracking-tight text-[#0B1220]">CODEQUEST INTERACTIVE LMS</p>
+      <p class="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#1D4ED8]">Certificate of Engineering Competence</p>
     </div>
 
     <div class="relative z-10 space-y-3 py-2">
-      <p class="text-sm text-ink-subtle">This officially certifies that</p>
-      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-ink">{{ cert.student_name }}</h1>
-      <p class="font-mono text-xs font-bold text-ink-subtle">Learner ID: {{ cert.student_id_str }} &bull; Verified Score: {{ cert.mastery_score }}%</p>
-      <p class="text-sm text-ink-muted max-w-lg mx-auto leading-relaxed pt-2">
-        has successfully completed the interactive curriculum modules, passed automated sandbox evaluations, and demonstrated practical proficiency in:
+      <p class="text-sm text-[#475569]">This officially certifies that</p>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#0B1220]">{{ cert.student_name }}</h1>
+      <p class="font-mono text-xs font-bold text-[#475569]">Learner ID: {{ cert.student_id_str }} &bull; Verified Score: {{ cert.mastery_score }}%</p>
+      <p class="text-sm text-[#475569] max-w-lg mx-auto leading-relaxed pt-2">
+        has successfully mastered all interactive curriculum modules, passed automated sandbox evaluations, and demonstrated verified proficiency in:
       </p>
-      <div class="inline-block px-7 py-3 rounded-2xl bg-surface-low border-2 border-primary/40 mt-2">
-        <span class="text-xl sm:text-2xl font-extrabold text-primary">{{ cert.track_title }}</span>
+      <div class="inline-block px-7 py-3 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] mt-2">
+        <span class="font-display text-xl sm:text-2xl font-bold text-[#1D4ED8]">{{ cert.track_title }}</span>
       </div>
     </div>
 
-    <div class="relative z-10 pt-6 border-t border-stroke flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
+    <div class="relative z-10 pt-6 border-t border-[#DCE3EE] flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
       <div class="space-y-1 font-mono text-xs">
-        <p class="text-ink-subtle">CREDENTIAL ID: <strong class="text-ink">{{ cert.credential_id }}</strong></p>
-        <p class="text-ink-subtle">SHA-256 HASH: <strong class="text-primary">{{ cert_hash }}</strong></p>
-        <p class="text-ink-subtle">ISSUED: <strong class="text-ink">{{ cert.issued_at|date:"F d, Y" }}</strong></p>
+        <p class="text-[#475569]">CREDENTIAL ID: <strong class="text-[#0B1220]">{{ cert.credential_id }}</strong></p>
+        <p class="text-[#475569]">HMAC-SHA256: <strong class="text-[#1D4ED8]">{{ cert_hash }}</strong></p>
+        <p class="text-[#475569]">ISSUED: <strong class="text-[#0B1220]">{{ cert.issued_at|date:"F d, Y" }}</strong></p>
       </div>
       <div class="flex items-center gap-3">
-        <div class="px-4 py-2 rounded-2xl bg-secondary-soft border-2 border-secondary-bright text-center">
-          <p class="text-[10px] font-extrabold uppercase text-[#78350f]">Verified Seal</p>
-          <p class="font-mono text-xs font-extrabold text-secondary">300 DPI HD</p>
+        <!-- Real Phone-Scannable ISO/IEC 18004 QR Code -->
+        <div id="verify-qr-slot" class="p-2 rounded-xl bg-white border border-[#CBD5E1] shrink-0"></div>
+        <div class="px-4 py-2 rounded-xl bg-[#FEF3C7] border border-[#F59E0B] text-center">
+          <p class="text-[10px] font-extrabold uppercase text-[#92400E]">Verified Seal</p>
+          <p class="font-mono text-xs font-bold text-[#B45309]">300 DPI HD</p>
         </div>
       </div>
     </div>
@@ -89,28 +90,40 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{% static 'js/engines/cert_hd.js' %}"></script>
+<script src="{% static 'js/engines/cert_hd.js' %}?v=3"></script>
 <script>
-document.getElementById("dl-hd-png").addEventListener("click", function () {
-  window.downloadUltraHDCertificate({
-    studentName: "{{ cert.student_name|escapejs }}",
-    studentId: "{{ cert.student_id_str|escapejs }}",
-    trackTitle: "{{ cert.track_title|escapejs }}",
-    score: {{ cert.mastery_score }},
-    credentialId: "{{ cert.credential_id|escapejs }}",
-    issuedDate: "{{ cert.issued_at|date:'F d, Y'|escapejs }}",
-    certHash: "{{ cert_hash|escapejs }}",
-    verifyUrl: "{{ verify_full_url|escapejs }}"
-  });
-  window.CQ.toast("300-DPI PNG Downloaded", "Saved crisp 2400x1700 px diploma.", "download");
-});
-const copyVerifyBtn = document.getElementById("copy-verify-url");
-if (copyVerifyBtn) {
-  copyVerifyBtn.addEventListener("click", function () {
-    navigator.clipboard.writeText("{{ verify_full_url|escapejs }}").then(function () {
-      window.CQ.toast("Verification URL Copied", "Share directly on LinkedIn or your CV.", "content_copy");
+document.addEventListener("DOMContentLoaded", function () {
+  const verifyUrl = "{{ verify_full_url|escapejs }}";
+  const qrSlot = document.getElementById("verify-qr-slot");
+  if (qrSlot && window.CodeQuestQR) {
+    qrSlot.innerHTML = window.CodeQuestQR.renderSvg(verifyUrl, 96);
+  }
+
+  const dlBtn = document.getElementById("dl-hd-png");
+  if (dlBtn) {
+    dlBtn.addEventListener("click", function () {
+      window.downloadUltraHDCertificate({
+        studentName: "{{ cert.student_name|escapejs }}",
+        studentId: "{{ cert.student_id_str|escapejs }}",
+        courseTitle: "{{ cert.track_title|escapejs }}",
+        masteryScore: {{ cert.mastery_score }},
+        credentialId: "{{ cert.credential_id|escapejs }}",
+        issuedDate: "{{ cert.issued_at|date:'F d, Y'|escapejs }}",
+        sha256: "{{ cert_hash|escapejs }}",
+        verifyUrl: verifyUrl
+      });
+      window.CQ.toast("300-DPI PNG Downloaded", "Saved crisp 2400x1700 px diploma with scannable ISO-18004 QR.", "download");
     });
-  });
-}
+  }
+
+  const copyVerifyBtn = document.getElementById("copy-verify-url");
+  if (copyVerifyBtn) {
+    copyVerifyBtn.addEventListener("click", function () {
+      navigator.clipboard.writeText(verifyUrl).then(function () {
+        window.CQ.toast("Verification URL Copied", "Share directly on LinkedIn or your CV.", "content_copy");
+      });
+    });
+  }
+});
 </script>
 {% endblock %}

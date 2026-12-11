@@ -19,7 +19,7 @@
       <select id="g2d-level-select" aria-label="Select level" class="px-3 py-1.5 rounded-full bg-surface border border-stroke text-xs font-bold text-ink"></select>
       <button type="button" id="g2d-reset" class="px-3 py-1.5 rounded-full bg-surface-low text-xs font-bold text-ink">Reset</button>
       <button type="button" id="g2d-next" class="btn-stitch-primary px-4 py-1.5 rounded-full text-xs font-extrabold">Next Level →</button>
-      <select aria-label="Switch studio" onchange="if(this.value) window.location.href=this.value" class="px-3 py-1.5 rounded-full bg-white border border-stroke text-xs font-bold text-primary">
+      <select aria-label="Switch studio" onchange="if(this.value) window.location.href=this.value" class="px-3 py-1.5 rounded-full bg-surface-card border border-stroke text-xs font-bold text-primary">
         {% for g in all_games %}
         <option value="{% url 'game_play' g.slug %}" {% if g.slug == game.slug %}selected{% endif %}>{{ g.title }}</option>
         {% endfor %}
@@ -82,7 +82,7 @@
 
 {% block extra_scripts %}
 <script src="{% static 'js/engines/sound_fx.js' %}"></script>
-<script src="{% static 'js/engines/games_2d.js' %}"></script>
+<script src="{% static 'js/engines/games_2d.js' %}?v=3"></script>
 <script src="{% static 'js/engines/codetype_arena.js' %}"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -116,6 +116,17 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   const engine = "{{ game.engine_type }}";
+  const ed = document.getElementById("g2d-editor");
+  if (ed) {
+    ed.addEventListener("keydown", function (e) {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const s = ed.selectionStart, end = ed.selectionEnd;
+        ed.value = ed.value.substring(0, s) + "    " + ed.value.substring(end);
+        ed.selectionStart = ed.selectionEnd = s + 4;
+      }
+    });
+  }
   if (engine === "circuit_2d") window.initCircuitDefense2D(cfg);
   else if (engine === "flexbox_2d") window.initFlexboxBridge2D(cfg);
   else if (engine === "sql_detective") window.initSqlDetective(cfg);

@@ -1,97 +1,102 @@
 // CodeQuest Anti-Blocky 3D WebGL Game Engine (Mars Rover 3D & Autonomous Drone 3D)
-// Loads real Blender PBR .glb assets via Three.js GLTFLoader with ACESFilmic lighting & 6 handcrafted levels each.
+// 2026-2027 Obsidian Telemetry Studio Edition:
+// - Real Blender 5.3 PBR .glb assets: mars_rover.glb, cyber_drone.glb, beacon_crystal.glb,
+//   mars_crater_hazard.glb, skyline_relay_tower.glb, drone_skyway_ring.glb (ZERO orange traffic cones!)
+// - Real puzzle scaffolds (ZERO pre-solved press-Run-to-win starters!)
+// - Live 3-Shield integrity system + IntersectionObserver rAF culling (0% idle GPU off-screen)
 (function () {
+  "use strict";
+
   const ROVER_LEVELS = [
     {
       title: "Level 1: First Lunar Straight",
-      objective: "Move the Mars Rover 3 tiles forward to lock onto the Emerald Energy Beacon.",
+      objective: "Move the Mars Rover 3 tiles forward to lock onto the Energy Beacon at (4, 1).",
       grid: 6, start: [1, 1, 0], goal: [4, 1], hazards: [[2, 3], [3, 4]],
-      starter: "# Steer the 3D Mars Rover to the glowing Beacon\nfor step in range(3):\n    rover.forward(1)\nprint('BEACON_LOCKED')",
-      hint: "Call rover.forward(3) or loop rover.forward(1) 3 times."
+      starter: "# Mission 01: Drive 3 sectors East to reach the Beacon!\n# TODO: Fix the range(...) count so the rover moves 3 steps\nfor step in range(1):\n    rover.forward(1)\n",
+      hint: "Change range(1) to range(3), or call rover.forward(3)."
     },
     {
       title: "Level 2: Crater L-Turn",
-      objective: "Drive forward 3 tiles, turn right 90 degrees, then drive 3 tiles to bypass the crater ridge.",
+      objective: "Drive forward 3 tiles, turn right 90 degrees, then drive 3 tiles to bypass the volcanic ridge.",
       grid: 6, start: [1, 1, 0], goal: [4, 4], hazards: [[2, 2], [3, 2], [1, 3]],
-      starter: "# Navigate around the center crater ridge\nrover.forward(3)\nrover.turn_right()\nrover.forward(3)",
-      hint: "Go forward(3), turn_right(), then forward(3)."
+      starter: "# Mission 02: Bypass the volcanic craters to reach (4, 4)\nrover.forward(3)\n# TODO: Turn right and drive 3 more sectors South\n",
+      hint: "Add rover.turn_right() followed by rover.forward(3)."
     },
     {
       title: "Level 3: Zig-Zag Canyon",
-      objective: "Weave past volcanic vents using right and left turns to reach coordinates (4, 4).",
+      objective: "Weave past volcanic craters using right and left turns to reach coordinates (4, 4).",
       grid: 6, start: [0, 1, 0], goal: [4, 4], hazards: [[2, 1], [2, 2], [4, 2], [1, 4]],
-      starter: "# Weave through the canyon safely\nrover.forward(1)\nrover.turn_right()\nrover.forward(2)\nrover.turn_left()\nrover.forward(3)\nrover.turn_right()\nrover.forward(1)",
-      hint: "Forward(1) -> right -> forward(2) -> left -> forward(3) -> right -> forward(1)."
+      starter: "# Mission 03: Weave safely around the canyon vents\nrover.forward(1)\nrover.turn_right()\nrover.forward(2)\n# TODO: Turn left, go 3 sectors East, turn right, go 1 South\n",
+      hint: "Add rover.turn_left(), rover.forward(3), rover.turn_right(), rover.forward(1)."
     },
     {
       title: "Level 4: Perimeter Loop Patrol",
-      objective: "Use a clean loop to traverse the outer ridge around the hazard core to (5, 5).",
+      objective: "Use two clean loops to traverse the northern ridge and descend the eastern rim to (5, 5).",
       grid: 6, start: [0, 0, 0], goal: [5, 5], hazards: [[1, 1], [2, 1], [3, 2], [2, 3], [3, 3], [4, 3]],
-      starter: "# Travel along the northern ridge then south to (5, 5)\nfor _ in range(5):\n    rover.forward(1)\nrover.turn_right()\nfor _ in range(5):\n    rover.forward(1)",
-      hint: "Move 5 steps East along row 0, turn_right(), then 5 steps South along col 5."
+      starter: "# Mission 04: Patrol outer edge to (5, 5) with loops\nfor _ in range(5):\n    rover.forward(1)\n# TODO: Turn right and loop 5 steps South\n",
+      hint: "Add rover.turn_right(), then a second loop: for _ in range(5): rover.forward(1)."
     },
     {
       title: "Level 5: Twin Crater Slalom",
-      objective: "Thread the narrow corridor between twin craters to capture the summit beacon at (5, 2).",
+      objective: "Thread the northern corridor between twin volcanic craters to capture the summit beacon at (5, 2).",
       grid: 6, start: [0, 4, 0], goal: [5, 2], hazards: [[1, 3], [2, 4], [3, 1], [3, 2], [4, 3]],
-      starter: "# Thread the twin craters cleanly\nrover.forward(1)\nrover.turn_left()\nrover.forward(2)\nrover.turn_right()\nrover.forward(1)\nrover.turn_left()\nrover.forward(2)\nrover.turn_right()\nrover.forward(3)\nrover.turn_right()\nrover.forward(2)",
-      hint: "Route north up column 1/2 to row 0, cross to col 5, then descend 2 tiles to (5, 2)."
+      starter: "# Mission 05: Slalom North around the craters, then East to col 5\nrover.forward(1)\nrover.turn_left()\nrover.forward(2)\nrover.turn_right()\n# TODO: Step East 1, turn left, go North 2, turn right, cross East 3, then South 2\n",
+      hint: "forward(1) -> turn_left() -> forward(2) -> turn_right() -> forward(3) -> turn_right() -> forward(2)."
     },
     {
       title: "Level 6: Autonomous Spiral Mastery",
-      objective: "Navigate the full outer spiral gauntlet without hitting any rocky hazard to reach (3, 3).",
+      objective: "Navigate the full outer spiral gauntlet without hitting any rocky crater to reach center (3, 3).",
       grid: 6, start: [0, 0, 0], goal: [3, 3], hazards: [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [4, 2], [1, 3], [4, 3], [1, 4], [2, 4]],
-      starter: "# Complete the Mars Spiral Boss Stage!\nrover.forward(5)\nrover.turn_right()\nrover.forward(5)\nrover.turn_right()\nrover.forward(2)\nrover.turn_right()\nrover.forward(2)",
-      hint: "East 5 -> South 5 -> West 2 -> North 2 reaches (3, 3)!"
+      starter: "# Boss Mission 06: Complete the Mars Spiral to (3, 3)\nrover.forward(5)\nrover.turn_right()\nrover.forward(5)\n# TODO: Turn right, go West 2, turn right, go North 2\n",
+      hint: "Add rover.turn_right(), rover.forward(2), rover.turn_right(), rover.forward(2)."
     }
   ];
 
   const DRONE_LEVELS = [
     {
       title: "Level 1: Skyway Takeoff",
-      objective: "Ascend 1 level and fly 3 sectors forward through the aerial skyway checkpoint.",
+      objective: "Ascend 1 altitude level and fly 3 sectors forward through the glowing Skyway Ring.",
       grid: 6, start: [1, 2, 0, 0], goal: [4, 2, 1], hazards: [[2, 1, 1], [3, 3, 1]],
-      starter: "# Pilot the 3D Quadcopter through the glowing ring\ndrone.ascend(1)\ndrone.forward(3)\nprint('SKYWAY_CLEARED')",
-      hint: "Call drone.ascend(1) then drone.forward(3)."
+      starter: "# Flight Plan 01: Climb to altitude 1, then fly 3 sectors East\ndrone.ascend(1)\n# TODO: Fly forward 3 tiles to lock the Skyway Ring\n",
+      hint: "Add drone.forward(3) after drone.ascend(1)."
     },
     {
       title: "Level 2: High-Altitude Overpass",
-      objective: "Climb to altitude 2 to fly over the signal tower at (2, 2), then lock onto the beacon at (5, 2).",
+      objective: "Climb to altitude 2 to clear the relay spire at (2, 2), then fly 5 sectors East to (5, 2, alt=2).",
       grid: 6, start: [0, 2, 0, 0], goal: [5, 2, 2], hazards: [[2, 2, 0], [2, 2, 1], [3, 2, 0]],
-      starter: "# Climb above the lower tower obstacle\ndrone.ascend(2)\nfor _ in range(5):\n    drone.forward(1)",
-      hint: "Ascend 2 units first, then fly forward 5 tiles."
+      starter: "# Flight Plan 02: Climb above the relay tower!\ndrone.ascend(1)  # Bug: altitude 1 still hits the spire at (2, 2)!\nfor _ in range(5):\n    drone.forward(1)\n",
+      hint: "Change drone.ascend(1) to drone.ascend(2) so you fly cleanly over the spire."
     },
     {
       title: "Level 3: Rooftop Corner Delivery",
-      objective: "Ascend to level 1, fly 3 tiles East, yaw right, and fly 3 tiles South to the helipad.",
+      objective: "Ascend to level 1, fly 3 tiles East, yaw right, and fly 3 tiles South to the helipad at (4, 4, alt=1).",
       grid: 6, start: [1, 1, 0, 0], goal: [4, 4, 1], hazards: [[2, 2, 1], [3, 2, 1], [3, 3, 1]],
-      starter: "# Corner delivery flight plan\ndrone.ascend(1)\ndrone.forward(3)\ndrone.turn_right()\ndrone.forward(3)",
-      hint: "ascend(1) -> forward(3) -> turn_right() -> forward(3)."
+      starter: "# Flight Plan 03: Corner rooftop delivery\ndrone.ascend(1)\ndrone.forward(3)\n# TODO: Yaw right and fly 3 sectors South\n",
+      hint: "Add drone.turn_right() and drone.forward(3)."
     },
     {
       title: "Level 4: Dive & Drop Supply",
-      objective: "Fly over the ridge at altitude 2, then descend to ground pad (4, 1, alt=0).",
+      objective: "Climb over the relay ridge at altitude 2, fly 4 tiles East, then descend to ground pad (4, 1, alt=0).",
       grid: 6, start: [0, 1, 0, 0], goal: [4, 1, 0], hazards: [[2, 1, 0], [2, 1, 1]],
-      starter: "# Clear the ridge and descend smoothly\ndrone.ascend(2)\ndrone.forward(4)\ndrone.descend(2)",
-      hint: "ascend(2) -> forward(4) -> descend(2)."
+      starter: "# Flight Plan 04: Clear the ridge then land at altitude 0\ndrone.ascend(2)\ndrone.forward(4)\n# TODO: Descend 2 levels onto the ground pad\n",
+      hint: "Call drone.descend(2) at the end to land at alt=0."
     },
     {
       title: "Level 5: Skyline Zig-Zag",
-      objective: "Climb to altitude 1, dodge twin towers using turn_right & turn_left, and reach (5, 4, alt=2).",
+      objective: "Climb to altitude 1, weave past relay towers with right/left yaw, and ascend to (5, 4, alt=2).",
       grid: 6, start: [1, 1, 0, 0], goal: [5, 4, 2], hazards: [[3, 1, 1], [3, 2, 1], [2, 4, 1]],
-      starter: "# Navigate the skyline corridor\ndrone.ascend(1)\ndrone.forward(1)\ndrone.turn_right()\ndrone.forward(3)\ndrone.turn_left()\ndrone.forward(3)\ndrone.ascend(1)",
-      hint: "ascend(1) -> forward(1) -> right -> forward(3) -> left -> forward(3) -> ascend(1)."
+      starter: "# Flight Plan 05: Navigate the skyline corridor\ndrone.ascend(1)\ndrone.forward(1)\ndrone.turn_right()\ndrone.forward(3)\n# TODO: Turn left, fly 3 East, then ascend(1) to alt=2\n",
+      hint: "Add drone.turn_left(), drone.forward(3), drone.ascend(1)."
     },
     {
       title: "Level 6: Orbital Relay Boss",
-      objective: "Navigate around the central storm spire to reach the high-altitude relay at (4, 4, alt=2).",
+      objective: "Climb above the central storm spires (alt=1) to reach the high-altitude orbital ring at (4, 4, alt=2).",
       grid: 6, start: [0, 0, 0, 0], goal: [4, 4, 2], hazards: [[2, 0, 1], [2, 1, 1], [2, 2, 1], [3, 2, 1], [2, 3, 1]],
-      starter: "# Climb above the storm spire and vector to (4, 4, 2)\ndrone.ascend(2)\ndrone.forward(4)\ndrone.turn_right()\ndrone.forward(4)",
-      hint: "Climbing to altitude 2 puts you cleanly above the altitude-1 storm hazards!"
+      starter: "# Boss Flight Plan 06: Reach (4, 4, alt=2) above the storm spires!\ndrone.ascend(1)  # Too low for the storm spires!\ndrone.forward(4)\n# TODO: Climb to alt=2, turn right, and fly 4 sectors South\n",
+      hint: "Use drone.ascend(2), drone.forward(4), drone.turn_right(), drone.forward(4)."
     }
   ];
 
-  // Parse Python / JS / C++ / Rust movement commands into deterministic action list
   function parseCommands(code, isDrone) {
     const actions = [];
     const lines = (code || "").split(/\r?\n/);
@@ -99,8 +104,8 @@
 
     function extractCalls(line, mult) {
       const repeat = Math.max(1, Math.min(12, mult || 1));
-      const clean = line.trim();
-      if (!clean || clean.startsWith("#") || clean.startsWith("//")) return;
+      const clean = line.replace(/#.*$/, "").replace(/\/\/.*$/, "").trim();
+      if (!clean) return;
       const mFwd = clean.match(/(?:rover|drone)\.(?:forward|move_forward|move)\s*\(\s*(\d*)\s*\)/i);
       const mRight = clean.match(/(?:rover|drone)\.(?:turn_right|yaw_right|right)\s*\(/i);
       const mLeft = clean.match(/(?:rover|drone)\.(?:turn_left|yaw_left|left)\s*\(/i);
@@ -146,7 +151,7 @@
           }
         }
         for (let r = 0; r < Math.min(loopCount, 12); r++) {
-          body.forEach(bl => extractCalls(bl, 1));
+          body.forEach((bl) => extractCalls(bl, 1));
         }
         i = j;
       } else {
@@ -169,137 +174,200 @@
     const titleEl = document.getElementById(opts.levelTitleId);
     const objEl = document.getElementById(opts.objectiveId);
     const stepEl = document.getElementById(opts.stepCounterId);
+    const livesEl = document.getElementById(opts.livesId || "g3d-lives");
 
     if (!mount || !window.THREE) {
       if (outEl) outEl.textContent = "WebGL initializing...";
       return;
     }
 
+    const THREE = window.THREE;
+    const isMob = window.innerWidth < 768;
     let currentLevelIdx = 0;
     let running = false;
     let speedMult = 1;
-    let scene, camera, renderer, controls, clock;
-    let actorGroup, beaconGroup, worldGroup, trailParticles = [];
-    let state = { x: 0, z: 0, alt: 0, dir: 0 }; // dir: 0=East(+X), 1=South(+Z), 2=West(-X), 3=North(-Z)
+    let shields = 3;
+    let state = { x: 0, z: 0, alt: 0, dir: 0 };
     let animTarget = null;
+    let hazardTemplate = null;
 
-    // Setup Three.js Renderer with PBR AgX/ACESFilmic lighting
-    scene = new THREE.Scene();
-    scene.background = new THREE.Color(mode === "drone" ? 0x0d1b2a : 0x161b2e);
-    scene.fog = new THREE.FogExp2(mode === "drone" ? 0x0d1b2a : 0x161b2e, 0.032);
+    function updateLivesUi() {
+      if (!livesEl) return;
+      const hearts = [];
+      for (let i = 0; i < 3; i++) {
+        hearts.push(
+          `<span class="material-symbols-outlined text-[16px] ${i < shields ? "text-rose-500" : "text-slate-600 opacity-40"}" style="font-variation-settings:'FILL' 1">favorite</span>`
+        );
+      }
+      livesEl.innerHTML = hearts.join("");
+    }
 
-    const w = mount.clientWidth || 640;
-    const h = mount.clientHeight || 420;
-    camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 120);
-    camera.position.set(7.5, 8.2, 10.5);
+    // Obsidian Telemetry 3D Scene
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(mode === "drone" ? 0x070c16 : 0x090c12);
+    scene.fog = new THREE.FogExp2(mode === "drone" ? 0x070c16 : 0x090c12, 0.024);
 
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+    const w = mount.clientWidth || 780;
+    const h = mount.clientHeight || 520;
+    const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 140);
+    camera.position.set(7.8, 8.6, 10.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: !isMob, alpha: false, powerPreference: "high-performance" });
     renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMob ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.18;
     mount.innerHTML = "";
     mount.appendChild(renderer.domElement);
 
+    let controls = null;
     if (THREE.OrbitControls) {
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.07;
       controls.maxPolarAngle = Math.PI * 0.46;
-      controls.minDistance = 5;
-      controls.maxDistance = 20;
+      controls.minDistance = 5.5;
+      controls.maxDistance = 22;
     }
 
-    // 3-Point Studio Lighting (Key, Fill, Emerald Rim)
-    const hemi = new THREE.HemisphereLight(0xdff6ff, 0x1c2541, 0.9);
-    scene.add(hemi);
+    // 3-Point Cool Key + Amber Rim + Sky Fill (2026-2027 Studio Rig)
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.95));
 
-    const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.55);
-    keyLight.position.set(10, 16, 8);
+    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 2.0);
+    keyLight.position.set(11, 17, 9);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x10b981, 0.9);
-    rimLight.position.set(-10, 8, -8);
+    const rimLight = new THREE.DirectionalLight(0xfbbf24, 1.35);
+    rimLight.position.set(-10, 9, -8);
     scene.add(rimLight);
 
-    worldGroup = new THREE.Group();
-    scene.add(worldGroup);
+    const skyFill = new THREE.PointLight(0x38bdf8, 1.2, 26);
+    skyFill.position.set(0, 6, 0);
+    scene.add(skyFill);
 
-    actorGroup = new THREE.Group();
-    scene.add(actorGroup);
+    // Subtle Starfield backdrop
+    const starPos = new Float32Array(180 * 3);
+    for (let i = 0; i < 180; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 48;
+      starPos[i * 3 + 1] = 2 + Math.random() * 20;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 48;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.09, transparent: true, opacity: 0.55 })));
 
-    beaconGroup = new THREE.Group();
-    scene.add(beaconGroup);
+    const worldGroup = new THREE.Group();
+    const hazardGroup = new THREE.Group();
+    const actorGroup = new THREE.Group();
+    const beaconGroup = new THREE.Group();
+    scene.add(worldGroup, hazardGroup, actorGroup, beaconGroup);
 
-    // Load real Blender-exported PBR .glb models!
     const loader = THREE.GLTFLoader ? new THREE.GLTFLoader() : null;
     const actorUrl = mode === "drone" ? "/static/models/cyber_drone.glb" : "/static/models/mars_rover.glb";
+    const goalUrl = mode === "drone" ? "/static/models/drone_skyway_ring.glb" : "/static/models/beacon_crystal.glb";
+    const hazardUrl = mode === "drone" ? "/static/models/skyline_relay_tower.glb" : "/static/models/mars_crater_hazard.glb";
 
     function loadModel(url, targetGroup, scaleVal, rotYOffset) {
       if (!loader) return;
-      loader.load(
-        url,
-        function (gltf) {
-          const root = gltf.scene;
-          root.scale.setScalar(scaleVal);
-          root.rotation.y = rotYOffset || 0;
-          root.traverse((obj) => {
-            if (obj.isMesh) {
-              obj.castShadow = true;
-              obj.receiveShadow = true;
-            }
-          });
-          targetGroup.clear();
-          targetGroup.add(root);
-        },
-        undefined,
-        function () {
-          // Graceful fallback sculpted geometry only if GLB fails to fetch
-          const mat = new THREE.MeshStandardMaterial({ color: 0x10b981, metalness: 0.5, roughness: 0.25 });
-          const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 1), mat);
-          mesh.position.y = 0.45;
-          targetGroup.add(mesh);
-        }
-      );
+      loader.load(url, (gltf) => {
+        const root = gltf.scene;
+        root.scale.setScalar(scaleVal);
+        root.rotation.y = rotYOffset || 0;
+        root.traverse((obj) => {
+          if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; }
+        });
+        targetGroup.clear();
+        targetGroup.add(root);
+      });
     }
 
-    loadModel(actorUrl, actorGroup, mode === "drone" ? 0.68 : 0.72, Math.PI / 2);
-    loadModel("/static/models/beacon_crystal.glb", beaconGroup, 0.85, 0);
+    loadModel(actorUrl, actorGroup, mode === "drone" ? 0.72 : 0.76, Math.PI / 2);
+    loadModel(goalUrl, beaconGroup, mode === "drone" ? 0.72 : 0.88, 0);
+
+    // Preload sculpted Blender hazard GLB once and clone per hazard tile (ZERO orange cones!)
+    if (loader) {
+      loader.load(hazardUrl, (gltf) => {
+        hazardTemplate = gltf.scene;
+        hazardTemplate.traverse((obj) => {
+          if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; }
+        });
+        populateHazards(levels[currentLevelIdx]);
+      });
+    }
 
     function tileToWorld(gx, gz, alt, gridSize) {
       const offset = (gridSize - 1) * 0.5;
-      return new THREE.Vector3((gx - offset) * 1.4, (alt || 0) * 1.35 + (mode === "drone" ? 0.55 : 0.02), (gz - offset) * 1.4);
+      return new THREE.Vector3((gx - offset) * 1.45, (alt || 0) * 1.35 + (mode === "drone" ? 0.55 : 0.02), (gz - offset) * 1.45);
+    }
+
+    function populateHazards(lvl) {
+      hazardGroup.clear();
+      lvl.hazards.forEach((h) => {
+        const hx = h[0], hz = h[1], halt = h[2] || 0;
+        const pos = tileToWorld(hx, hz, halt, lvl.grid);
+        if (hazardTemplate) {
+          const inst = hazardTemplate.clone(true);
+          if (mode === "drone") {
+            inst.scale.setScalar(0.62);
+            inst.position.set(pos.x, pos.y - 0.45, pos.z);
+          } else {
+            inst.scale.setScalar(0.66);
+            inst.position.set(pos.x, 0.02, pos.z);
+          }
+          hazardGroup.add(inst);
+        } else {
+          // Temporary subtle basalt rock placeholder until GLB resolves
+          const rock = new THREE.Mesh(
+            new THREE.DodecahedronGeometry(0.42, 0),
+            new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75, metalness: 0.25 })
+          );
+          rock.position.set(pos.x, pos.y + 0.24, pos.z);
+          hazardGroup.add(rock);
+        }
+      });
     }
 
     function buildLevel(idx) {
       currentLevelIdx = idx;
       running = false;
       animTarget = null;
+      shields = 3;
+      updateLivesUi();
+
       const lvl = levels[idx];
       worldGroup.clear();
 
-      // Base sculpted planetary slab / skyline deck
-      const sizeW = lvl.grid * 1.4 + 1.2;
-      const slabGeo = new THREE.CylinderGeometry(sizeW * 0.78, sizeW * 0.84, 0.45, 32);
+      // Sculpted obsidian-titanium tactical deck
+      const sizeW = lvl.grid * 1.45 + 1.4;
+      const slabGeo = new THREE.CylinderGeometry(sizeW * 0.78, sizeW * 0.85, 0.5, 48);
       const slabMat = new THREE.MeshStandardMaterial({
-        color: mode === "drone" ? 0x132238 : 0x26293d,
-        metalness: 0.35,
-        roughness: 0.65,
+        color: mode === "drone" ? 0x0f172a : 0x161d2e,
+        metalness: 0.48,
+        roughness: 0.48,
       });
       const slab = new THREE.Mesh(slabGeo, slabMat);
-      slab.position.y = -0.26;
+      slab.position.y = -0.28;
       slab.receiveShadow = true;
       worldGroup.add(slab);
 
-      // Subtle glowing tiles
-      const tileGeo = new THREE.BoxGeometry(1.24, 0.08, 1.24);
-      const tileMatA = new THREE.MeshStandardMaterial({ color: 0x1e2c44, roughness: 0.5, metalness: 0.2 });
-      const tileMatB = new THREE.MeshStandardMaterial({ color: 0x253552, roughness: 0.5, metalness: 0.2 });
-      const goalTileMat = new THREE.MeshStandardMaterial({ color: 0x065f46, emissive: 0x10b981, emissiveIntensity: 0.45, roughness: 0.3 });
+      // Glowing outer perimeter bezel ring
+      const bezel = new THREE.Mesh(
+        new THREE.TorusGeometry(sizeW * 0.78, 0.045, 12, 64),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.65, metalness: 0.8, roughness: 0.2 })
+      );
+      bezel.rotation.x = Math.PI / 2;
+      bezel.position.y = -0.02;
+      worldGroup.add(bezel);
+
+      // Precision recessed tiles
+      const tileGeo = new THREE.BoxGeometry(1.28, 0.08, 1.28);
+      const tileMatA = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.42, metalness: 0.35 });
+      const tileMatB = new THREE.MeshStandardMaterial({ color: 0x182235, roughness: 0.42, metalness: 0.35 });
+      const goalTileMat = new THREE.MeshStandardMaterial({ color: 0x064e3b, emissive: 0x34d399, emissiveIntensity: 0.5, roughness: 0.25 });
 
       for (let x = 0; x < lvl.grid; x++) {
         for (let z = 0; z < lvl.grid; z++) {
@@ -312,50 +380,22 @@
         }
       }
 
-      // Sculpted organic hazards (crater mounds / signal towers)
-      const hazMat = new THREE.MeshStandardMaterial({
-        color: mode === "drone" ? 0xd97706 : 0xb45309,
-        roughness: 0.42,
-        metalness: 0.55,
-      });
-      const ringMat = new THREE.MeshStandardMaterial({
-        color: 0xef4444,
-        emissive: 0xef4444,
-        emissiveIntensity: 0.8,
-      });
-      lvl.hazards.forEach((h) => {
-        const hx = h[0], hz = h[1], halt = h[2] || 0;
-        const pos = tileToWorld(hx, hz, halt, lvl.grid);
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.85, 12), hazMat);
-        cone.position.set(pos.x, pos.y + 0.35, pos.z);
-        cone.castShadow = true;
-        worldGroup.add(cone);
+      populateHazards(lvl);
 
-        const warn = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.04, 10, 24), ringMat);
-        warn.rotation.x = Math.PI / 2;
-        warn.position.set(pos.x, pos.y + 0.06, pos.z);
-        worldGroup.add(warn);
-      });
-
-      // Goal beacon position
       const goalAlt = lvl.goal[2] || 0;
-      const gPos = tileToWorld(lvl.goal[0], lvl.goal[1], goalAlt, lvl.grid);
-      beaconGroup.position.copy(gPos);
+      beaconGroup.position.copy(tileToWorld(lvl.goal[0], lvl.goal[1], goalAlt, lvl.grid));
 
-      // Reset actor state
       state = { x: lvl.start[0], z: lvl.start[1], dir: lvl.start[2] || 0, alt: lvl.start[3] || 0 };
-      const sPos = tileToWorld(state.x, state.z, state.alt, lvl.grid);
-      actorGroup.position.copy(sPos);
+      actorGroup.position.copy(tileToWorld(state.x, state.z, state.alt, lvl.grid));
       actorGroup.rotation.set(0, -state.dir * (Math.PI / 2), 0);
 
       if (titleEl) titleEl.textContent = lvl.title;
       if (objEl) objEl.textContent = lvl.objective;
       if (stepEl) stepEl.textContent = `Level ${idx + 1} / ${levels.length}`;
       if (editor) editor.value = lvl.starter;
-      if (outEl) outEl.textContent = `Ready on ${lvl.title}. Write code or click "Run & Play 3D".`;
+      if (outEl) outEl.textContent = `Ready on ${lvl.title}. Complete the # TODO instructions and click Run & Verify 3D.`;
     }
 
-    // Populate level selector
     if (levelSelect) {
       levelSelect.innerHTML = levels.map((l, i) => `<option value="${i}">${l.title}</option>`).join("");
       levelSelect.addEventListener("change", () => buildLevel(parseInt(levelSelect.value, 10) || 0));
@@ -368,7 +408,7 @@
       actorGroup.rotation.set(0, -state.dir * (Math.PI / 2), 0);
 
       if (!actions.length) {
-        if (outEl) outEl.textContent = "No movement commands detected. Try rover.forward(2) or drone.ascend(1).";
+        if (outEl) outEl.textContent = "No valid movement commands found. Try rover.forward(2) or drone.ascend(1).";
         return;
       }
 
@@ -383,8 +423,8 @@
           const won = state.x === lvl.goal[0] && state.z === lvl.goal[1] && (mode !== "drone" || state.alt === goalAlt);
           if (won) {
             if (window.CQSound) window.CQSound.win();
-            if (outEl) outEl.textContent = `MISSION COMPLETE! Reached Beacon at (${lvl.goal[0]}, ${lvl.goal[1]}) in ${actions.length} steps.`;
-            if (opts.onWin) opts.onWin(currentLevelIdx, levels.length);
+            if (outEl) outEl.textContent = `MISSION COMPLETE! Locked Beacon at (${lvl.goal[0]}, ${lvl.goal[1]}) in ${actions.length} steps.`;
+            if (opts.onWin) opts.onWin(currentLevelIdx, levels.length, actions.length);
           } else {
             if (window.CQSound) window.CQSound.error();
             if (outEl) outEl.textContent = `Stopped at (${state.x}, ${state.z}${mode === "drone" ? ", alt=" + state.alt : ""}). Target is (${lvl.goal[0]}, ${lvl.goal[1]}${mode === "drone" ? ", alt=" + goalAlt : ""}). Hint: ${lvl.hint}`;
@@ -405,10 +445,17 @@
           const hitHazard = lvl.hazards.some((h) => h[0] === nx && h[1] === nz && (mode !== "drone" || (h[2] || 0) === state.alt));
           if (outBounds || hitHazard) {
             running = false;
+            shields = Math.max(0, shields - 1);
+            updateLivesUi();
             if (window.CQSound) window.CQSound.error();
-            if (outEl) outEl.textContent = outBounds
-              ? `Boundary Collision at step ${idx}! Stay inside the ${lvl.grid}x${lvl.grid} sector.`
-              : `Hazard Collision at (${nx}, ${nz})! Reroute around obstacles.`;
+            if (outEl) {
+              outEl.textContent = outBounds
+                ? `Boundary impact at step ${idx}! Shields remaining: ${shields}/3.`
+                : `Hazard collision at (${nx}, ${nz})! Shields remaining: ${shields}/3. Reroute around obstacle.`;
+            }
+            if (shields === 0) {
+              setTimeout(() => buildLevel(currentLevelIdx), 1400);
+            }
             return;
           }
           state.x = nx;
@@ -432,7 +479,7 @@
           fromRotY: prevRotY,
           toRotY: prevRotY + (act.type === "right" ? -Math.PI / 2 : act.type === "left" ? Math.PI / 2 : 0),
           elapsed: 0,
-          duration: 0.36 / speedMult,
+          duration: 0.34 / speedMult,
           onDone: nextStep,
         };
       }
@@ -440,7 +487,6 @@
       nextStep();
     }
 
-    // Wire buttons
     const runBtn = document.getElementById(opts.runBtnId);
     const resetBtn = document.getElementById(opts.resetBtnId);
     const speedBtn = document.getElementById(opts.speedBtnId);
@@ -449,8 +495,7 @@
 
     if (runBtn) {
       runBtn.addEventListener("click", () => {
-        const code = editor ? editor.value : "";
-        const actions = parseCommands(code, mode === "drone");
+        const actions = parseCommands(editor ? editor.value : "", mode === "drone");
         executeActions(actions);
       });
     }
@@ -470,20 +515,27 @@
     }
     if (hintBtn) {
       hintBtn.addEventListener("click", () => {
-        const lvl = levels[currentLevelIdx];
-        if (outEl) outEl.textContent = "Hint: " + lvl.hint;
+        if (outEl) outEl.textContent = "Hint: " + levels[currentLevelIdx].hint;
       });
     }
 
-    clock = new THREE.Clock();
+    // IntersectionObserver off-screen rAF pause
+    let visible = true;
+    if (window.IntersectionObserver) {
+      const io = new IntersectionObserver((e) => { visible = e[0].isIntersecting; }, { threshold: 0.02 });
+      io.observe(mount);
+    }
+
+    const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
+      if (!visible) return;
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
-      // Floating beacon animation + drone hover breathing
-      beaconGroup.rotation.y += dt * 1.4;
-      beaconGroup.position.y = (levels[currentLevelIdx].goal[2] || 0) * 1.35 + Math.sin(t * 2.6) * 0.08;
+      beaconGroup.rotation.y += dt * (mode === "drone" ? 0.9 : 1.4);
+      const goalBaseY = (levels[currentLevelIdx].goal[2] || 0) * 1.35 + (mode === "drone" ? 0.55 : 0.05);
+      beaconGroup.position.y = goalBaseY + Math.sin(t * 2.5) * 0.08;
 
       if (animTarget) {
         animTarget.elapsed += dt;
@@ -506,12 +558,12 @@
     }
 
     window.addEventListener("resize", () => {
-      const nw = mount.clientWidth || 640;
-      const nh = mount.clientHeight || 420;
+      const nw = mount.clientWidth || 780;
+      const nh = mount.clientHeight || 520;
       camera.aspect = nw / nh;
       camera.updateProjectionMatrix();
       renderer.setSize(nw, nh);
-    });
+    }, { passive: true });
 
     buildLevel(0);
     animate();

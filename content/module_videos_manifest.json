@@ -1,0 +1,452 @@
+{
+  "py-variables-telemetry": {
+    "filename": "01_py-variables-telemetry.mp4",
+    "duration_sec": 27.87,
+    "size_mb": 2.25,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\01_py-variables-telemetry.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/01_py-variables-telemetry.mp4",
+    "track_slug": "python",
+    "title": "Variables, F-Strings & Sensor Telemetry"
+  },
+  "py-conditionals-rover-nav": {
+    "filename": "02_py-conditionals-rover-nav.mp4",
+    "duration_sec": 27.63,
+    "size_mb": 2.21,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\02_py-conditionals-rover-nav.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/02_py-conditionals-rover-nav.mp4",
+    "track_slug": "python",
+    "title": "Conditionals & Hazard Navigation Logic"
+  },
+  "py-loops-path-planning": {
+    "filename": "03_py-loops-path-planning.mp4",
+    "duration_sec": 27.23,
+    "size_mb": 2.2,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\03_py-loops-path-planning.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/03_py-loops-path-planning.mp4",
+    "track_slug": "python",
+    "title": "For/While Loops & Grid Path Simulation"
+  },
+  "py-lists-comprehensions": {
+    "filename": "04_py-lists-comprehensions.mp4",
+    "duration_sec": 29.03,
+    "size_mb": 2.32,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\04_py-lists-comprehensions.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/04_py-lists-comprehensions.mp4",
+    "track_slug": "python",
+    "title": "Lists, Slicing & List Comprehensions"
+  },
+  "py-dicts-frequency-maps": {
+    "filename": "05_py-dicts-frequency-maps.mp4",
+    "duration_sec": 29.3,
+    "size_mb": 2.32,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\05_py-dicts-frequency-maps.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/05_py-dicts-frequency-maps.mp4",
+    "track_slug": "python",
+    "title": "Dictionaries & O(1) Frequency Hashing"
+  },
+  "py-functions-scope": {
+    "filename": "06_py-functions-scope.mp4",
+    "duration_sec": 28.89,
+    "size_mb": 2.32,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\06_py-functions-scope.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/06_py-functions-scope.mp4",
+    "track_slug": "python",
+    "title": "Pure Functions, Default Args & Scope"
+  },
+  "py-recursion-backtracking": {
+    "filename": "07_py-recursion-backtracking.mp4",
+    "duration_sec": 30.09,
+    "size_mb": 2.4,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\07_py-recursion-backtracking.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/07_py-recursion-backtracking.mp4",
+    "track_slug": "python",
+    "title": "Recursion & Backtracking Fundamentals"
+  },
+  "py-oop-state-machines": {
+    "filename": "08_py-oop-state-machines.mp4",
+    "duration_sec": 34.0,
+    "size_mb": 2.76,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\08_py-oop-state-machines.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/08_py-oop-state-machines.mp4",
+    "track_slug": "python",
+    "title": "State Machines & Encapsulated Closure Objects"
+  },
+  "js-let-const-templates": {
+    "filename": "09_js-let-const-templates.mp4",
+    "duration_sec": 30.67,
+    "size_mb": 2.53,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\09_js-let-const-templates.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/09_js-let-const-templates.mp4",
+    "track_slug": "javascript",
+    "title": "Block Scope (let/const) & Template Literals"
+  },
+  "js-functions-closures": {
+    "filename": "10_js-functions-closures.mp4",
+    "duration_sec": 26.69,
+    "size_mb": 2.2,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\10_js-functions-closures.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/10_js-functions-closures.mp4",
+    "track_slug": "javascript",
+    "title": "Arrow Functions, Lexical Scope & Closures"
+  },
+  "js-arrays-map-filter": {
+    "filename": "11_js-arrays-map-filter.mp4",
+    "duration_sec": 27.97,
+    "size_mb": 2.33,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\11_js-arrays-map-filter.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/11_js-arrays-map-filter.mp4",
+    "track_slug": "javascript",
+    "title": "Functional Arrays: map, filter & reduce"
+  },
+  "js-objects-destructuring": {
+    "filename": "12_js-objects-destructuring.mp4",
+    "duration_sec": 26.97,
+    "size_mb": 2.26,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\12_js-objects-destructuring.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/12_js-objects-destructuring.mp4",
+    "track_slug": "javascript",
+    "title": "Objects, Destructuring & Spread Operator"
+  },
+  "js-dom-event-delegation": {
+    "filename": "13_js-dom-event-delegation.mp4",
+    "duration_sec": 28.12,
+    "size_mb": 2.35,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\13_js-dom-event-delegation.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/13_js-dom-event-delegation.mp4",
+    "track_slug": "javascript",
+    "title": "DOM Selection & Event Delegation Patterns"
+  },
+  "js-promises-async-await": {
+    "filename": "14_js-promises-async-await.mp4",
+    "duration_sec": 27.13,
+    "size_mb": 2.26,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\14_js-promises-async-await.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/14_js-promises-async-await.mp4",
+    "track_slug": "javascript",
+    "title": "Event Loop, Promises & async/await"
+  },
+  "js-sets-maps-caching": {
+    "filename": "15_js-sets-maps-caching.mp4",
+    "duration_sec": 27.83,
+    "size_mb": 2.33,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\15_js-sets-maps-caching.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/15_js-sets-maps-caching.mp4",
+    "track_slug": "javascript",
+    "title": "ES6 Map, Set & Memoization Caches"
+  },
+  "js-error-handling-classes": {
+    "filename": "16_js-error-handling-classes.mp4",
+    "duration_sec": 32.93,
+    "size_mb": 2.71,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\16_js-error-handling-classes.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/16_js-error-handling-classes.mp4",
+    "track_slug": "javascript",
+    "title": "Custom Error Guards & ES2024 Classes"
+  },
+  "html-semantic-landmarks": {
+    "filename": "17_html-semantic-landmarks.mp4",
+    "duration_sec": 33.03,
+    "size_mb": 2.57,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\17_html-semantic-landmarks.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/17_html-semantic-landmarks.mp4",
+    "track_slug": "html",
+    "title": "Semantic Landmarks (<header>, <main>, <nav>)"
+  },
+  "html-articles-cards-hierarchy": {
+    "filename": "18_html-articles-cards-hierarchy.mp4",
+    "duration_sec": 27.43,
+    "size_mb": 2.18,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\18_html-articles-cards-hierarchy.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/18_html-articles-cards-hierarchy.mp4",
+    "track_slug": "html",
+    "title": "Document Outline (h1-h6, article, section)"
+  },
+  "html-accessible-forms": {
+    "filename": "19_html-accessible-forms.mp4",
+    "duration_sec": 33.73,
+    "size_mb": 2.72,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\19_html-accessible-forms.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/19_html-accessible-forms.mp4",
+    "track_slug": "html",
+    "title": "Accessible Forms, Labels & Native Validation"
+  },
+  "html-tables-media-aria": {
+    "filename": "20_html-tables-media-aria.mp4",
+    "duration_sec": 32.09,
+    "size_mb": 2.53,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\20_html-tables-media-aria.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/20_html-tables-media-aria.mp4",
+    "track_slug": "html",
+    "title": "Semantic Tables, Figures & ARIA Attributes"
+  },
+  "css-box-model-tokens": {
+    "filename": "21_css-box-model-tokens.mp4",
+    "duration_sec": 28.46,
+    "size_mb": 2.3,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\21_css-box-model-tokens.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/21_css-box-model-tokens.mp4",
+    "track_slug": "css",
+    "title": "Box Model (border-box) & CSS Custom Properties"
+  },
+  "css-flexbox-alignment": {
+    "filename": "22_css-flexbox-alignment.mp4",
+    "duration_sec": 34.86,
+    "size_mb": 2.77,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\22_css-flexbox-alignment.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/22_css-flexbox-alignment.mp4",
+    "track_slug": "css",
+    "title": "Flexbox Main/Cross Axis & Bridge Alignment"
+  },
+  "css-grid-responsive": {
+    "filename": "23_css-grid-responsive.mp4",
+    "duration_sec": 27.82,
+    "size_mb": 2.28,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\23_css-grid-responsive.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/23_css-grid-responsive.mp4",
+    "track_slug": "css",
+    "title": "2D CSS Grid (repeat, minmax, fr Tracks)"
+  },
+  "css-responsive-states": {
+    "filename": "24_css-responsive-states.mp4",
+    "duration_sec": 27.87,
+    "size_mb": 2.28,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\24_css-responsive-states.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/24_css-responsive-states.mp4",
+    "track_slug": "css",
+    "title": "Media Queries, :focus-visible & Transitions"
+  },
+  "sql-select-projection": {
+    "filename": "25_sql-select-projection.mp4",
+    "duration_sec": 35.9,
+    "size_mb": 2.87,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\25_sql-select-projection.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/25_sql-select-projection.mp4",
+    "track_slug": "sql",
+    "title": "SELECT Projection, Aliases & DISTINCT"
+  },
+  "sql-where-predicates": {
+    "filename": "26_sql-where-predicates.mp4",
+    "duration_sec": 30.4,
+    "size_mb": 2.42,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\26_sql-where-predicates.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/26_sql-where-predicates.mp4",
+    "track_slug": "sql",
+    "title": "Filtering with WHERE, AND/OR, IN & LIKE"
+  },
+  "sql-order-limit-pagination": {
+    "filename": "27_sql-order-limit-pagination.mp4",
+    "duration_sec": 34.33,
+    "size_mb": 2.72,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\27_sql-order-limit-pagination.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/27_sql-order-limit-pagination.mp4",
+    "track_slug": "sql",
+    "title": "Sorting (ORDER BY) & Keyset/Offset LIMIT"
+  },
+  "sql-aggregates-groupby": {
+    "filename": "28_sql-aggregates-groupby.mp4",
+    "duration_sec": 33.2,
+    "size_mb": 2.65,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\28_sql-aggregates-groupby.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/28_sql-aggregates-groupby.mp4",
+    "track_slug": "sql",
+    "title": "Aggregations (COUNT, AVG, SUM) & GROUP BY"
+  },
+  "sql-having-case-when": {
+    "filename": "29_sql-having-case-when.mp4",
+    "duration_sec": 29.27,
+    "size_mb": 2.34,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\29_sql-having-case-when.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/29_sql-having-case-when.mp4",
+    "track_slug": "sql",
+    "title": "HAVING Filters & Conditional CASE WHEN Buckets"
+  },
+  "sql-inner-left-joins": {
+    "filename": "30_sql-inner-left-joins.mp4",
+    "duration_sec": 30.33,
+    "size_mb": 2.44,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\30_sql-inner-left-joins.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/30_sql-inner-left-joins.mp4",
+    "track_slug": "sql",
+    "title": "Multi-Table INNER JOIN & LEFT JOIN Forensics"
+  },
+  "sql-subqueries-ctes": {
+    "filename": "31_sql-subqueries-ctes.mp4",
+    "duration_sec": 33.83,
+    "size_mb": 2.73,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\31_sql-subqueries-ctes.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/31_sql-subqueries-ctes.mp4",
+    "track_slug": "sql",
+    "title": "Common Table Expressions (WITH CTEs) & Subqueries"
+  },
+  "sql-window-functions": {
+    "filename": "32_sql-window-functions.mp4",
+    "duration_sec": 33.6,
+    "size_mb": 2.74,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\32_sql-window-functions.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/32_sql-window-functions.mp4",
+    "track_slug": "sql",
+    "title": "Window Ranking (RANK() OVER, PARTITION BY)"
+  },
+  "c-memory-pointers": {
+    "filename": "33_c-memory-pointers.mp4",
+    "duration_sec": 26.3,
+    "size_mb": 2.15,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\33_c-memory-pointers.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/33_c-memory-pointers.mp4",
+    "track_slug": "c-lang",
+    "title": "Memory Addresses (&), Pointers (*) & sizeof"
+  },
+  "c-arrays-pointer-arithmetic": {
+    "filename": "34_c-arrays-pointer-arithmetic.mp4",
+    "duration_sec": 32.43,
+    "size_mb": 2.6,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\34_c-arrays-pointer-arithmetic.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/34_c-arrays-pointer-arithmetic.mp4",
+    "track_slug": "c-lang",
+    "title": "Contiguous Arrays, Loops & Pointer Offsets"
+  },
+  "c-structs-telemetry": {
+    "filename": "35_c-structs-telemetry.mp4",
+    "duration_sec": 26.95,
+    "size_mb": 2.19,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\35_c-structs-telemetry.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/35_c-structs-telemetry.mp4",
+    "track_slug": "c-lang",
+    "title": "Structs, Memory Layout & Formatted printf"
+  },
+  "cpp-fast-io-vectors": {
+    "filename": "36_cpp-fast-io-vectors.mp4",
+    "duration_sec": 29.32,
+    "size_mb": 2.34,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\36_cpp-fast-io-vectors.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/36_cpp-fast-io-vectors.mp4",
+    "track_slug": "cpp",
+    "title": "Fast I/O, std::vector & Range-Based Loops"
+  },
+  "cpp-references-const": {
+    "filename": "37_cpp-references-const.mp4",
+    "duration_sec": 32.0,
+    "size_mb": 2.55,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\37_cpp-references-const.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/37_cpp-references-const.mp4",
+    "track_slug": "cpp",
+    "title": "Zero-Copy References (const T&) & Helper Functions"
+  },
+  "cpp-stl-maps-sorting": {
+    "filename": "38_cpp-stl-maps-sorting.mp4",
+    "duration_sec": 37.53,
+    "size_mb": 2.96,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\38_cpp-stl-maps-sorting.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/38_cpp-stl-maps-sorting.mp4",
+    "track_slug": "cpp",
+    "title": "STL std::sort, std::map & Complexity Tradeoffs"
+  },
+  "rust-immutability-ranges": {
+    "filename": "39_rust-immutability-ranges.mp4",
+    "duration_sec": 30.37,
+    "size_mb": 2.49,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\39_rust-immutability-ranges.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/39_rust-immutability-ranges.mp4",
+    "track_slug": "rust",
+    "title": "Immutability, let mut & Inclusive Range Loops"
+  },
+  "rust-ownership-borrowing": {
+    "filename": "40_rust-ownership-borrowing.mp4",
+    "duration_sec": 31.7,
+    "size_mb": 2.61,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\40_rust-ownership-borrowing.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/40_rust-ownership-borrowing.mp4",
+    "track_slug": "rust",
+    "title": "Ownership Move Semantics & Shared Borrows (&T)"
+  },
+  "rust-match-result-option": {
+    "filename": "41_rust-match-result-option.mp4",
+    "duration_sec": 27.8,
+    "size_mb": 2.32,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\41_rust-match-result-option.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/41_rust-match-result-option.mp4",
+    "track_slug": "rust",
+    "title": "Exhaustive match, Option<T> & Zero-Null Safety"
+  },
+  "java-classes-encapsulation": {
+    "filename": "42_java-classes-encapsulation.mp4",
+    "duration_sec": 33.56,
+    "size_mb": 2.75,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\42_java-classes-encapsulation.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/42_java-classes-encapsulation.mp4",
+    "track_slug": "java",
+    "title": "Classes, Constructors & Private Encapsulation"
+  },
+  "java-inheritance-interfaces": {
+    "filename": "43_java-inheritance-interfaces.mp4",
+    "duration_sec": 34.6,
+    "size_mb": 2.79,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\43_java-inheritance-interfaces.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/43_java-inheritance-interfaces.mp4",
+    "track_slug": "java",
+    "title": "Interfaces, Polymorphism & @Override Contracts"
+  },
+  "java-arraylist-streams": {
+    "filename": "44_java-arraylist-streams.mp4",
+    "duration_sec": 27.0,
+    "size_mb": 2.22,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\44_java-arraylist-streams.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/44_java-arraylist-streams.mp4",
+    "track_slug": "java",
+    "title": "ArrayList<T>, Generics & Loop Filtering"
+  },
+  "php-typed-functions-arrays": {
+    "filename": "45_php-typed-functions-arrays.mp4",
+    "duration_sec": 26.76,
+    "size_mb": 2.18,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\45_php-typed-functions-arrays.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/45_php-typed-functions-arrays.mp4",
+    "track_slug": "php",
+    "title": "Strict Types, Associative Arrays & Interpolation"
+  },
+  "php-request-sanitization": {
+    "filename": "46_php-request-sanitization.mp4",
+    "duration_sec": 33.0,
+    "size_mb": 2.61,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\46_php-request-sanitization.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/46_php-request-sanitization.mp4",
+    "track_slug": "php",
+    "title": "Input Validation, htmlspecialchars & Routing"
+  },
+  "php-pdo-prepared-sql": {
+    "filename": "47_php-pdo-prepared-sql.mp4",
+    "duration_sec": 33.0,
+    "size_mb": 2.63,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\47_php-pdo-prepared-sql.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/47_php-pdo-prepared-sql.mp4",
+    "track_slug": "php",
+    "title": "PDO Prepared Statements & Safe SQL Bridges"
+  },
+  "bash-navigation-streams": {
+    "filename": "48_bash-navigation-streams.mp4",
+    "duration_sec": 28.93,
+    "size_mb": 2.36,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\48_bash-navigation-streams.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/48_bash-navigation-streams.mp4",
+    "track_slug": "bash",
+    "title": "Working Directory, Files & Standard Streams"
+  },
+  "bash-pipes-grep-awk": {
+    "filename": "49_bash-pipes-grep-awk.mp4",
+    "duration_sec": 33.17,
+    "size_mb": 2.65,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\49_bash-pipes-grep-awk.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/49_bash-pipes-grep-awk.mp4",
+    "track_slug": "bash",
+    "title": "Unix Pipes (|), grep Filtering & Redirection"
+  },
+  "bash-variables-conditionals": {
+    "filename": "50_bash-variables-conditionals.mp4",
+    "duration_sec": 35.03,
+    "size_mb": 2.84,
+    "local_path": "D:\\Projects\\codequest-bd-videos\\final\\50_bash-variables-conditionals.mp4",
+    "cdn_url": "https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/50_bash-variables-conditionals.mp4",
+    "track_slug": "bash",
+    "title": "Shell Variables, Exit Codes ($?) & Strict Mode"
+  }
+}

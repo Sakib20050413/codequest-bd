@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Design System &amp; 3D Studio Preview — CodeQuest BD{% endblock %}
+{% block content %}
+<section class="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 space-y-6">
+  <div class="stitch-card p-8 space-y-3">
+    <p class="text-xs font-extrabold uppercase tracking-widest text-primary">CodeQuest BD 2026–2027 Design Preview</p>
+    <h1 class="text-3xl font-extrabold text-ink">Interactive 3D &amp; Editorial Studio Showcase</h1>
+    <p class="text-sm text-ink-muted">{{ total_courses }} Engineering Tracks &bull; {{ total_lessons }} Deep Bilingual Modules &bull; {{ flagship_games|length }} Flagship Interactive Studios.</p>
+  </div>
+</section>
+{% endblock %}

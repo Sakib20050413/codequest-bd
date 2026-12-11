@@ -1,4 +1,7 @@
 staticfiles/
+staticfiles_build/
+db.sqlite3
+db.sqlite3-journal
 docs/
 php_sessional_crud/
 .git/
@@ -6,3 +9,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .playwright-mcp/
+.env
+.env.*
+.vscode/
+.idea/

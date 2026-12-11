@@ -1,170 +1,192 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Retention Profile &amp; 300-DPI Credentials — {{ user.username }} — CodeQuest LMS{% endblock %}
+{% block title %}User Panel ({{ role_label }}) — {{ user.username }} — CodeQuest LMS{% endblock %}
 
 {% block content %}
-<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-8">
-  <!-- STITCH V2 LEARNER PROFILE HEADER (Monogram Avatar + Verified Scholar + GitHub Export) -->
-  <div class="stitch-card p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-    <div class="flex items-center gap-4 sm:gap-5">
-      <div class="w-16 h-16 rounded-full bg-primary-bright border-2 border-primary text-white font-extrabold text-2xl flex items-center justify-center shadow-[0_4px_0_0_var(--cq-btn-shadow)] uppercase shrink-0">
+<section class="max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-6">
+  <!-- UNIFIED USER PANEL HEADER (Role Tier Badge + Public Portfolio Link + GitHub Export) -->
+  <div class="cq-panel p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <div class="flex items-center gap-4 min-w-0">
+      <div class="w-16 h-16 rounded-2xl bg-primary text-white font-display font-bold text-2xl flex items-center justify-center uppercase shrink-0 shadow-lg">
         {{ profile.display_name|default:user.username|slice:":2" }}
       </div>
-      <div class="space-y-1">
+      <div class="space-y-1 min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-2xl sm:text-3xl font-extrabold text-ink">{{ profile.display_name|default:user.username }}</h1>
-          <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary-deep text-xs font-extrabold inline-flex items-center gap-1">
-            <span class="material-symbols-outlined text-[14px]">verified</span> Verified Scholar
+          <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink truncate">{{ profile.display_name|default:user.username }}</h1>
+          <span class="px-2.5 py-0.5 rounded-lg font-mono text-[11px] font-bold {% if role_tier == 3 %}bg-secondary-soft text-secondary{% elif role_tier == 2 %}bg-primary-soft text-primary{% else %}bg-signal-pass/15 text-signal-pass{% endif %}">
+            Tier {{ role_tier }} &bull; {{ role_label }}
           </span>
         </div>
-        <p class="text-sm font-mono text-ink-muted">{{ profile.university_batch|default:"Open Learner" }} &bull; @{{ user.username }} &bull; ID: CQ-2026-{{ user.id|stringformat:"04d" }}</p>
+        <p class="text-xs sm:text-sm font-mono text-ink-muted truncate">
+          {{ profile.university_batch|default:"Independent Learner" }} &bull; @{{ user.username }} &bull; ID: CQ-2026-{{ user.id|stringformat:"04d" }}
+        </p>
+        {% if profile.bio %}<p class="text-xs text-ink-subtle max-w-xl">{{ profile.bio }}</p>{% endif %}
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2.5">
-      <button type="button" id="github-export-btn" class="btn-stitch-secondary px-4 py-2.5 min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[17px] text-primary">code</span>
-        <span>Export GitHub Portfolio</span>
-      </button>
-      <a href="#verified-certificate" class="btn-stitch-primary px-5 py-2.5 min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[17px]">workspace_premium</span>
-        <span>View Certificate</span>
+    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+      <a href="{% url 'public_profile_view' user.username %}" class="btn-cq-secondary px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px] text-primary">public</span>
+        <span>Public Portfolio</span>
       </a>
+      <button type="button" id="github-export-btn" class="btn-cq-secondary px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px] text-primary">code</span>
+        <span>Export GitHub README</span>
+      </button>
+      {% if role_tier >= 3 or user.is_staff %}
+      <a href="{% url 'admin_panel' %}" class="btn-cq-primary px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">admin_panel_settings</span>
+        <span>Admin CMS</span>
+      </a>
+      {% endif %}
     </div>
   </div>
 
-  <!-- 4 UNIFORM STITCH V2 KPI CARDS (Streak + Freeze Shields | Total XP | Daily Goal Ring | Credentials) -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-    <div class="stitch-card p-5 flex items-center justify-between gap-3">
-      <div class="space-y-1">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-ink-subtle">Current Streak</p>
-        <p class="text-2xl font-extrabold text-ink">{{ profile.streak }}-Day Streak</p>
-        <p class="text-xs font-bold text-secondary">{{ profile.freeze_shields|default:2 }} Streak Freeze Shields</p>
-      </div>
-      <div class="w-12 h-12 rounded-2xl bg-secondary-soft border border-secondary-bright/40 text-secondary flex items-center justify-center shrink-0">
-        <span class="material-symbols-outlined text-[24px]">local_fire_department</span>
-      </div>
-    </div>
-
-    <div class="stitch-card p-5 flex items-center justify-between gap-3">
-      <div class="space-y-1">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-ink-subtle">Total Experience</p>
-        <p class="text-2xl font-extrabold text-ink font-mono">{{ profile.xp }} XP</p>
-        <p class="text-xs font-bold text-primary">{{ completed_count }} Modules Verified</p>
-      </div>
-      <div class="w-12 h-12 rounded-2xl bg-primary-soft border border-primary-bright/40 text-primary flex items-center justify-center shrink-0">
-        <span class="material-symbols-outlined text-[24px]">bolt</span>
-      </div>
-    </div>
-
-    <div class="stitch-card p-5 flex items-center justify-between gap-3">
-      <div class="space-y-1">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-ink-subtle">Daily Goal</p>
-        <p class="text-2xl font-extrabold text-ink font-mono">{{ daily_goal_done|default:25 }}/{{ profile.daily_goal_minutes }}m</p>
-        <p class="text-xs font-bold text-tertiary">{{ daily_goal_pct|default:83 }}% target reached</p>
-      </div>
-      <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
-        <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
-          <circle cx="22" cy="22" r="18" fill="none" stroke="var(--cq-low)" stroke-width="5"></circle>
-          <circle cx="22" cy="22" r="18" fill="none" stroke="var(--cq-primary-bright)" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="19"></circle>
-        </svg>
-        <span class="absolute font-mono text-[11px] font-extrabold text-ink">{{ daily_goal_pct|default:83 }}%</span>
-      </div>
-    </div>
-
-    <div class="stitch-card p-5 flex items-center justify-between gap-3">
-      <div class="space-y-1">
-        <p class="text-[11px] font-extrabold uppercase tracking-wider text-ink-subtle">Credentials</p>
-        <p class="text-2xl font-extrabold text-ink">{{ user_certs|length }} Verified</p>
-        <p class="text-xs font-bold text-tertiary">300-DPI &amp; SHA-256</p>
-      </div>
-      <div class="w-12 h-12 rounded-2xl bg-tertiary-soft border border-tertiary/40 text-tertiary flex items-center justify-center shrink-0">
-        <span class="material-symbols-outlined text-[24px]">verified</span>
-      </div>
-    </div>
+  <!-- 8-TAB MULTI-LEVEL WORKSPACE NAVIGATION BAR -->
+  <div class="cq-panel p-2 flex items-center gap-1.5 overflow-x-auto" role="tablist" aria-label="User Panel Navigation">
+    <button type="button" data-up-tab="overview" class="up-tab px-4 py-2.5 rounded-lg text-xs font-extrabold whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px]">
+      <span class="material-symbols-outlined text-[16px]">radar</span> Overview
+    </button>
+    <button type="button" data-up-tab="modules" class="up-tab px-4 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px]">
+      <span class="material-symbols-outlined text-[16px]">grid_view</span> 50-Module Matrix
+    </button>
+    <button type="button" data-up-tab="snippets" class="up-tab px-4 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px]">
+      <span class="material-symbols-outlined text-[16px]">code_blocks</span> Snippets &amp; Runs ({{ saved_snippets|length }})
+    </button>
+    <button type="button" data-up-tab="trophies" class="up-tab px-4 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px]">
+      <span class="material-symbols-outlined text-[16px]">emoji_events</span> Game Vault ({{ total_levels_cleared }}/{{ total_game_levels }})
+    </button>
+    <button type="button" data-up-tab="streak" class="up-tab px-4 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px]">
+      <span class="material-symbols-outlined text-[16px]">local_fire_department</span> Streak &amp; Goals
+    </button>
+    <button type="button" data-up-tab="credentials" class="up-tab px-4 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px]">
+      <span class="material-symbols-outlined text-[16px]">workspace_premium</span> Diplomas ({{ user_certs|length }})
+    </button>
+    <button type="button" data-up-tab="settings" class="up-tab px-4 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px]">
+      <span class="material-symbols-outlined text-[16px]">shield_lock</span> Account &amp; Security
+    </button>
+    {% if role_tier >= 2 or led_cohorts or user.is_staff %}
+    <button type="button" data-up-tab="workspace" class="up-tab px-4 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px]">
+      <span class="material-symbols-outlined text-[16px]">groups</span> Cohort &amp; RBAC
+    </button>
+    {% endif %}
   </div>
 
-  <!-- Daily Study Rhythm Selector -->
-  <div class="stitch-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div>
-      <h2 class="text-sm font-extrabold text-ink">Customize Daily Focus Target</h2>
-      <p class="text-xs text-ink-muted">Choose your daily coding rhythm — synced directly to your profile.</p>
+  <!-- =======================================================================
+       TAB 1: OVERVIEW + 6-AXIS MASTERY RADAR + LIVE DAILY GOAL RING
+       ======================================================================= -->
+  <div id="up-pane-overview" class="up-pane space-y-6">
+    <!-- 4 KPI Cards (Real Data-Driven SVG Ring!) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="cq-panel p-5 flex items-center justify-between gap-3">
+        <div class="space-y-1">
+          <p class="font-mono text-[11px] font-bold uppercase text-ink-subtle">Current Streak</p>
+          <p class="font-display text-2xl font-bold text-ink tabular-nums">{{ profile.streak }}-Day Streak</p>
+          <p class="text-xs font-semibold text-secondary">{{ profile.freeze_shields|default:2 }} Freeze Shields</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-secondary-soft text-secondary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]">local_fire_department</span>
+        </div>
+      </div>
+
+      <div class="cq-panel p-5 flex items-center justify-between gap-3">
+        <div class="space-y-1">
+          <p class="font-mono text-[11px] font-bold uppercase text-ink-subtle">Total XP</p>
+          <p class="font-mono text-2xl font-bold text-ink tabular-nums">{{ profile.xp }} XP</p>
+          <p class="text-xs font-semibold text-signal-pass">{{ completed_count }} / 50 Modules</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]">bolt</span>
+        </div>
+      </div>
+
+      <div class="cq-panel p-5 flex items-center justify-between gap-3">
+        <div class="space-y-1">
+          <p class="font-mono text-[11px] font-bold uppercase text-ink-subtle">Daily Goal</p>
+          <p class="font-mono text-2xl font-bold text-ink tabular-nums">{{ daily_goal_done }}/{{ profile.daily_goal_minutes }}m</p>
+          <p class="text-xs font-semibold text-primary tabular-nums">{{ daily_goal_pct }}% reached today</p>
+        </div>
+        <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
+          <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="18" fill="none" stroke="var(--cq-low)" stroke-width="5"></circle>
+            <circle cx="22" cy="22" r="18" fill="none" stroke="var(--cq-primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="{{ ring_dashoffset }}"></circle>
+          </svg>
+          <span class="absolute font-mono text-[10px] font-bold text-ink tabular-nums">{{ daily_goal_pct }}%</span>
+        </div>
+      </div>
+
+      <div class="cq-panel p-5 flex items-center justify-between gap-3">
+        <div class="space-y-1">
+          <p class="font-mono text-[11px] font-bold uppercase text-ink-subtle">Game Mastery</p>
+          <p class="font-mono text-2xl font-bold text-ink tabular-nums">{{ total_levels_cleared }}/{{ total_game_levels }}</p>
+          <p class="text-xs font-semibold text-secondary tabular-nums">{{ total_stars_earned }} Stars &bull; {{ user_certs|length }} Diplomas</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-signal-pass/15 text-signal-pass flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]">stadia_controller</span>
+        </div>
+      </div>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <button type="button" data-goal="15" class="goal-btn px-4 py-2 rounded-full text-xs font-extrabold {% if profile.daily_goal_minutes == 15 %}bg-primary text-white{% else %}bg-surface-low text-ink-muted{% endif %}">15m / day</button>
-      <button type="button" data-goal="30" class="goal-btn px-4 py-2 rounded-full text-xs font-extrabold {% if profile.daily_goal_minutes == 30 %}bg-primary text-white{% else %}bg-surface-low text-ink-muted{% endif %}">30m / day</button>
-      <button type="button" data-goal="45" class="goal-btn px-4 py-2 rounded-full text-xs font-extrabold {% if profile.daily_goal_minutes == 45 %}bg-primary text-white{% else %}bg-surface-low text-ink-muted{% endif %}">45m / day</button>
-      <button type="button" data-goal="60" class="goal-btn px-4 py-2 rounded-full text-xs font-extrabold {% if profile.daily_goal_minutes == 60 %}bg-primary text-white{% else %}bg-surface-low text-ink-muted{% endif %}">60m / day</button>
-    </div>
-  </div>
 
-  <!-- BALANCED 2-COLUMN RETENTION ROW (30-Day Activity Habit Matrix | Weekly Quests + Active Courses) -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <!-- Left 6: 30-Day Activity Habit Matrix -->
-    <div class="lg:col-span-6 stitch-card p-6 space-y-5">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-extrabold text-ink">30-Day Activity Habit Matrix</h2>
-          <p class="text-xs text-ink-muted">Daily coding &amp; autonomous game simulation consistency</p>
-        </div>
-        <span class="px-3 py-1 rounded-full bg-primary-soft text-primary-deep text-xs font-extrabold">{{ consistency_pct|default:"93.3" }}% Consistency</span>
-      </div>
-
-      <div class="grid grid-cols-6 sm:grid-cols-10 gap-2.5" role="grid" aria-label="30-Day Activity Matrix">
-        {% for d in activity_30d %}
-        <div title="{{ d.day }}: {{ d.status|title }}"
-             class="aspect-square rounded-full flex items-center justify-center font-mono text-xs font-extrabold {% if d.status == 'active' %}bg-primary-bright text-white{% elif d.status == 'freeze' %}bg-tertiary-bright text-white{% else %}bg-surface-low border border-stroke text-ink-subtle{% endif %} {% if forloop.last %}ring-2 ring-primary ring-offset-2 ring-offset-surface-card{% endif %}">
-          {% if d.status == 'freeze' %}❄{% else %}{{ forloop.counter }}{% endif %}
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="pt-3 border-t border-stroke flex flex-wrap items-center justify-between gap-3 text-xs font-semibold text-ink-muted">
-        <div class="flex items-center gap-4">
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-primary-bright"></span> Active Day</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-tertiary-bright"></span> Freeze Shield</span>
-        </div>
-        <span>Updated live</span>
-      </div>
-    </div>
-
-    <!-- Right 6: Weekly Quests Tracker + Active Courses -->
-    <div class="lg:col-span-6 stitch-card p-6 space-y-5">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-extrabold text-ink">Weekly Quests Tracker</h2>
-        <span class="px-2.5 py-0.5 rounded-full bg-secondary-soft text-secondary text-xs font-extrabold">Live Quests</span>
-      </div>
-
-      <div class="space-y-3.5">
-        {% for q in weekly_quests %}
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-xs font-bold">
-            <span class="text-ink">{{ q.title }}</span>
-            <span class="font-mono text-primary">{{ q.current }}/{{ q.target }}</span>
-          </div>
-          <div class="w-full h-2.5 rounded-full bg-surface-low overflow-hidden">
-            <div class="h-full rounded-full {% if q.pct >= 100 %}bg-primary-bright{% else %}bg-secondary-bright{% endif %}" style="width: {{ q.pct }}%"></div>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="pt-4 border-t border-stroke space-y-3">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- 6-Axis Live Mastery Radar -->
+      <div class="lg:col-span-5 cq-panel p-6 flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-ink">Active Courses</h3>
-          <a href="{% url 'catalogue' %}" class="text-xs font-extrabold text-primary hover:underline">Browse All →</a>
+          <div>
+            <h2 class="font-display text-lg font-bold text-ink">6-Axis Engineering Mastery Radar</h2>
+            <p class="text-xs text-ink-muted">Computed live from your completed labs &amp; 3D/2D arenas</p>
+          </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {% for item in course_progress|slice:":4" %}
-          <a href="{% url 'course_detail' item.course.slug %}" class="p-3.5 rounded-2xl bg-surface-low border border-stroke hover:border-primary transition-colors space-y-2">
-            <p class="text-xs font-extrabold text-ink truncate">{{ item.course.title }}</p>
-            <div class="flex items-center justify-between text-[11px] font-bold">
-              <span class="text-ink-subtle">{{ item.done }}/{{ item.total }} mods</span>
-              <span class="font-mono text-primary">{{ item.pct }}%</span>
+        <div class="flex items-center justify-center py-2">
+          <svg viewBox="0 0 220 220" class="w-56 h-56" aria-label="6-Axis Mastery Radar">
+            <polygon points="110,30 179.3,70 179.3,150 110,190 40.7,150 40.7,70" fill="none" stroke="var(--cq-stroke)" stroke-width="1"/>
+            <polygon points="110,56.7 156.2,83.3 156.2,136.7 110,163.3 63.8,136.7 63.8,83.3" fill="none" stroke="var(--cq-stroke)" stroke-dasharray="3 3" stroke-width="1"/>
+            <polygon points="110,83.3 133.1,96.7 133.1,123.3 110,136.7 86.9,123.3 86.9,96.7" fill="none" stroke="var(--cq-stroke)" stroke-dasharray="2 3" stroke-width="1"/>
+            <polygon points="{{ mastery_radar.polygon_points }}" fill="var(--cq-primary-soft)" stroke="var(--cq-primary)" stroke-width="2.5"/>
+            {% for ax in mastery_radar.axes %}
+            <circle cx="{{ ax.x }}" cy="{{ ax.y }}" r="4" fill="var(--cq-primary)"/>
+            {% endfor %}
+          </svg>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-stroke text-center">
+          {% for ax in mastery_radar.axes %}
+          <div class="p-2 rounded-lg bg-surface-low">
+            <p class="text-[11px] font-bold text-ink-muted">{{ ax.label }}</p>
+            <p class="font-mono text-xs font-bold text-primary tabular-nums">{{ ax.pct }}% ({{ ax.done }}/{{ ax.total }})</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Weekly Quests + Active Tracks -->
+      <div class="lg:col-span-7 cq-panel p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-lg font-bold text-ink">Weekly Quests &amp; Active Tracks</h2>
+          <a href="{% url 'catalogue' %}" class="text-xs font-bold text-primary hover:underline">Browse All 11 Tracks &rarr;</a>
+        </div>
+        <div class="space-y-3">
+          {% for q in weekly_quests %}
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <a href="{{ q.action_url }}" class="text-ink hover:text-primary">{{ q.title }}</a>
+              <span class="font-mono text-primary tabular-nums">{{ q.current }}/{{ q.target }}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-surface-low overflow-hidden">
+              <div class="h-full rounded-full {% if q.pct >= 100 %}bg-signal-pass{% else %}bg-primary{% endif %}" style="width: {{ q.pct }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="pt-4 border-t border-stroke grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {% for item in course_progress|slice:":6" %}
+          <a href="{% url 'course_detail' item.course.slug %}" class="p-3.5 rounded-xl bg-surface-low border border-stroke hover:border-primary transition-colors space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-extrabold text-ink truncate">{{ item.course.title }}</p>
+              <span class="font-mono text-[11px] font-bold text-primary tabular-nums">{{ item.pct }}%</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-surface-card overflow-hidden">
-              <div class="h-full bg-primary-bright rounded-full" style="width: {{ item.pct }}%"></div>
+              <div class="h-full bg-primary rounded-full" style="width: {{ item.pct }}%"></div>
             </div>
           </a>
           {% endfor %}
@@ -173,92 +195,353 @@
     </div>
   </div>
 
-  <!-- FULL-WIDTH 300-DPI VERIFIED CERTIFICATE SHOWCASE (Stitch V2 Screen 5 Parity!) -->
-  <div id="verified-certificate" class="stitch-card p-6 sm:p-8 space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <span class="px-3 py-1 rounded-full bg-primary-soft text-primary-deep text-xs font-extrabold inline-flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[15px]">verified</span> 300-DPI Print-Ready Credential
-      </span>
-      <a href="{% url 'certificates_hub' %}" class="text-xs font-extrabold text-primary hover:underline">Mint / Manage All Diplomas →</a>
+  <!-- =======================================================================
+       TAB 2: 11-TRACK x 50-MODULE PROGRESS MATRIX
+       ======================================================================= -->
+  <div id="up-pane-modules" class="up-pane hidden space-y-5">
+    <div class="cq-panel p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl font-bold text-ink">Full 11-Track &times; 50-Module Mastery Matrix</h2>
+          <p class="text-xs text-ink-muted">Click any module node to jump straight into its narrated video + interactive IDE.</p>
+        </div>
+        <span class="font-mono text-xs font-bold text-primary tabular-nums">{{ completed_count }} / 50 Completed</span>
+      </div>
+      <div class="space-y-4">
+        {% for row in module_matrix %}
+        <div class="p-4 rounded-xl bg-surface-low border border-stroke space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-sm text-ink">{{ row.course_title }}</span>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-surface-card border border-stroke text-ink-muted">{{ row.language }}</span>
+            </div>
+            <span class="font-mono text-xs font-bold text-primary tabular-nums">{{ row.done }}/{{ row.total }} ({{ row.pct }}%)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            {% for m in row.modules %}
+            <a href="{{ m.url }}" class="p-2.5 rounded-lg border text-xs transition-colors flex items-center justify-between gap-2 {% if m.status == 'COMPLETED' %}bg-signal-pass/10 border-signal-pass/40 text-ink{% else %}bg-surface-card border-stroke text-ink-muted hover:border-primary hover:text-ink{% endif %}">
+              <span class="truncate"><strong class="font-mono">#{{ m.order }}</strong> {{ m.title }}</span>
+              <span class="font-mono text-[11px] font-bold shrink-0 {% if m.status == 'COMPLETED' %}text-signal-pass{% else %}text-ink-subtle{% endif %}">
+                {% if m.status == 'COMPLETED' %}✓{% else %}○{% endif %}
+              </span>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       TAB 3: SAVED CODE SNIPPETS & EXECUTION RUN HISTORY
+       ======================================================================= -->
+  <div id="up-pane-snippets" class="up-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-7 cq-panel p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-lg font-bold text-ink">Saved Code Snippets ({{ saved_snippets|length }})</h2>
+        <a href="{% url 'playground' %}" class="btn-cq-primary px-3.5 py-1.5 rounded-lg text-xs font-extrabold">+ New in Sandbox</a>
+      </div>
+      <div class="space-y-3" id="snippets-list">
+        {% for s in saved_snippets %}
+        <div class="p-4 rounded-xl bg-surface-low border border-stroke flex flex-col sm:flex-row sm:items-center justify-between gap-3" data-snip-row="{{ s.id }}">
+          <div class="min-w-0 space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-primary-soft text-primary font-mono text-[11px] font-bold uppercase">{{ s.language }}</span>
+              <p class="font-bold text-sm text-ink truncate">{{ s.title }}</p>
+            </div>
+            <p class="font-mono text-[11px] text-ink-subtle truncate">{{ s.code|truncatechars:90 }}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="{% url 'playground' %}?snippet={{ s.share_token }}" class="btn-cq-secondary px-3 py-1.5 rounded-lg text-xs font-bold">Open</a>
+            <button type="button" onclick="deleteSnippet({{ s.id }})" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-bold hover:bg-rose-500 hover:text-white transition-colors">Delete</button>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-sm text-ink-muted py-6 text-center">No saved snippets yet. Click <strong>Save Snippet</strong> inside any Lesson or the 10-Language Playground.</p>
+        {% endfor %}
+      </div>
     </div>
 
+    <div class="lg:col-span-5 cq-panel p-6 space-y-4">
+      <h2 class="font-display text-lg font-bold text-ink">Recent Sandbox Runs</h2>
+      <div class="space-y-2 max-h-[480px] overflow-y-auto">
+        {% for r in run_history %}
+        <div class="p-3 rounded-xl bg-surface-low border border-stroke flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <p class="font-mono font-bold text-ink truncate">{{ r.language|upper }} &bull; {{ r.source }}</p>
+            <p class="font-mono text-[11px] text-ink-subtle truncate">{{ r.engine }} &bull; {{ r.execution_time_ms }}ms</p>
+          </div>
+          <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold shrink-0 {% if r.ok %}bg-signal-pass/15 text-signal-pass{% else %}bg-rose-500/15 text-rose-500{% endif %}">
+            {% if r.ok %}PASS{% else %}ERR{% endif %}
+          </span>
+        </div>
+        {% empty %}
+        <p class="text-xs text-ink-muted py-6 text-center">Run code in any lesson or playground to populate execution telemetry here.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       TAB 4: 36-LEVEL GAME TROPHY VAULT & BADGES
+       ======================================================================= -->
+  <div id="up-pane-trophies" class="up-pane hidden space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for gv in game_trophy_vault %}
+      <div class="cq-panel p-5 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="font-mono text-[11px] font-bold uppercase text-primary">{{ gv.game.category }}</p>
+            <h3 class="font-display text-base font-bold text-ink">{{ gv.game.title }}</h3>
+          </div>
+          <span class="font-mono text-xs font-bold text-secondary tabular-nums">{{ gv.cleared_count }}/{{ gv.total_levels }}</span>
+        </div>
+        <div class="grid grid-cols-6 gap-1.5">
+          {% for lv in gv.levels %}
+          <div class="aspect-square rounded-lg border flex flex-col items-center justify-center font-mono text-[11px] font-bold {% if lv.cleared %}bg-signal-pass/15 border-signal-pass/50 text-signal-pass{% else %}bg-surface-low border-stroke text-ink-subtle{% endif %}" title="Level {{ lv.level }}{% if lv.cleared %} ({{ lv.stars }}★){% endif %}">
+            <span>L{{ lv.level }}</span>
+            {% if lv.cleared %}<span class="text-[9px]">★{{ lv.stars }}</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <a href="{% url 'game_play' gv.game.slug %}" class="btn-cq-secondary w-full py-2 rounded-lg text-xs font-bold inline-flex items-center justify-center">Play Studio &rarr;</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       TAB 5: REAL 90-DAY STREAK HEATMAP & DAILY GOAL ENGINE
+       ======================================================================= -->
+  <div id="up-pane-streak" class="up-pane hidden space-y-6">
+    <div class="cq-panel p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="font-display text-lg font-bold text-ink">Daily Coding Focus Target</h2>
+        <p class="text-xs text-ink-muted">Choose your daily coding rhythm — updates your live ring &amp; XP target immediately.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        {% for mins in "15,30,45,60"|make_list %}{% endfor %}
+        <button type="button" data-goal="15" class="goal-btn px-4 py-2 rounded-lg text-xs font-extrabold {% if profile.daily_goal_minutes == 15 %}bg-primary text-white{% else %}bg-surface-low text-ink-muted border border-stroke{% endif %}">15m / day</button>
+        <button type="button" data-goal="30" class="goal-btn px-4 py-2 rounded-lg text-xs font-extrabold {% if profile.daily_goal_minutes == 30 %}bg-primary text-white{% else %}bg-surface-low text-ink-muted border border-stroke{% endif %}">30m / day</button>
+        <button type="button" data-goal="45" class="goal-btn px-4 py-2 rounded-lg text-xs font-extrabold {% if profile.daily_goal_minutes == 45 %}bg-primary text-white{% else %}bg-surface-low text-ink-muted border border-stroke{% endif %}">45m / day</button>
+        <button type="button" data-goal="60" class="goal-btn px-4 py-2 rounded-lg text-xs font-extrabold {% if profile.daily_goal_minutes == 60 %}bg-primary text-white{% else %}bg-surface-low text-ink-muted border border-stroke{% endif %}">60m / day</button>
+      </div>
+    </div>
+
+    <div class="cq-panel p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-lg font-bold text-ink">90-Day Verified Coding Heatmap</h2>
+          <p class="text-xs text-ink-muted">Backed by real Neon PostgreSQL DailyActivityLog entries ({{ consistency_pct }}% 30-day consistency)</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-10 sm:grid-cols-15 lg:grid-cols-18 gap-1.5">
+        {% for d in activity_90d %}
+        <div title="{{ d.day }} — {{ d.xp }} XP ({{ d.status }})"
+             class="aspect-square rounded-md border {% if d.status == 'active' %}bg-signal-pass border-signal-pass/60{% elif d.status == 'freeze' %}bg-primary border-primary/60{% else %}bg-surface-low border-stroke{% endif %}">
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       TAB 6: VERIFIED 300-DPI DIPLOMAS + REAL ISO-18004 QR + TRACK GATES
+       ======================================================================= -->
+  <div id="up-pane-credentials" class="up-pane hidden space-y-6">
     {% with lead_cert=user_certs|first %}
     {% if lead_cert %}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-      <div class="lg:col-span-8 space-y-4">
-        <p class="text-xs font-extrabold uppercase tracking-widest text-primary">Certificate of Engineering Competence</p>
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-ink">{{ lead_cert.student_name }}</h2>
-        <p class="text-sm text-ink-muted">Has successfully completed automated sandbox assessments and simulation labs for <strong class="text-ink">{{ lead_cert.track_title }}</strong>.</p>
-
-        <div class="p-4 rounded-2xl bg-surface-low border border-stroke space-y-3">
-          <div>
-            <p class="text-[11px] font-extrabold uppercase text-ink-subtle">Credential ID</p>
-            <p class="font-mono text-xs font-bold text-ink mt-0.5">{{ lead_cert.credential_id }}</p>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stroke">
-            <div class="min-w-0">
-              <p class="text-[11px] font-extrabold uppercase text-ink-subtle">Public Verification URL</p>
-              <p id="prof-cert-url" class="font-mono text-xs font-bold text-tertiary truncate">{{ request.scheme }}://{{ request.get_host }}{% url 'verify_certificate_view' lead_cert.credential_id %}</p>
-            </div>
-            <button type="button" id="copy-cert-url" class="btn-stitch-secondary px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1 shrink-0">
-              <span class="material-symbols-outlined text-[15px]">content_copy</span> Copy URL
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a href="{% url 'verify_certificate_view' lead_cert.credential_id %}" class="btn-stitch-primary px-5 py-2.5 min-h-[44px] rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[17px]">download</span> Download 300-DPI PNG
+    <div class="cq-panel p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+      <div class="lg:col-span-8 space-y-3">
+        <span class="font-mono text-xs font-bold uppercase text-primary">Issued 300-DPI Verified Credential</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink">{{ lead_cert.track_title }}</h2>
+        <p class="text-xs font-mono text-ink-muted">ID: {{ lead_cert.credential_id }} &bull; Score: {{ lead_cert.mastery_score }}%</p>
+        <div class="flex flex-wrap items-center gap-2.5 pt-2">
+          <a href="{% url 'verify_certificate_view' lead_cert.credential_id %}" class="btn-cq-primary px-5 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">download</span> Open 300-DPI PNG / PDF
           </a>
-          <a href="{% url 'verify_certificate_view' lead_cert.credential_id %}" class="btn-stitch-secondary px-4 py-2.5 min-h-[44px] rounded-full text-xs font-bold inline-flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[17px]">picture_as_pdf</span> Save PDF
-          </a>
-          <a href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name={{ lead_cert.track_title|urlencode }}&organizationName=CodeQuest+Interactive+LMS&certId={{ lead_cert.credential_id|urlencode }}" target="_blank" rel="noopener" class="btn-stitch-secondary px-4 py-2.5 min-h-[44px] rounded-full text-xs font-bold inline-flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[17px] text-tertiary">share</span> Add to LinkedIn
-          </a>
+          <a href="{% url 'certificates_hub' %}" class="btn-cq-secondary px-4 py-2.5 rounded-xl text-xs font-bold">Manage All Diplomas</a>
         </div>
       </div>
-
-      <div class="lg:col-span-4 p-6 rounded-2xl bg-surface-low border border-stroke flex flex-col items-center justify-center text-center gap-3">
-        <div class="w-32 h-32 rounded-2xl bg-white p-3 border-2 border-stroke flex items-center justify-center">
-          <svg class="w-full h-full text-[#0b1c30]" fill="currentColor" viewBox="0 0 36 36" aria-label="Verification QR Code">
-            <rect fill="none" height="10" rx="1.5" stroke="currentColor" stroke-width="2.5" width="10" x="2" y="2"></rect>
-            <rect height="4" width="4" x="5" y="5"></rect>
-            <rect fill="none" height="10" rx="1.5" stroke="currentColor" stroke-width="2.5" width="10" x="24" y="2"></rect>
-            <rect height="4" width="4" x="27" y="5"></rect>
-            <rect fill="none" height="10" rx="1.5" stroke="currentColor" stroke-width="2.5" width="10" x="2" y="24"></rect>
-            <rect height="4" width="4" x="5" y="27"></rect>
-            <rect height="3" width="3" x="15" y="4"></rect>
-            <rect height="3" width="3" x="15" y="10"></rect>
-            <rect height="6" width="6" x="15" y="15" fill="#10b981"></rect>
-            <rect height="3" width="3" x="24" y="16"></rect>
-            <rect height="3" width="3" x="30" y="16"></rect>
-            <rect height="4" width="4" x="16" y="25"></rect>
-            <rect height="4" width="4" x="24" y="24"></rect>
-            <rect height="4" width="4" x="30" y="29"></rect>
-          </svg>
-        </div>
-        <p class="text-xs font-extrabold text-ink">Scan to Verify</p>
-        <p class="text-[11px] text-ink-subtle">Instant cryptographic ledger check</p>
+      <div class="lg:col-span-4 flex flex-col items-center gap-2 p-4 rounded-xl bg-surface-low border border-stroke">
+        <div id="profile-live-qr" data-url="{{ request.scheme }}://{{ request.get_host }}{% url 'verify_certificate_view' lead_cert.credential_id %}" class="p-2 rounded-xl bg-white border border-stroke"></div>
+        <span class="font-mono text-[11px] font-bold text-ink-subtle">Scan to Verify Live</span>
       </div>
-    </div>
-    {% else %}
-    <div class="p-6 rounded-2xl bg-surface-low border border-stroke flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <p class="text-base font-extrabold text-ink">Ready to issue your first 300-DPI Verified Diploma?</p>
-        <p class="text-xs text-ink-muted mt-0.5">Mint a print-ready PNG/PDF credential with SHA-256 verification URL and LinkedIn share button.</p>
-      </div>
-      <a href="{% url 'certificates_hub' %}" class="btn-stitch-primary px-5 py-2.5 rounded-full text-xs font-extrabold shrink-0">Mint Diploma Now</a>
     </div>
     {% endif %}
     {% endwith %}
+
+    <div class="cq-panel p-6 space-y-4">
+      <h2 class="font-display text-lg font-bold text-ink">11-Track Diploma Unlock Progress (&ge; 80% Required)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        {% for tc in track_certificates %}
+        <div class="p-4 rounded-xl bg-surface-low border border-stroke flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <p class="font-bold text-sm text-ink truncate">{{ tc.course.title }}</p>
+            <div class="w-full h-1.5 rounded-full bg-surface-card overflow-hidden">
+              <div class="h-full {% if tc.eligible %}bg-signal-pass{% else %}bg-primary{% endif %} rounded-full" style="width: {{ tc.pct }}%"></div>
+            </div>
+            <p class="font-mono text-[11px] text-ink-subtle">{{ tc.done }}/{{ tc.total }} modules ({{ tc.pct }}%)</p>
+          </div>
+          {% if tc.cert %}
+          <a href="{% url 'verify_certificate_view' tc.cert.credential_id %}" class="btn-cq-secondary px-3.5 py-2 rounded-lg text-xs font-bold shrink-0">View</a>
+          {% elif tc.eligible %}
+          <button type="button" onclick="claimTrackCert({{ tc.course.id }})" class="btn-cq-primary px-3.5 py-2 rounded-lg text-xs font-extrabold shrink-0">Mint</button>
+          {% else %}
+          <span class="px-3 py-1.5 rounded-lg bg-surface-card border border-stroke font-mono text-[11px] text-ink-subtle shrink-0">Locked</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
   </div>
+
+  <!-- =======================================================================
+       TAB 7: ACCOUNT, IDENTITY, PASSWORD ROTATION & ACTIVE SESSION REVOCATION
+       ======================================================================= -->
+  <div id="up-pane-settings" class="up-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-6 cq-panel p-6 space-y-4">
+      <h2 class="font-display text-lg font-bold text-ink">Identity &amp; Developer Profile</h2>
+      <form id="profile-update-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-ink-muted mb-1">Display Name</label>
+          <input type="text" name="display_name" value="{{ profile.display_name }}" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-low border border-stroke text-sm text-ink" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink-muted mb-1">University / Cohort Batch</label>
+          <input type="text" name="university_batch" value="{{ profile.university_batch }}" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-low border border-stroke text-sm text-ink" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink-muted mb-1">Short Engineering Bio</label>
+          <textarea name="bio" rows="2" maxlength="280" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-low border border-stroke text-sm text-ink">{{ profile.bio }}</textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-ink-muted mb-1">GitHub Username</label>
+            <input type="text" name="github_username" value="{{ profile.github_username }}" placeholder="Sakib20050413" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-low border border-stroke text-sm font-mono text-ink" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-ink-muted mb-1">Preferred Guide Language</label>
+            <select name="preferred_lang" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-low border border-stroke text-sm text-ink">
+              <option value="en" {% if profile.preferred_lang == "en" %}selected{% endif %}>English (EN)</option>
+              <option value="bn" {% if profile.preferred_lang == "bn" %}selected{% endif %}>বাংলা (BN)</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-cq-primary px-5 py-2.5 rounded-xl text-xs font-extrabold">Save Profile Changes</button>
+      </form>
+    </div>
+
+    <div class="lg:col-span-6 space-y-6">
+      <div class="cq-panel p-6 space-y-4">
+        <h2 class="font-display text-lg font-bold text-ink">Change Password (Argon2id Hardened)</h2>
+        <form id="password-change-form" class="space-y-3">
+          <input type="password" name="current_password" required placeholder="Current Password" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-low border border-stroke text-sm text-ink" />
+          <input type="password" name="new_password" required minlength="10" placeholder="New Password (min 10 chars, upper+lower+digit)" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-low border border-stroke text-sm text-ink" />
+          <input type="password" name="confirm_password" required minlength="10" placeholder="Confirm New Password" class="w-full px-3.5 py-2.5 rounded-xl bg-surface-low border border-stroke text-sm text-ink" />
+          <button type="submit" class="btn-cq-secondary px-5 py-2.5 rounded-xl text-xs font-extrabold">Rotate Password</button>
+        </form>
+      </div>
+
+      <div class="cq-panel p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-display text-lg font-bold text-ink">Active Signed-In Sessions</h2>
+          <button type="button" onclick="revokeSession('all_others')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-bold hover:bg-rose-500 hover:text-white transition-colors">Sign Out Other Devices</button>
+        </div>
+        <div class="space-y-2.5">
+          {% for sess in active_sessions %}
+          <div class="p-3 rounded-xl bg-surface-low border border-stroke flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <p class="font-mono font-bold text-ink truncate">{{ sess.ip_address }} {% if sess.is_current %}<span class="text-signal-pass">(Current Device)</span>{% endif %}</p>
+              <p class="text-[11px] text-ink-subtle truncate">{{ sess.user_agent|truncatechars:64 }}</p>
+            </div>
+            {% if not sess.is_current %}
+            <button type="button" onclick="revokeSession('{{ sess.session_key }}')" class="px-2.5 py-1 rounded bg-surface-card border border-stroke text-rose-500 font-bold shrink-0">Revoke</button>
+            {% endif %}
+          </div>
+          {% empty %}
+          <p class="text-xs text-ink-muted">Current session active on PostgreSQL persistent session store.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       TAB 8: TIER 2 COHORT COMMAND & TIER 3 ADMIN/INSTRUCTOR LAUNCHER
+       ======================================================================= -->
+  {% if role_tier >= 2 or led_cohorts or user.is_staff %}
+  <div id="up-pane-workspace" class="up-pane hidden space-y-6">
+    <div class="cq-panel p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl font-bold text-ink">Cohort &amp; Instructor Command</h2>
+          <p class="text-xs text-ink-muted">Manage university batches, export CSV lab progress reports, or open the Tier 3 Admin CMS.</p>
+        </div>
+        {% if user.is_staff %}
+        <a href="{% url 'admin_panel' %}" class="btn-cq-primary px-5 py-2.5 rounded-xl text-xs font-extrabold">Open Tier 3 Admin CMS &rarr;</a>
+        {% endif %}
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for c in led_cohorts %}
+        <div class="p-4 rounded-xl bg-surface-low border border-stroke flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm text-ink">{{ c.name }}</p>
+            <p class="font-mono text-xs text-ink-subtle">Join Code: {{ c.join_code }} &bull; {{ c.member_count }} Members</p>
+          </div>
+          <a href="{% url 'cohort_detail_view' c.slug %}" class="btn-cq-secondary px-4 py-2 rounded-lg text-xs font-bold shrink-0">Open Matrix</a>
+        </div>
+        {% empty %}
+        <p class="text-xs text-ink-muted">No cohorts assigned yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
 </section>
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="{% static 'js/engines/cert_hd.js' %}"></script>
 <script>
 (function () {
+  // Multi-Tab Switcher synced to ?tab=
+  const tabs = document.querySelectorAll(".up-tab");
+  const panes = document.querySelectorAll(".up-pane");
+  function activateTab(name) {
+    let matched = false;
+    panes.forEach(p => {
+      const on = p.id === "up-pane-" + name;
+      p.classList.toggle("hidden", !on);
+      if (on) matched = true;
+    });
+    if (!matched) {
+      name = "overview";
+      const ov = document.getElementById("up-pane-overview");
+      if (ov) ov.classList.remove("hidden");
+    }
+    tabs.forEach(b => {
+      const on = b.getAttribute("data-up-tab") === name;
+      b.className = on
+        ? "up-tab px-4 py-2.5 rounded-lg text-xs font-extrabold whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px] bg-primary text-white"
+        : "up-tab px-4 py-2.5 rounded-lg text-xs font-bold whitespace-nowrap inline-flex items-center gap-1.5 min-h-[40px] text-ink-muted hover:text-ink hover:bg-surface-low";
+    });
+  }
+  tabs.forEach(b => b.addEventListener("click", () => {
+    const t = b.getAttribute("data-up-tab");
+    activateTab(t);
+    try { history.replaceState(null, "", "?tab=" + t); } catch (_) {}
+  }));
+  activateTab("{{ active_tab|default:'overview'|escapejs }}");
+
+  // Render real ISO-18004 QR code on credentials tab
+  const qrEl = document.getElementById("profile-live-qr");
+  if (qrEl && window.CodeQuestQR) {
+    qrEl.innerHTML = window.CodeQuestQR.renderSvg(qrEl.getAttribute("data-url"), 112);
+  }
+
+  // Daily Goal Update
   document.querySelectorAll(".goal-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const mins = parseInt(btn.getAttribute("data-goal"), 10);
@@ -266,45 +549,101 @@
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
         body: JSON.stringify({ minutes: mins })
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (res.success) {
-          document.querySelectorAll(".goal-btn").forEach(b => {
-            b.className = "goal-btn px-4 py-2 rounded-full text-xs font-extrabold bg-surface-low text-ink-muted";
-          });
-          btn.className = "goal-btn px-4 py-2 rounded-full text-xs font-extrabold bg-primary text-white";
-          window.CQ.toast("Daily Goal Saved", "Target updated to " + mins + " minutes per day.", "timer");
+      }).then(r => r.json()).then(d => {
+        if (d.ok) {
+          window.CQ.toast("Daily Goal Updated", `Saved ${mins} min/day target.`, "check_circle");
+          setTimeout(() => location.reload(), 500);
         }
       });
     });
   });
 
-  const copyBtn = document.getElementById("copy-cert-url");
-  const urlEl = document.getElementById("prof-cert-url");
-  if (copyBtn && urlEl) {
-    copyBtn.addEventListener("click", () => {
-      navigator.clipboard.writeText(urlEl.textContent.trim()).then(() => {
-        window.CQ.toast("Verification URL Copied", "Paste directly into your CV or LinkedIn profile.", "content_copy");
+  // GitHub Portfolio README Export
+  const ghBtn = document.getElementById("github-export-btn");
+  if (ghBtn) {
+    ghBtn.addEventListener("click", () => {
+      fetch("{% url 'api_portfolio_export' %}").then(r => r.json()).then(d => {
+        if (d && d.markdown) {
+          navigator.clipboard.writeText(d.markdown).then(() => {
+            window.CQ.toast("GitHub Portfolio Copied!", "Paste directly into your GitHub Profile README.md.", "code");
+          });
+        }
       });
     });
   }
 
-  const ghBtn = document.getElementById("github-export-btn");
-  if (ghBtn) {
-    ghBtn.addEventListener("click", () => {
-      fetch("/api/portfolio-export/")
-        .then(r => r.json())
-        .then(res => {
-          if (res.markdown) {
-            return navigator.clipboard.writeText(res.markdown).then(() => {
-              window.CQ.toast("GitHub Portfolio README Copied!", "Paste straight into your GitHub profile README.md.", "code");
-            });
-          }
-        })
-        .catch(() => window.CQ.toast("Export Error", "Could not generate portfolio summary.", "error"));
+  // Identity Profile Update Form
+  const profForm = document.getElementById("profile-update-form");
+  if (profForm) {
+    profForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(profForm);
+      const payload = Object.fromEntries(fd.entries());
+      fetch("{% url 'api_update_profile' %}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
+        body: JSON.stringify(payload)
+      }).then(r => r.json()).then(d => {
+        if (d.ok) window.CQ.toast("Profile Updated", "Your developer identity has been saved to PostgreSQL.", "check_circle");
+        else window.CQ.toast("Update Error", d.error || "Check input values.", "error");
+      });
     });
   }
+
+  // Password Change Form
+  const pwForm = document.getElementById("password-change-form");
+  if (pwForm) {
+    pwForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(pwForm);
+      fetch("{% url 'api_change_password' %}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
+        body: JSON.stringify(Object.fromEntries(fd.entries()))
+      }).then(r => r.json()).then(d => {
+        if (d.ok) { pwForm.reset(); window.CQ.toast("Password Rotated", "Rehashed cleanly with Argon2id.", "shield_lock"); }
+        else window.CQ.toast("Password Rejected", d.error || "Check password requirements.", "error");
+      });
+    });
+  }
+
+  window.deleteSnippet = function (id) {
+    fetch(`/api/snippets/${id}/`, {
+      method: "DELETE",
+      headers: { "X-CSRFToken": window.CQ.csrfToken() }
+    }).then(r => r.json()).then(d => {
+      if (d.ok) {
+        const row = document.querySelector(`[data-snip-row="${id}"]`);
+        if (row) row.remove();
+        window.CQ.toast("Snippet Deleted", "Removed from your library.", "delete");
+      }
+    });
+  };
+
+  window.revokeSession = function (keyOrAll) {
+    const body = keyOrAll === "all_others" ? { revoke_all_others: true } : { session_key: keyOrAll };
+    fetch("{% url 'api_revoke_session' %}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
+      body: JSON.stringify(body)
+    }).then(r => r.json()).then(d => {
+      if (d.ok) {
+        window.CQ.toast("Session Revoked", `Signed out ${d.revoked || 1} session(s).`, "logout");
+        setTimeout(() => location.reload(), 600);
+      }
+    });
+  };
+
+  window.claimTrackCert = function (courseId) {
+    fetch("{% url 'api_claim_certificate' %}", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
+      body: JSON.stringify({ course_id: courseId })
+    }).then(r => r.json()).then(d => {
+      if (d.success && d.verify_url) window.location.href = d.verify_url;
+      else window.CQ.toast("Completion Gate", d.error || "Complete >= 80% of this track first.", "lock");
+    });
+  };
 })();
 </script>
 {% endblock %}

@@ -354,3 +354,32 @@ Benchmarked against Frontend Masters, Scrimba, Brilliant, and Codecademy:
    - Local dev server active on `http://127.0.0.1:8000`.
    - All interactive UI flows, 3D engines, automated AST test assertions, and playground studios verified 100% operational.
 
+
+
+---
+
+## 17. TURN 21: CODEQUEST LMS v3.0 — 2026–2027 3D SCROLL OVERHAUL, 50/50 AI CONCEPT VIDEOS, ISOLATED NEON POSTGRESQL & OWASP 2026 HARDENING (2026-12-11)
+
+### 1. Massive 115-Site Benchmark & Original 2026–2027 Dual Theme
+- Benchmarked **115 real active websites** across Interactive Coding LMS, 3D WebGL Studios, Developer Productivity Platforms, 2026–2027 Editorial Design Systems, and Multi-Level User Panels.
+- Created an **ORIGINAL 2026–2027 dual theme** (strictly avoiding `#F3ECE1` cream portfolio copycatting and legacy candy-green borders):
+  - **Obsidian Telemetry (Dark Default)**: `#090C12` canvas, `#111622` cards, `#06080D` IDE, `#232C3F` 1px hairline borders, Sky-Azure `#38BDF8` primary CTA, Signal Amber `#FBBF24` XP accents, Execution Mint `#34D399` pass telemetry.
+  - **Polar Blueprint (Light Toggle)**: `#F6F8FB` blueprint paper, `#FFFFFF` cards, `#DCE3EE` 1px hairlines, Precision Cobalt `#1D4ED8` primary CTA, Amber `#B45309`, Emerald `#059669`.
+  - **Typography**: `Space Grotesk` display headings + `Plus Jakarta Sans` UI + `JetBrains Mono` (`tabular-nums`) + `Noto Sans Bengali`.
+  - **Live Interactive Showcase**: `/design-preview/` plus brand-new 2026–2027 Google Stitch project showcase.
+
+### 2. Full-Site 3D Scroll World & 7 Sculpted Blender 5.3 PBR `.glb` Assets
+- Engineered `static/js/engines/codequest_stage3d.js` combining `Three.js` + `GLTFLoader` + `Lenis v1.1.18` + `GSAP ScrollTrigger` with cursor-reactive 3D Hero Orbital Core and **10 Interactive 3D Physics Language Spheres** (automatic DPR cap `<=1.5` mobile / `<=2` desktop, `IntersectionObserver` rAF culling, `prefers-reduced-motion` fallback).
+- Added 4 new Blender 5.3 sculpted PBR `.glb` models (`hero_orbital_core.glb`, `mars_crater_hazard.glb`, `drone_skyway_ring.glb`, `skyline_relay_tower.glb`) bringing total sculpted models to **7**, eliminating 100% of orange `ConeGeometry` primitives.
+- Stripped pre-solved starter solutions across all 30 coding game levels, 4 active contests, and 6 micro-drills; fixed live `♥♥♥` 3 Shield Lives decrement; eliminated Flexbox Self-XSS via strict `ALLOWED_CSS_PROPS` allowlist; fixed `390px` mobile header overflow to `0px`.
+
+### 3. All 50/50 Unique Narrated AI Concept Videos (`$0` GitHub Releases CDN)
+- Produced **50/50 unique 720p 30fps MP4 concept videos** (`26.3s–37.5s` each, `123.53 MB` total stored strictly on `D:\Projects\codequest-bd-videos\`) using local **Kokoro-82M** `-14 LUFS` narration + **GTX 1060 `h264_nvenc`**, verified with `nvenc_studio_master.py --mode audit-video` (`9/9` PASS, `0` warnings) and `2×2` Contact Sheet visual QA across all tracks.
+- Published all **50/50 MP4s** to GitHub Release `v2-module-videos` (`Sakib20050413/codequest-bd`), mapped in `content/module_videos_manifest.json`, synced into all 50 `Lesson.video_url` rows in Neon `codequest_bd` & local SQLite, and surfaced prominently at the top of Lesson Studio.
+
+### 4. Isolated Neon Cloud PostgreSQL (`codequest_bd`), 3-Tier 8-Tab User Panel & OWASP 2026 Hardening
+- Provisioned dedicated **`codequest_bd`** database on Neon Serverless PostgreSQL `18.7` (`31` tables + `django_security_cache`) with a strict Portfolio Collision Guard protecting Sakib's `neondb` portfolio tables (`23` tables untouched).
+- **Removed 1-Click Demo Login** everywhere (`demo_learner` purged) and seeded Argon2id-hashed permanent accounts (`sakib_admin` Tier 3 Staff / `sakib_learner` Tier 1 Student).
+- Built **3-Tier RBAC Multi-Level User Panel** (`/profile/`, `/u/<username>/`, `/cohort/<slug>/` + CSV export, `/admin-panel/`): 8 tabs covering 6-Axis SVG Mastery Radar, 11×50 Module Matrix, Saved Snippets & Run History, 36-Level Game Trophy Vault, 90-Day `DailyActivityLog` Streak Engine, Gated `>=80%` HMAC-SHA256 300-DPI Diplomas with real phone-scannable **ISO/IEC 18004 QR codes** (`CodeQuestQR`), Argon2id Password Rotation, and Active Session Revocation.
+- Enforced **OWASP 2026 Security**: spoof-proof IP + distributed per-account 5-fail/15-min `HTTP 429` brute-force lockout across `/login/`, `/signup/`, `/{ADMIN_URL}/login/`; isolated `python -I -S` child sandbox + SQLite authorizer; chunked-safe 64KB body cap (`413`); `@require_POST` CSRF logout; `bleach.clean()` Markdown sanitization; zero `staticfiles/` or `db.sqlite3` bloat in Git (`33` dead files deleted).
+- **Verification**: `14/14` Django security & full-stack tests PASS; `32/32` public/learner/admin routes `200 OK`; `50/50` Neon & SQLite CDN video URLs synced; `manage.py check --deploy` production-clean.

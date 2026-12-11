@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ profile.display_name|default:target_user.username }} (@{{ target_user.username }}) — Verified CodeQuest Portfolio{% endblock %}
+
+{% block content %}
+<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-8">
+  <div class="cq-panel p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div class="flex items-center gap-4">
+      <div class="w-16 h-16 rounded-2xl bg-primary text-white font-display font-bold text-2xl flex items-center justify-center uppercase shrink-0">
+        {{ profile.display_name|default:target_user.username|slice:":2" }}
+      </div>
+      <div class="space-y-1">
+        <h1 class="font-display text-2xl sm:text-3xl font-bold text-ink">{{ profile.display_name|default:target_user.username }}</h1>
+        <p class="font-mono text-xs text-ink-muted">@{{ target_user.username }} &bull; {{ profile.university_batch|default:"CodeQuest Engineer" }}</p>
+        {% if profile.bio %}<p class="text-sm text-ink-subtle max-w-xl">{{ profile.bio }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="flex items-center gap-5 font-mono text-center">
+      <div><p class="text-xl font-bold text-primary tabular-nums">{{ profile.xp }}</p><p class="text-[11px] text-ink-subtle">XP</p></div>
+      <div><p class="text-xl font-bold text-signal-pass tabular-nums">{{ completed_count }}</p><p class="text-[11px] text-ink-subtle">Modules</p></div>
+      <div><p class="text-xl font-bold text-secondary tabular-nums">{{ games_cleared }}</p><p class="text-[11px] text-ink-subtle">Levels</p></div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-6 cq-panel p-6 space-y-4">
+      <h2 class="font-display text-lg font-bold text-ink">Verified Track Mastery</h2>
+      <div class="space-y-3">
+        {% for t in track_summary %}
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-ink">{{ t.title }}</span>
+            <span class="font-mono text-primary tabular-nums">{{ t.done }}/{{ t.total }} ({{ t.pct }}%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-low overflow-hidden">
+            <div class="h-full bg-primary rounded-full" style="width: {{ t.pct }}%"></div>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-xs text-ink-muted">No completed tracks yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="lg:col-span-6 cq-panel p-6 space-y-4">
+      <h2 class="font-display text-lg font-bold text-ink">Verified 300-DPI Diplomas ({{ certs|length }})</h2>
+      <div class="space-y-3">
+        {% for c in certs %}
+        <a href="{% url 'verify_certificate_view' c.credential_id %}" class="block p-4 rounded-xl bg-surface-low border border-stroke hover:border-primary transition-colors">
+          <p class="font-bold text-sm text-ink">{{ c.track_title }}</p>
+          <p class="font-mono text-xs text-primary mt-0.5">{{ c.credential_id }} &bull; Score: {{ c.mastery_score }}%</p>
+        </a>
+        {% empty %}
+        <p class="text-xs text-ink-muted">No verified diplomas issued yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

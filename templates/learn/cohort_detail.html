@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Cohort Command: {{ cohort.name }} — CodeQuest LMS{% endblock %}
+
+{% block content %}
+<section class="max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-6">
+  <div class="cq-panel p-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="space-y-1">
+      <span class="font-mono text-xs font-bold uppercase text-primary">Tier 2 Cohort Lead Workspace</span>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-ink">{{ cohort.name }}</h1>
+      <p class="font-mono text-xs text-ink-muted">Invite Code: <strong class="text-ink">{{ cohort.join_code }}</strong> &bull; {{ rows|length }} Enrolled Learners &bull; {{ total_modules }} Modules</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="?format=csv" class="btn-cq-primary px-5 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px]">download</span> Export CSV Lab Report
+      </a>
+      <a href="{% url 'profile_view' %}?tab=workspace" class="btn-cq-secondary px-4 py-2.5 rounded-xl text-xs font-bold">Back to Panel</a>
+    </div>
+  </div>
+
+  <div class="cq-panel overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-stroke bg-surface-low font-mono text-xs uppercase text-ink-subtle">
+            <th class="px-5 py-3.5">Student</th>
+            <th class="px-5 py-3.5">Batch</th>
+            <th class="px-5 py-3.5 text-right">Modules</th>
+            <th class="px-5 py-3.5 text-right">Games</th>
+            <th class="px-5 py-3.5 text-right">Diplomas</th>
+            <th class="px-5 py-3.5 text-right">XP</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stroke">
+          {% for r in rows %}
+          <tr class="hover:bg-surface-low/50">
+            <td class="px-5 py-3 font-bold text-ink">{{ r.display_name }} <span class="font-mono text-xs text-ink-subtle">@{{ r.username }}</span></td>
+            <td class="px-5 py-3 text-ink-muted">{{ r.batch }}</td>
+            <td class="px-5 py-3 text-right font-mono text-primary font-bold tabular-nums">{{ r.modules_done }}/{{ total_modules }} ({{ r.modules_pct }}%)</td>
+            <td class="px-5 py-3 text-right font-mono tabular-nums">{{ r.games_cleared }}</td>
+            <td class="px-5 py-3 text-right font-mono tabular-nums">{{ r.certificates }}</td>
+            <td class="px-5 py-3 text-right font-mono font-bold text-secondary tabular-nums">{{ r.xp }} XP</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="px-5 py-8 text-center text-ink-subtle">No learners enrolled in this cohort yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

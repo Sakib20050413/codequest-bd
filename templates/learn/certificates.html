@@ -4,53 +4,57 @@
 {% block title %}Verified 300-DPI Certificates — CodeQuest LMS{% endblock %}
 
 {% block content %}
-<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-10">
+<section class="max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 space-y-10">
   <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
     <div class="space-y-2">
-      <span class="text-xs font-extrabold uppercase tracking-widest text-primary">SHA-256 Verified Credentials</span>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">High-Resolution Engineering Diplomas</h1>
-      <p class="text-base text-ink-muted max-w-2xl">Every diploma exports as a crisp <strong>2400 × 1700 px (300 DPI)</strong> print-ready PNG or Landscape PDF with a permanent public verification link and SHA-256 hash.</p>
+      <span class="font-mono text-xs font-bold uppercase tracking-widest text-primary">HMAC-SHA256 &bull; ISO-18004 QR Credentials</span>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">High-Resolution Engineering Diplomas</h1>
+      <p class="text-sm sm:text-base text-ink-muted max-w-2xl">Complete at least <strong>80%</strong> of a track&rsquo;s verified labs to unlock its print-ready <strong>2400 &times; 1700 px (300 DPI)</strong> diploma with a phone-scannable QR verification ledger.</p>
     </div>
+    {% if user.is_authenticated %}
+    <a href="{% url 'profile_view' %}?tab=credentials" class="btn-cq-secondary px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shrink-0">
+      <span class="material-symbols-outlined text-[17px] text-primary">dashboard</span>
+      <span>Open User Panel Credentials</span>
+    </a>
+    {% endif %}
   </div>
 
   {% if user.is_authenticated %}
-  <!-- Issue New Track Certificate -->
-  <div class="stitch-card p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-primary-bright/50">
+  <div class="cq-panel p-6 md:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
     <div class="space-y-1">
-      <h2 class="text-xl font-extrabold text-ink">Mint Your Official Track Diploma</h2>
-      <p class="text-sm text-ink-muted">Choose an engineering track below to generate your verified credential under <strong>{{ user_display_name }}</strong>.</p>
+      <h2 class="font-display text-xl font-bold text-ink">Mint Verified Track Diploma</h2>
+      <p class="text-sm text-ink-muted">Tracks at <strong>&ge; 80% verified completion</strong> unlock instant issuance under <strong>{{ user_display_name }}</strong>.</p>
     </div>
     <div class="flex flex-wrap items-center gap-3">
       <label for="cert-course-select" class="sr-only">Select course track</label>
-      <select id="cert-course-select" class="px-4 py-2.5 rounded-full bg-surface border-2 border-stroke text-sm font-bold text-ink">
+      <select id="cert-course-select" class="px-4 py-2.5 rounded-xl bg-surface-low border border-stroke text-sm font-bold text-ink">
         {% for item in course_progress %}
-        <option value="{{ item.course.id }}">{{ item.course.title }} ({{ item.pct }}%)</option>
+        <option value="{{ item.course.id }}">{{ item.course.title }} ({{ item.pct }}%{% if item.pct >= 80 %} ✓ Eligible{% else %} • Locked{% endif %})</option>
         {% endfor %}
       </select>
-      <button type="button" id="mint-cert-btn" class="btn-stitch-primary px-6 py-2.5 rounded-full text-sm font-extrabold inline-flex items-center gap-2">
+      <button type="button" id="mint-cert-btn" class="btn-cq-primary px-6 py-2.5 rounded-xl text-sm font-extrabold inline-flex items-center gap-2">
         <span class="material-symbols-outlined text-[18px]">workspace_premium</span>
         <span>Generate 300-DPI Diploma</span>
       </button>
     </div>
   </div>
 
-  <!-- User's Issued Certificates -->
   <div class="space-y-4">
-    <h2 class="text-2xl font-extrabold text-ink">Your Issued Diplomas ({{ user_certs|length }})</h2>
+    <h2 class="font-display text-2xl font-bold text-ink">Your Issued Diplomas ({{ user_certs|length }})</h2>
     {% if user_certs %}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       {% for cert in user_certs %}
-      <article class="stitch-card p-6 flex flex-col justify-between gap-4">
+      <article class="cq-panel p-6 flex flex-col justify-between gap-4">
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="px-3 py-1 rounded-full bg-primary-soft text-primary-deep font-mono text-xs font-extrabold">{{ cert.credential_id }}</span>
+            <span class="px-3 py-1 rounded-lg bg-primary-soft text-primary font-mono text-xs font-bold">{{ cert.credential_id }}</span>
             <span class="text-xs font-bold text-ink-subtle">{{ cert.issued_at|date:"M d, Y" }}</span>
           </div>
-          <h3 class="text-lg font-extrabold text-ink">{{ cert.track_title }}</h3>
-          <p class="text-sm text-ink-muted">Recipient: <strong>{{ cert.student_name }}</strong> &bull; Score: <strong class="text-primary">{{ cert.mastery_score }}%</strong></p>
+          <h3 class="font-display text-lg font-bold text-ink">{{ cert.track_title }}</h3>
+          <p class="text-sm text-ink-muted">Recipient: <strong class="text-ink">{{ cert.student_name }}</strong> &bull; Verified Score: <strong class="text-signal-pass">{{ cert.mastery_score }}%</strong></p>
         </div>
         <div class="pt-4 border-t border-stroke flex flex-wrap items-center gap-3">
-          <a href="{% url 'verify_certificate_view' cert.credential_id %}" class="btn-stitch-primary px-5 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
+          <a href="{% url 'verify_certificate_view' cert.credential_id %}" class="btn-cq-primary px-5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[16px]">verified</span>
             <span>Open &amp; Download 300-DPI</span>
           </a>
@@ -59,26 +63,26 @@
       {% endfor %}
     </div>
     {% else %}
-    <div class="stitch-card p-10 text-center space-y-3">
+    <div class="cq-panel p-10 text-center space-y-3">
       <span class="material-symbols-outlined text-[40px] text-primary">workspace_premium</span>
-      <p class="text-base font-extrabold text-ink">No certificates issued yet</p>
-      <p class="text-sm text-ink-muted">Select any track above and click "Generate 300-DPI Diploma" to mint your first verified credential.</p>
+      <p class="text-base font-extrabold text-ink">No diplomas minted yet</p>
+      <p class="text-sm text-ink-muted">Finish 80%+ of any track&rsquo;s active modules to unlock your cryptographically verified diploma.</p>
+      <a href="{% url 'catalogue' %}" class="btn-cq-primary inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-extrabold">Continue Learning &rarr;</a>
     </div>
     {% endif %}
   </div>
   {% else %}
-  <!-- Clean Guest Callout -->
-  <div class="stitch-card p-8 md:p-12 text-center max-w-2xl mx-auto space-y-5">
+  <div class="cq-panel p-8 md:p-12 text-center max-w-2xl mx-auto space-y-5">
     <div class="w-14 h-14 rounded-2xl bg-primary-soft text-primary flex items-center justify-center mx-auto">
       <span class="material-symbols-outlined text-[32px]">workspace_premium</span>
     </div>
-    <h2 class="text-2xl font-extrabold text-ink">Sign in to claim verified diplomas</h2>
+    <h2 class="font-display text-2xl font-bold text-ink">Sign in to earn verified diplomas</h2>
     <p class="text-sm text-ink-muted leading-relaxed">
-      Create a free account to track completed modules and issue crisp 300-DPI diplomas with SHA-256 verification URLs for your CV and LinkedIn.
+      Create a free account to complete verified modules and issue 300-DPI diplomas with HMAC-SHA256 verification URLs and scannable ISO-18004 QR codes.
     </p>
     <div class="flex flex-wrap justify-center gap-3">
-      <a href="{% url 'login_view' %}?next=/certificates/" class="btn-stitch-primary px-7 py-3 rounded-full text-sm font-extrabold">Sign In</a>
-      <a href="{% url 'signup_view' %}?next=/certificates/" class="btn-stitch-secondary px-6 py-3 rounded-full text-sm font-bold">Create Free Account</a>
+      <a href="{% url 'login_view' %}?next=/certificates/" class="btn-cq-primary px-7 py-3 rounded-xl text-sm font-extrabold">Sign In</a>
+      <a href="{% url 'signup_view' %}?next=/certificates/" class="btn-cq-secondary px-6 py-3 rounded-xl text-sm font-bold">Create Free Account</a>
     </div>
   </div>
   {% endif %}
@@ -105,7 +109,7 @@
         setTimeout(() => { window.location.href = res.verify_url; }, 600);
       } else {
         btn.disabled = false;
-        window.CQ.toast("Sign In Required", res.error || "Please sign in first.", "lock");
+        window.CQ.toast("Completion Gate Active", res.error || "Complete at least 80% of this track first.", "lock");
       }
     })
     .catch(() => { btn.disabled = false; });

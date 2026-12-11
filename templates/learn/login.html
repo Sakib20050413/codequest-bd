@@ -4,46 +4,43 @@
 
 {% block content %}
 <section class="max-w-md mx-auto px-4 pt-12 pb-16">
-  <div class="stitch-card p-8 space-y-6">
+  <div class="cq-panel p-7 sm:p-8 space-y-6">
     <div class="text-center space-y-2">
-      <div class="w-12 h-12 rounded-2xl bg-primary-bright border-2 border-primary text-white font-extrabold text-xl flex items-center justify-center mx-auto shadow-[0_3px_0_0_#00422b]">Q</div>
-      <h1 class="text-2xl font-extrabold text-ink">Welcome back to CodeQuest</h1>
-      <p class="text-sm text-ink-muted">Sign in to unlock all course modules, save game XP, and issue verified diplomas.</p>
+      <div class="w-12 h-12 rounded-2xl bg-primary text-white dark:text-[#06111E] font-display font-bold text-xl flex items-center justify-center mx-auto shadow-md">Q</div>
+      <h1 class="text-2xl font-display font-bold text-ink">Sign in to CodeQuest</h1>
+      <p class="text-sm text-ink-muted">Access your 50 module studios, persistent Neon cloud XP, 8-tab User Panel, and verified 300-DPI diplomas.</p>
     </div>
 
     {% if error %}
-    <div role="alert" class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">{{ error }}</div>
+    <div role="alert" class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/40 text-signal-fail text-xs font-bold">{{ error }}</div>
     {% endif %}
 
     <form method="post" class="space-y-4">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ next|default:'/courses/' }}" />
       <div>
-        <label for="id_username" class="block text-xs font-extrabold text-ink mb-1.5">Username</label>
-        <input id="id_username" name="username" type="text" required autocomplete="username" class="w-full px-4 py-2.5 rounded-xl bg-surface border-2 border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
+        <label for="id_username" class="block text-xs font-bold text-ink mb-1.5">Username</label>
+        <input id="id_username" name="username" type="text" required autocomplete="username" placeholder="Enter your username" class="w-full px-4 py-2.5 rounded-xl bg-surface border border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
       </div>
       <div>
-        <label for="id_password" class="block text-xs font-extrabold text-ink mb-1.5">Password</label>
-        <input id="id_password" name="password" type="password" required autocomplete="current-password" class="w-full px-4 py-2.5 rounded-xl bg-surface border-2 border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
+        <label for="id_password" class="block text-xs font-bold text-ink mb-1.5">Password</label>
+        <div class="relative">
+          <input id="id_password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-surface border border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
+          <button type="button" onclick="const i=document.getElementById('id_password'); const show=i.type==='password'; i.type=show?'text':'password'; this.querySelector('span').textContent=show?'visibility_off':'visibility';" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-ink-subtle hover:text-ink">
+            <span class="material-symbols-outlined text-[18px]">visibility</span>
+          </button>
+        </div>
       </div>
-      <button type="submit" class="btn-stitch-primary w-full py-3 rounded-full text-sm font-extrabold">Sign In</button>
+      <button type="submit" class="btn-cq-primary w-full py-3 rounded-full text-sm font-bold">Sign In</button>
     </form>
 
-    <div class="relative flex items-center justify-center">
-      <span class="w-full border-t border-stroke"></span>
-      <span class="px-3 bg-white text-xs font-bold text-ink-subtle">OR</span>
-      <span class="w-full border-t border-stroke"></span>
+    <div class="pt-3 border-t border-stroke flex items-center justify-between text-xs text-ink-muted">
+      <span>Protected by Argon2id &amp; rate-limit lock</span>
+      <span class="material-symbols-outlined text-[16px] text-signal-pass">verified_user</span>
     </div>
 
-    <form method="post">
-      {% csrf_token %}
-      <input type="hidden" name="action" value="demo_login" />
-      <input type="hidden" name="next" value="{{ next|default:'/courses/' }}" />
-      <button type="submit" class="btn-stitch-secondary w-full py-2.5 rounded-full text-xs font-extrabold">1-Click Demo Student Login</button>
-    </form>
-
     <p class="text-center text-xs text-ink-muted">
-      New to CodeQuest? <a href="{% url 'signup_view' %}?next={{ next|default:'/courses/' }}" class="text-primary font-extrabold hover:underline">Create a free account</a>
+      New to CodeQuest? <a href="{% url 'signup_view' %}?next={{ next|default:'/courses/' }}" class="text-primary font-bold hover:underline">Create a free account</a>
     </p>
   </div>
 </section>

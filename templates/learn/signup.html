@@ -4,45 +4,50 @@
 
 {% block content %}
 <section class="max-w-md mx-auto px-4 pt-10 pb-16">
-  <div class="stitch-card p-8 space-y-6">
+  <div class="cq-panel p-7 sm:p-8 space-y-6">
     <div class="text-center space-y-2">
-      <div class="w-12 h-12 rounded-2xl bg-primary-bright border-2 border-primary text-white font-extrabold text-xl flex items-center justify-center mx-auto shadow-[0_3px_0_0_#00422b]">Q</div>
-      <h1 class="text-2xl font-extrabold text-ink">Create your free account</h1>
-      <p class="text-sm text-ink-muted">Unlock every 10–15 minute module, save 2D/3D game scores, and claim 300-DPI diplomas.</p>
+      <div class="w-12 h-12 rounded-2xl bg-primary text-white dark:text-[#06111E] font-display font-bold text-xl flex items-center justify-center mx-auto shadow-md">Q</div>
+      <h1 class="text-2xl font-display font-bold text-ink">Create your free account</h1>
+      <p class="text-sm text-ink-muted">Unlock all 50 narrated AI modules, persist 2D/3D game trophies in cloud PostgreSQL, and claim 300-DPI diplomas.</p>
     </div>
 
     {% if error %}
-    <div role="alert" class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold">{{ error }}</div>
+    <div role="alert" class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/40 text-signal-fail text-xs font-bold">{{ error }}</div>
     {% endif %}
 
     <form method="post" class="space-y-4">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ next|default:'/courses/' }}" />
       <div>
-        <label for="su_full_name" class="block text-xs font-extrabold text-ink mb-1.5">Full Name (Appears on Diplomas)</label>
-        <input id="su_full_name" name="full_name" type="text" placeholder="e.g. Md. Najmus Sakib" class="w-full px-4 py-2.5 rounded-xl bg-surface border-2 border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
+        <label for="su_full_name" class="block text-xs font-bold text-ink mb-1.5">Full Name (Appears on Diplomas)</label>
+        <input id="su_full_name" name="full_name" type="text" placeholder="e.g. Md. Najmus Sakib" class="w-full px-4 py-2.5 rounded-xl bg-surface border border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
       </div>
       <div>
-        <label for="su_username" class="block text-xs font-extrabold text-ink mb-1.5">Username</label>
-        <input id="su_username" name="username" type="text" required autocomplete="username" class="w-full px-4 py-2.5 rounded-xl bg-surface border-2 border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
+        <label for="su_username" class="block text-xs font-bold text-ink mb-1.5">Username</label>
+        <input id="su_username" name="username" type="text" required autocomplete="username" placeholder="letters, numbers, underscores" class="w-full px-4 py-2.5 rounded-xl bg-surface border border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
       </div>
       <div>
-        <label for="su_email" class="block text-xs font-extrabold text-ink mb-1.5">Email Address</label>
-        <input id="su_email" name="email" type="email" autocomplete="email" class="w-full px-4 py-2.5 rounded-xl bg-surface border-2 border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
+        <label for="su_email" class="block text-xs font-bold text-ink mb-1.5">Email Address</label>
+        <input id="su_email" name="email" type="email" autocomplete="email" placeholder="you@domain.com" class="w-full px-4 py-2.5 rounded-xl bg-surface border border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
       </div>
       <div>
-        <label for="su_batch" class="block text-xs font-extrabold text-ink mb-1.5">University / Batch (Optional)</label>
-        <input id="su_batch" name="university_batch" type="text" placeholder="e.g. BAIUST CSE" class="w-full px-4 py-2.5 rounded-xl bg-surface border-2 border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
+        <label for="su_batch" class="block text-xs font-bold text-ink mb-1.5">University / Cohort (Optional)</label>
+        <input id="su_batch" name="university_batch" type="text" placeholder="e.g. BAIUST CSE" class="w-full px-4 py-2.5 rounded-xl bg-surface border border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
       </div>
       <div>
-        <label for="su_password" class="block text-xs font-extrabold text-ink mb-1.5">Password (6+ characters)</label>
-        <input id="su_password" name="password" type="password" required minlength="6" autocomplete="new-password" class="w-full px-4 py-2.5 rounded-xl bg-surface border-2 border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
+        <label for="su_password" class="block text-xs font-bold text-ink mb-1.5">Password (10+ chars, A-Z, a-z &amp; 0-9)</label>
+        <div class="relative">
+          <input id="su_password" name="password" type="password" required minlength="10" autocomplete="new-password" placeholder="Min 10 chars with uppercase, lowercase &amp; digit" class="w-full pl-4 pr-11 py-2.5 rounded-xl bg-surface border border-stroke focus:border-primary focus:outline-none text-sm font-medium text-ink" />
+          <button type="button" onclick="const i=document.getElementById('su_password'); const show=i.type==='password'; i.type=show?'text':'password'; this.querySelector('span').textContent=show?'visibility_off':'visibility';" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-ink-subtle hover:text-ink">
+            <span class="material-symbols-outlined text-[18px]">visibility</span>
+          </button>
+        </div>
       </div>
-      <button type="submit" class="btn-stitch-primary w-full py-3 rounded-full text-sm font-extrabold">Create Account</button>
+      <button type="submit" class="btn-cq-primary w-full py-3 rounded-full text-sm font-bold">Create Account</button>
     </form>
 
     <p class="text-center text-xs text-ink-muted">
-      Already registered? <a href="{% url 'login_view' %}" class="text-primary font-extrabold hover:underline">Sign in here</a>
+      Already registered? <a href="{% url 'login_view' %}" class="text-primary font-bold hover:underline">Sign in here</a>
     </p>
   </div>
 </section>

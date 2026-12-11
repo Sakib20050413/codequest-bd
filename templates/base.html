@@ -4,26 +4,28 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="CodeQuest LMS — Learn Python, JavaScript, HTML/CSS, SQL, C++, and Rust through 10–15 minute bilingual modules, browser-native WebAssembly sandboxes, and real 2D & 3D coding games." />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="description" content="CodeQuest LMS — Master Python, JavaScript, HTML/CSS, SQL, C, C++20, Rust, Java, PHP, and Bash through 50 narrated AI concept videos, browser-native WebAssembly sandboxes, and 6 flagship 2D &amp; 3D coding games." />
   <title>{% block title %}CodeQuest LMS — Learn Coding by Commanding Real 2D &amp; 3D Games{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}" />
 
-  <!-- Zero-FOUC Dual-Theme Boot (Day: Lively Knowledge Engine | Night: Obsidian Mission-Control) -->
+  <!-- Zero-FOUC 2026-2027 Dual-Theme Boot (Default: Obsidian Telemetry Dark | Toggle: Polar Blueprint Light) -->
   <script>
     (function () {
       try {
         var saved = localStorage.getItem("cq_theme");
-        var pref = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var pref = saved || "dark";
         if (pref === "dark") document.documentElement.classList.add("dark");
         else document.documentElement.classList.remove("dark");
-      } catch (e) {}
+      } catch (e) {
+        document.documentElement.classList.add("dark");
+      }
     })();
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Bengali:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Bengali:wght@500;600;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-50..200&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -51,8 +53,11 @@
             tertiary: "var(--cq-tertiary)",
             "tertiary-bright": "var(--cq-tertiary-bright)",
             "tertiary-soft": "var(--cq-tertiary-soft)",
+            "signal-pass": "var(--cq-pass)",
+            "signal-fail": "var(--cq-fail)",
           },
           fontFamily: {
+            display: ["Space Grotesk", "Plus Jakarta Sans", "Noto Sans Bengali", "system-ui", "sans-serif"],
             sans: ["Plus Jakarta Sans", "Noto Sans Bengali", "system-ui", "-apple-system", "sans-serif"],
             mono: ["JetBrains Mono", "Consolas", "monospace"],
             bn: ["Noto Sans Bengali", "Plus Jakarta Sans", "sans-serif"],
@@ -64,60 +69,65 @@
 
   <style>
     /* =========================================================================
-       CODEQUEST DUAL-THEME DESIGN TOKENS (WCAG 2.2 AA Verified >= 4.5:1)
-       Day Mode   : Stitch "Lively Knowledge Engine" (#f8f9ff / #ffffff / #006c49)
-       Night Mode : "Obsidian Mission-Control"       (#090d16 / #111827 / #34d399)
+       CODEQUEST 2026-2027 DUAL-THEME SYSTEM (WCAG 2.2 AA/AAA Verified)
+       Light Mode : "Polar Blueprint"    (#F6F8FB / #FFFFFF / Cobalt #1D4ED8)
+       Dark Mode  : "Obsidian Telemetry" (#090C12 / #111622 / Sky-Azure #38BDF8)
+       100% Original Engineering Telemetry Palette — Zero Generic AI Slop
        ========================================================================= */
     :root {
       color-scheme: light;
-      --cq-surface: #f8f9ff;
-      --cq-card: #ffffff;
-      --cq-low: #eff4ff;
-      --cq-high: #dce9ff;
-      --cq-ink: #0b1c30;
+      --cq-surface: #F6F8FB;
+      --cq-card: #FFFFFF;
+      --cq-low: #EEF2F8;
+      --cq-high: #E2E9F4;
+      --cq-ink: #0B1220;
       --cq-muted: #475569;
-      --cq-subtle: #64748b;
-      --cq-stroke: #dbe4f0;
-      --cq-primary: #006c49;
-      --cq-primary-bright: #10b981;
-      --cq-primary-deep: #00422b;
-      --cq-primary-soft: #d1fae5;
-      --cq-secondary: #b45309;
-      --cq-secondary-bright: #fea619;
-      --cq-secondary-soft: #fef3c7;
-      --cq-tertiary: #0284c7;
-      --cq-tertiary-bright: #23acf1;
-      --cq-tertiary-soft: #e0f2fe;
-      --cq-btn-shadow: #00422b;
-      --cq-card-shadow: #d7e2f1;
-      --cq-sec-shadow: #cbd5e1;
-      --cq-header-bg: rgba(255, 255, 255, 0.94);
+      --cq-subtle: #64748B;
+      --cq-stroke: #DCE3EE;
+      --cq-primary: #1D4ED8;
+      --cq-primary-bright: #2563EB;
+      --cq-primary-deep: #1E3A8A;
+      --cq-primary-soft: #DBEAFE;
+      --cq-secondary: #B45309;
+      --cq-secondary-bright: #D97706;
+      --cq-secondary-soft: #FEF3C7;
+      --cq-tertiary: #0284C7;
+      --cq-tertiary-bright: #0EA5E9;
+      --cq-tertiary-soft: #E0F2FE;
+      --cq-pass: #059669;
+      --cq-fail: #DC2626;
+      --cq-header-bg: rgba(246, 248, 251, 0.88);
+      --cq-glass-bg: rgba(255, 255, 255, 0.78);
+      --cq-shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.05), 0 8px 24px -14px rgba(15, 23, 42, 0.14);
+      --cq-shadow-hover: 0 14px 34px -16px rgba(29, 78, 216, 0.24);
     }
 
     html.dark {
       color-scheme: dark;
-      --cq-surface: #090d16;
-      --cq-card: #111827;
-      --cq-low: #172133;
-      --cq-high: #1f2c42;
-      --cq-ink: #f1f5f9;
-      --cq-muted: #cbd5e1;
-      --cq-subtle: #94a3b8;
-      --cq-stroke: #243247;
-      --cq-primary: #34d399;
-      --cq-primary-bright: #10b981;
-      --cq-primary-deep: #a7f3d0;
-      --cq-primary-soft: rgba(16, 185, 129, 0.16);
-      --cq-secondary: #fbbf24;
-      --cq-secondary-bright: #f59e0b;
-      --cq-secondary-soft: rgba(245, 158, 11, 0.16);
-      --cq-tertiary: #38bdf8;
-      --cq-tertiary-bright: #0ea5e9;
-      --cq-tertiary-soft: rgba(56, 189, 248, 0.16);
-      --cq-btn-shadow: #064e3b;
-      --cq-card-shadow: #05080f;
-      --cq-sec-shadow: #1e293b;
-      --cq-header-bg: rgba(11, 17, 30, 0.92);
+      --cq-surface: #090C12;
+      --cq-card: #111622;
+      --cq-low: #161D2C;
+      --cq-high: #1E273A;
+      --cq-ink: #F1F5F9;
+      --cq-muted: #CBD5E1;
+      --cq-subtle: #94A3B8;
+      --cq-stroke: #232C3F;
+      --cq-primary: #38BDF8;
+      --cq-primary-bright: #0EA5E9;
+      --cq-primary-deep: #BAE6FD;
+      --cq-primary-soft: rgba(56, 189, 248, 0.14);
+      --cq-secondary: #FBBF24;
+      --cq-secondary-bright: #F59E0B;
+      --cq-secondary-soft: rgba(251, 191, 36, 0.14);
+      --cq-tertiary: #34D399;
+      --cq-tertiary-bright: #10B981;
+      --cq-tertiary-soft: rgba(52, 211, 153, 0.14);
+      --cq-pass: #34D399;
+      --cq-fail: #FB7185;
+      --cq-header-bg: rgba(9, 12, 18, 0.86);
+      --cq-glass-bg: rgba(17, 22, 34, 0.78);
+      --cq-shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 14px 30px -18px rgba(0, 0, 0, 0.72);
+      --cq-shadow-hover: 0 18px 40px -16px rgba(56, 189, 248, 0.22);
     }
 
     html, body {
@@ -125,77 +135,121 @@
       color: var(--cq-ink);
       font-family: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, sans-serif;
       scroll-behavior: smooth;
-      transition: background-color 0.18s ease, color 0.18s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Clean dark-mode overrides for legacy Tailwind bg-white utilities in child templates */
+    h1, h2, h3, .font-display {
+      font-family: "Space Grotesk", "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .font-mono, code, pre, kbd {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clean dark-mode overrides for legacy utility classes */
     html.dark .bg-white,
     html.dark .bg-white\/95 {
       background-color: var(--cq-card) !important;
     }
     html.dark .text-\[\#78350f\] {
-      color: #fde68a !important;
+      color: #FDE68A !important;
     }
 
     .cq-header-glass {
       background-color: var(--cq-header-bg);
     }
 
+    .cq-glass {
+      background: var(--cq-glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--cq-stroke);
+    }
+
+    .cq-hero-scrim {
+      background: radial-gradient(circle at 72% 38%, rgba(56, 189, 248, 0.14), transparent 52%),
+                  linear-gradient(180deg, rgba(9, 12, 18, 0.22) 0%, rgba(9, 12, 18, 0.72) 100%);
+    }
+    html:not(.dark) .cq-hero-scrim {
+      background: radial-gradient(circle at 72% 38%, rgba(29, 78, 216, 0.10), transparent 55%),
+                  linear-gradient(180deg, rgba(246, 248, 251, 0.10) 0%, rgba(246, 248, 251, 0.82) 100%);
+    }
+
     /* WCAG 2.2 AA Accessible Focus Ring */
     a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-      outline: 3px solid var(--cq-primary-bright);
+      outline: 2.5px solid var(--cq-primary);
       outline-offset: 2px;
     }
 
-    /* Stitch Lively Knowledge Engine 3D Tactile Push Buttons */
+    /* 2026-2027 Precision Telemetry Buttons (Unified .btn-cq-* & .btn-stitch-*) */
+    .btn-cq-primary,
     .btn-stitch-primary {
-      background: #10b981;
-      color: #032217;
-      border: 2px solid #059669;
-      box-shadow: 0 4px 0 0 var(--cq-btn-shadow);
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease;
+      background: #1D4ED8;
+      color: #FFFFFF;
+      border: 1px solid #1E40AF;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 8px 20px -10px rgba(29, 78, 216, 0.55);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background-color 0.16s ease;
     }
-    html:not(.dark) .btn-stitch-primary {
-      color: #ffffff;
-    }
+    .btn-cq-primary:hover,
     .btn-stitch-primary:hover {
-      background: #059669;
-      color: #ffffff;
+      background: #1E40AF;
+      color: #FFFFFF;
       transform: translateY(-1px);
-      box-shadow: 0 5px 0 0 var(--cq-btn-shadow);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 12px 26px -10px rgba(29, 78, 216, 0.65);
     }
+    .btn-cq-primary:active,
     .btn-stitch-primary:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 0 var(--cq-btn-shadow);
+      transform: translateY(1px);
     }
 
+    html.dark .btn-cq-primary,
+    html.dark .btn-stitch-primary {
+      background: #38BDF8;
+      color: #06111E;
+      border: 1px solid #7DD3FC;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 10px 24px -10px rgba(56, 189, 248, 0.50);
+    }
+    html.dark .btn-cq-primary:hover,
+    html.dark .btn-stitch-primary:hover {
+      background: #7DD3FC;
+      color: #06111E;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 14px 30px -10px rgba(56, 189, 248, 0.65);
+    }
+
+    .btn-cq-secondary,
     .btn-stitch-secondary {
       background: var(--cq-card);
       color: var(--cq-ink);
-      border: 2px solid var(--cq-stroke);
-      box-shadow: 0 3px 0 0 var(--cq-sec-shadow);
-      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, border-color 0.14s ease;
+      border: 1px solid var(--cq-stroke);
+      box-shadow: var(--cq-shadow-sm);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
     }
+    .btn-cq-secondary:hover,
     .btn-stitch-secondary:hover {
       border-color: var(--cq-primary);
       color: var(--cq-primary);
       transform: translateY(-1px);
     }
+    .btn-cq-secondary:active,
     .btn-stitch-secondary:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 0 var(--cq-sec-shadow);
+      transform: translateY(1px);
     }
 
+    /* 2026-2027 1px Hairline Precision Panels (Unified .cq-panel & .stitch-card) */
+    .cq-panel,
     .stitch-card {
       background: var(--cq-card);
-      border: 2px solid var(--cq-stroke);
-      border-radius: 1.5rem;
-      box-shadow: 0 3px 0 0 var(--cq-card-shadow);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+      border: 1px solid var(--cq-stroke);
+      border-radius: 1.25rem;
+      box-shadow: var(--cq-shadow-sm);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
+    .cq-panel-hover:hover,
     .stitch-card-hover:hover {
       transform: translateY(-2px);
-      border-color: var(--cq-primary-bright);
+      border-color: var(--cq-primary);
+      box-shadow: var(--cq-shadow-hover);
     }
 
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -211,65 +265,74 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-primary-soft selection:text-ink">
 
-  <!-- 12-RULE CLEAN RESPONSIVE HEADER (Strictly 5 Nav Links + Search + Day/Night Toggle + Auth) -->
-  <header class="sticky top-0 z-50 cq-header-glass backdrop-blur-md border-b-2 border-stroke no-print">
-    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-3">
+  <!-- 12-RULE PRECISION HEADER (Zero 390px Mobile Overflow | Strictly 5 Nav Links | Day/Night Toggle) -->
+  <header class="sticky top-0 z-50 cq-header-glass backdrop-blur-xl border-b border-stroke no-print">
+    <div class="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 md:h-[72px] flex items-center justify-between gap-2 sm:gap-3">
       <!-- Brand Identity -->
-      <a href="{% url 'landing' %}" class="flex items-center gap-2.5 shrink-0 group">
-        <div class="w-10 h-10 rounded-xl bg-primary-bright border-2 border-primary flex items-center justify-center shadow-[0_3px_0_0_var(--cq-btn-shadow)] group-hover:-translate-y-0.5 transition-transform">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M8 7L3 12L8 17" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M16 7L21 12L16 17" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="12" cy="12" r="2.2" fill="#fef3c7"/>
+      <a href="{% url 'landing' %}" class="flex items-center gap-2 sm:gap-2.5 shrink-0 group min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary text-[#06111E] dark:text-[#06111E] border border-primary-bright/40 flex items-center justify-center shadow-sm group-hover:-translate-y-0.5 transition-transform shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M8 7L3 12L8 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="text-white dark:text-[#06111E]"/>
+            <path d="M16 7L21 12L16 17" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="text-white dark:text-[#06111E]"/>
+            <circle cx="12" cy="12" r="2.2" fill="#FBBF24"/>
           </svg>
         </div>
-        <div class="flex flex-col leading-none">
-          <span class="font-extrabold text-lg tracking-tight text-ink">CodeQuest</span>
-          <span class="text-[11px] font-bold uppercase tracking-widest text-primary mt-0.5">Interactive LMS</span>
+        <div class="flex flex-col leading-none min-w-0">
+          <span class="font-display font-bold text-base sm:text-lg tracking-tight text-ink truncate">CodeQuest</span>
+          <span class="hidden sm:block text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-primary mt-0.5">3D Interactive LMS</span>
         </div>
       </a>
 
-      <!-- Primary Desktop Nav (Hick's Law: Strictly 5 Top-Level Links) -->
-      <nav aria-label="Main navigation" class="hidden md:flex items-center gap-0.5 bg-surface-low p-1 rounded-full border border-stroke shrink-0">
-        <a href="{% url 'landing' %}" class="px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors {% if request.path == '/' %}bg-surface-card text-primary shadow-sm{% else %}text-ink-muted hover:text-ink{% endif %}">Overview</a>
-        <a href="{% url 'catalogue' %}" class="px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors {% if '/courses/' in request.path or '/learn/' in request.path %}bg-surface-card text-primary shadow-sm{% else %}text-ink-muted hover:text-ink{% endif %}">Courses</a>
-        <a href="{% url 'games_hub' %}" class="px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors {% if '/games/' in request.path %}bg-surface-card text-primary shadow-sm{% else %}text-ink-muted hover:text-ink{% endif %}">Games</a>
-        <a href="{% url 'playground' %}" class="px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors {% if '/playground/' in request.path %}bg-surface-card text-primary shadow-sm{% else %}text-ink-muted hover:text-ink{% endif %}">Playground</a>
-        <a href="{% url 'contests_hub' %}" class="px-3.5 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-colors {% if '/contests/' in request.path %}bg-surface-card text-primary shadow-sm{% else %}text-ink-muted hover:text-ink{% endif %}">Leaderboard</a>
+      <!-- Primary Desktop Nav (Hick's Law: Strictly 5 Top-Level Destinations) -->
+      <nav aria-label="Main navigation" class="hidden md:flex items-center gap-0.5 bg-surface-low/90 p-1 rounded-full border border-stroke shrink-0">
+        <a href="{% url 'landing' %}" class="px-3.5 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-colors {% if request.path == '/' %}bg-surface-card text-primary shadow-sm border border-stroke{% else %}text-ink-muted hover:text-ink{% endif %}">Overview</a>
+        <a href="{% url 'catalogue' %}" class="px-3.5 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-colors {% if '/courses/' in request.path or '/learn/' in request.path %}bg-surface-card text-primary shadow-sm border border-stroke{% else %}text-ink-muted hover:text-ink{% endif %}">Courses</a>
+        <a href="{% url 'games_hub' %}" class="px-3.5 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-colors {% if '/games/' in request.path %}bg-surface-card text-primary shadow-sm border border-stroke{% else %}text-ink-muted hover:text-ink{% endif %}">Games</a>
+        <a href="{% url 'playground' %}" class="px-3.5 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-colors {% if '/playground/' in request.path %}bg-surface-card text-primary shadow-sm border border-stroke{% else %}text-ink-muted hover:text-ink{% endif %}">Playground</a>
+        <a href="{% url 'contests_hub' %}" class="px-3.5 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-colors {% if '/contests/' in request.path %}bg-surface-card text-primary shadow-sm border border-stroke{% else %}text-ink-muted hover:text-ink{% endif %}">Leaderboard</a>
       </nav>
 
       <!-- Right Controls: Search + Day/Night Theme Switch + Real Auth State -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="window.CQ.openSearch()" aria-label="Search courses and games" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-full bg-surface-low border border-stroke text-ink-muted hover:text-ink text-xs font-bold transition-colors shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="window.CQ.openSearch()" aria-label="Search courses and games" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-full bg-surface-low border border-stroke text-ink-muted hover:text-ink hover:border-primary/60 text-xs font-semibold transition-colors shrink-0">
           <span class="material-symbols-outlined text-[17px]">search</span>
           <span class="hidden xl:inline">Search</span>
           <kbd class="hidden xl:inline px-1.5 py-0.5 rounded bg-surface-card border border-stroke font-mono text-[10px]">Ctrl K</kbd>
         </button>
 
-        <!-- Day / Night Dual Theme Toggle (>=44x44px Fitts Target) -->
-        <button type="button" id="cq-theme-toggle" onclick="window.CQ.toggleTheme()" aria-label="Toggle dark or light theme" title="Switch Day / Night Theme" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-low border border-stroke hover:border-primary text-ink flex items-center justify-center transition-colors shrink-0">
-          <span id="cq-theme-icon" class="material-symbols-outlined text-[20px]">dark_mode</span>
+        <!-- Polar Blueprint / Obsidian Telemetry Theme Toggle -->
+        <button type="button" id="cq-theme-toggle" onclick="window.CQ.toggleTheme()" aria-label="Toggle dark or light theme" title="Switch Polar Blueprint / Obsidian Telemetry" class="w-10 h-10 rounded-full bg-surface-low border border-stroke hover:border-primary text-ink flex items-center justify-center transition-colors shrink-0">
+          <span id="cq-theme-icon" class="material-symbols-outlined text-[19px]">light_mode</span>
         </button>
 
         {% if user.is_authenticated %}
-          <div class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-secondary-soft border border-secondary-bright/50 text-secondary text-xs font-extrabold whitespace-nowrap" title="Active daily streak">
+          <div class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-secondary-soft border border-secondary-bright/40 text-secondary font-mono text-xs font-bold whitespace-nowrap" title="Active daily streak">
             <span class="material-symbols-outlined text-[15px]">local_fire_department</span>
             <span id="hdr-streak">{{ user_streak }}d</span>
           </div>
-          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-primary-soft border border-primary-bright/50 text-primary-deep text-xs font-extrabold whitespace-nowrap" title="Total XP earned">
-            <span class="material-symbols-outlined text-[15px] text-primary">bolt</span>
+          <div class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full bg-primary-soft border border-primary/30 text-primary font-mono text-xs font-bold whitespace-nowrap" title="Total XP earned">
+            <span class="material-symbols-outlined text-[15px]">bolt</span>
             <span id="hdr-xp">{{ user_xp }} XP</span>
           </div>
-          <a href="{% url 'profile_view' %}" class="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 min-h-[40px] rounded-full bg-surface-card border-2 border-stroke hover:border-primary text-xs font-bold text-ink transition-colors shrink-0" title="Profile: {{ user.username }}">
-            <span class="w-7 h-7 rounded-full bg-primary-bright text-white flex items-center justify-center font-extrabold uppercase text-xs">{{ user.username|slice:":2" }}</span>
-            <span class="hidden xl:inline max-w-[80px] truncate">{{ user.username }}</span>
+          <a href="{% url 'profile_view' %}" class="inline-flex items-center gap-1.5 pl-1 pr-2 sm:pr-2.5 py-1 min-h-[40px] rounded-full bg-surface-card border border-stroke hover:border-primary text-xs font-bold text-ink transition-colors shrink-0" title="User Panel: {{ user.username }}">
+            <span class="w-7 h-7 rounded-full bg-primary text-white dark:text-[#06111E] flex items-center justify-center font-mono font-bold uppercase text-xs">{{ user.username|slice:":2" }}</span>
+            <span class="hidden xl:inline max-w-[84px] truncate">{{ user.username }}</span>
           </a>
-          <a href="{% url 'logout_view' %}" aria-label="Log out" title="Log out" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[40px] rounded-full text-xs font-bold text-ink-muted hover:text-ink hover:bg-surface-low transition-colors whitespace-nowrap shrink-0">
-            <span class="material-symbols-outlined text-[16px]">logout</span>
+          {% if user.is_staff %}
+          <a href="{% url 'admin_panel_view' %}" class="hidden lg:inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[38px] rounded-full bg-secondary-soft border border-secondary/40 text-secondary text-xs font-bold hover:border-secondary transition-colors whitespace-nowrap" title="Admin CMS">
+            <span class="material-symbols-outlined text-[15px]">shield_person</span>
+            <span>Admin</span>
           </a>
+          {% endif %}
+          <form method="post" action="{% url 'logout_view' %}" class="hidden sm:inline-flex shrink-0">
+            {% csrf_token %}
+            <button type="submit" aria-label="Log out" title="Log out" class="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[40px] rounded-full text-xs font-bold text-ink-muted hover:text-ink hover:bg-surface-low transition-colors whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]">logout</span>
+            </button>
+          </form>
         {% else %}
-          <a href="{% url 'login_view' %}" class="px-3.5 py-2 min-h-[40px] inline-flex items-center rounded-full text-sm font-bold text-ink-muted hover:text-ink hover:bg-surface-low transition-colors whitespace-nowrap">Log in</a>
-          <a href="{% url 'signup_view' %}" class="btn-stitch-primary px-4 sm:px-5 py-2 min-h-[40px] inline-flex items-center rounded-full text-sm font-extrabold whitespace-nowrap">Get Started</a>
+          <a href="{% url 'login_view' %}" class="hidden sm:inline-flex px-3.5 py-2 min-h-[40px] items-center rounded-full text-sm font-semibold text-ink-muted hover:text-ink hover:bg-surface-low transition-colors whitespace-nowrap">Log in</a>
+          <a href="{% url 'signup_view' %}" class="btn-cq-primary px-3.5 sm:px-5 py-2 min-h-[40px] inline-flex items-center rounded-full text-xs sm:text-sm font-bold whitespace-nowrap">Get Started</a>
         {% endif %}
       </div>
     </div>
@@ -280,33 +343,33 @@
     {% block content %}{% endblock %}
   </main>
 
-  <!-- STITCH V2 CLEAN 3-COLUMN GLOBAL FOOTER (Desktop & Mobile) -->
-  <footer class="w-full bg-surface-card border-t-2 border-stroke mt-auto mb-16 md:mb-0 no-print">
-    <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <!-- 2026-2027 CLEAN 4-COLUMN GLOBAL FOOTER -->
+  <footer class="w-full bg-surface-card border-t border-stroke mt-auto mb-16 md:mb-0 no-print">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-stroke">
         <div class="space-y-3">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-primary-bright text-white font-extrabold text-sm flex items-center justify-center">Q</div>
-            <span class="font-extrabold text-base text-ink">CodeQuest LMS</span>
+            <div class="w-9 h-9 rounded-xl bg-primary text-white dark:text-[#06111E] font-display font-bold text-sm flex items-center justify-center">Q</div>
+            <span class="font-display font-bold text-base text-ink">CodeQuest LMS</span>
           </div>
           <p class="text-sm text-ink-muted leading-relaxed">
-            Interactive bilingual coding LMS &amp; 3D/2D simulation studio powered by browser-native WebAssembly and live cloud compilers.
+            Interactive bilingual coding LMS, 50 narrated AI concept studios, browser-native WebAssembly sandboxes, and 6 flagship 2D &amp; 3D simulation games.
           </p>
         </div>
 
         <div class="space-y-2.5">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Learning Paths</h3>
-          <ul class="space-y-2 text-sm font-semibold text-ink-muted">
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-ink">Learning Paths</h3>
+          <ul class="space-y-2 text-sm font-medium text-ink-muted">
             <li><a href="{% url 'course_detail' 'python-core' %}" class="hover:text-primary transition-colors">Python 3 &amp; Robotics Logic</a></li>
             <li><a href="{% url 'course_detail' 'javascript-core' %}" class="hover:text-primary transition-colors">JavaScript ES2024 &amp; DOM</a></li>
             <li><a href="{% url 'course_detail' 'sql-core' %}" class="hover:text-primary transition-colors">SQL &amp; Relational Queries</a></li>
-            <li><a href="{% url 'catalogue' %}" class="hover:text-primary transition-colors">All 11 Engineering Tracks</a></li>
+            <li><a href="{% url 'catalogue' %}" class="hover:text-primary transition-colors">All 11 Engineering Tracks (50 Modules)</a></li>
           </ul>
         </div>
 
         <div class="space-y-2.5">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Games &amp; Contests</h3>
-          <ul class="space-y-2 text-sm font-semibold text-ink-muted">
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-ink">Games &amp; Contests</h3>
+          <ul class="space-y-2 text-sm font-medium text-ink-muted">
             <li><a href="{% url 'game_play' 'rover-3d' %}" class="hover:text-primary transition-colors">Mars Rover 3D Pathfinder</a></li>
             <li><a href="{% url 'game_play' 'drone-flight-3d' %}" class="hover:text-primary transition-colors">Autonomous Drone 3D Skyway</a></li>
             <li><a href="{% url 'games_hub' %}" class="hover:text-primary transition-colors">6 Flagship Studios (36 Levels)</a></li>
@@ -315,74 +378,75 @@
         </div>
 
         <div class="space-y-2.5">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink">Platform &amp; Preferences</h3>
-          <ul class="space-y-2 text-sm font-semibold text-ink-muted">
+          <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-ink">Platform &amp; Design</h3>
+          <ul class="space-y-2 text-sm font-medium text-ink-muted">
             <li><a href="{% url 'playground' %}" class="hover:text-primary transition-colors">10-Language Real Sandbox</a></li>
             <li><a href="{% url 'certificates_hub' %}" class="hover:text-primary transition-colors">300-DPI Verified Diplomas</a></li>
+            <li><a href="{% url 'design_preview' %}" class="hover:text-primary transition-colors">2026–27 Design System Preview</a></li>
             <li><a href="{% url 'about_view' %}" class="hover:text-primary transition-colors">Architecture &amp; Integrity</a></li>
-            <li><button type="button" onclick="window.CQ.toggleTheme()" class="hover:text-primary transition-colors inline-flex items-center gap-1.5">Switch Day / Night Theme</button></li>
+            <li><button type="button" onclick="window.CQ.toggleTheme()" class="hover:text-primary transition-colors inline-flex items-center gap-1.5">Toggle Polar / Obsidian Theme</button></li>
           </ul>
         </div>
       </div>
 
-      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold text-ink-subtle">
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium text-ink-subtle">
         <p>&copy; 2026 CodeQuest Interactive LMS &mdash; Engineered by Md. Najmus Sakib Rahatul.</p>
         <div class="flex flex-wrap items-center gap-5">
           <a href="{% url 'landing' %}" class="hover:text-primary">Overview</a>
           <a href="{% url 'catalogue' %}" class="hover:text-primary">Courses</a>
           <a href="{% url 'games_hub' %}" class="hover:text-primary">Games</a>
           <a href="{% url 'playground' %}" class="hover:text-primary">Playground</a>
-          <a href="{% url 'contests_hub' %}" class="hover:text-primary">Leaderboard</a>
+          <a href="{% url 'design_preview' %}" class="hover:text-primary">Design System</a>
         </div>
       </div>
     </div>
   </footer>
 
   <!-- MOBILE 5-TAB THUMB-ZONE BOTTOM NAV (>= 44x44px Fitts Targets) -->
-  <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-50 cq-header-glass backdrop-blur-md border-t-2 border-stroke pb-safe no-print">
+  <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-50 cq-header-glass backdrop-blur-xl border-t border-stroke pb-safe no-print">
     <div class="grid grid-cols-5 h-16 px-1">
-      <a href="{% url 'landing' %}" class="flex flex-col items-center justify-center min-h-[44px] rounded-xl text-[12px] font-bold {% if request.path == '/' %}text-primary bg-primary-soft/60{% else %}text-ink-subtle{% endif %}">
-        <span class="material-symbols-outlined text-[22px]">home</span>
+      <a href="{% url 'landing' %}" class="flex flex-col items-center justify-center min-h-[44px] rounded-xl text-[11px] font-bold {% if request.path == '/' %}text-primary bg-primary-soft{% else %}text-ink-subtle{% endif %}">
+        <span class="material-symbols-outlined text-[21px]">home</span>
         <span>Home</span>
       </a>
-      <a href="{% url 'catalogue' %}" class="flex flex-col items-center justify-center min-h-[44px] rounded-xl text-[12px] font-bold {% if '/courses/' in request.path or '/learn/' in request.path %}text-primary bg-primary-soft/60{% else %}text-ink-subtle{% endif %}">
-        <span class="material-symbols-outlined text-[22px]">menu_book</span>
+      <a href="{% url 'catalogue' %}" class="flex flex-col items-center justify-center min-h-[44px] rounded-xl text-[11px] font-bold {% if '/courses/' in request.path or '/learn/' in request.path %}text-primary bg-primary-soft{% else %}text-ink-subtle{% endif %}">
+        <span class="material-symbols-outlined text-[21px]">menu_book</span>
         <span>Courses</span>
       </a>
-      <a href="{% url 'games_hub' %}" class="flex flex-col items-center justify-center min-h-[44px] rounded-xl text-[12px] font-bold {% if '/games/' in request.path %}text-primary bg-primary-soft/60{% else %}text-ink-subtle{% endif %}">
-        <span class="material-symbols-outlined text-[22px]">stadia_controller</span>
+      <a href="{% url 'games_hub' %}" class="flex flex-col items-center justify-center min-h-[44px] rounded-xl text-[11px] font-bold {% if '/games/' in request.path %}text-primary bg-primary-soft{% else %}text-ink-subtle{% endif %}">
+        <span class="material-symbols-outlined text-[21px]">stadia_controller</span>
         <span>Games</span>
       </a>
-      <a href="{% url 'playground' %}" class="flex flex-col items-center justify-center min-h-[44px] rounded-xl text-[12px] font-bold {% if '/playground/' in request.path or '/contests/' in request.path %}text-primary bg-primary-soft/60{% else %}text-ink-subtle{% endif %}">
-        <span class="material-symbols-outlined text-[22px]">terminal</span>
+      <a href="{% url 'playground' %}" class="flex flex-col items-center justify-center min-h-[44px] rounded-xl text-[11px] font-bold {% if '/playground/' in request.path or '/contests/' in request.path %}text-primary bg-primary-soft{% else %}text-ink-subtle{% endif %}">
+        <span class="material-symbols-outlined text-[21px]">terminal</span>
         <span>Code</span>
       </a>
-      <a href="{% if user.is_authenticated %}{% url 'profile_view' %}{% else %}{% url 'login_view' %}{% endif %}" class="flex flex-col items-center justify-center min-h-[44px] rounded-xl text-[12px] font-bold {% if '/profile/' in request.path or '/certificates/' in request.path %}text-primary bg-primary-soft/60{% else %}text-ink-subtle{% endif %}">
-        <span class="material-symbols-outlined text-[22px]">person</span>
-        <span>{% if user.is_authenticated %}Profile{% else %}Sign in{% endif %}</span>
+      <a href="{% if user.is_authenticated %}{% url 'profile_view' %}{% else %}{% url 'login_view' %}{% endif %}" class="flex flex-col items-center justify-center min-h-[44px] rounded-xl text-[11px] font-bold {% if '/profile/' in request.path or '/certificates/' in request.path or '/login/' in request.path %}text-primary bg-primary-soft{% else %}text-ink-subtle{% endif %}">
+        <span class="material-symbols-outlined text-[21px]">person</span>
+        <span>{% if user.is_authenticated %}Panel{% else %}Sign in{% endif %}</span>
       </a>
     </div>
   </nav>
 
-  <!-- TACTILE TOAST NOTIFICATION -->
+  <!-- TELEMETRY TOAST NOTIFICATION -->
   <div id="cq-toast" role="status" aria-live="polite" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[110] pointer-events-none opacity-0 translate-y-3 transition-all duration-200 max-w-sm">
-    <div class="bg-surface-card border-2 border-primary-bright rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3">
+    <div class="bg-surface-card border border-primary/60 rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3">
       <div class="w-9 h-9 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
         <span id="cq-toast-icon" class="material-symbols-outlined text-[20px]">check_circle</span>
       </div>
       <div class="min-w-0">
-        <p id="cq-toast-title" class="font-bold text-sm text-ink truncate">Updated</p>
+        <p id="cq-toast-title" class="font-display font-bold text-sm text-ink truncate">Updated</p>
         <p id="cq-toast-msg" class="text-xs text-ink-muted leading-snug"></p>
       </div>
     </div>
   </div>
 
-  <!-- COMMAND PALETTE MODAL (Ctrl+K) -->
-  <div id="cq-cmd-modal" class="fixed inset-0 z-[100] hidden items-start justify-center bg-black/60 backdrop-blur-sm pt-16 px-4">
-    <div class="bg-surface-card w-full max-w-xl rounded-2xl border-2 border-stroke shadow-2xl overflow-hidden">
+  <!-- COMMAND PALETTE MODAL (Ctrl+K, 100% XSS-Safe DOM Construction) -->
+  <div id="cq-cmd-modal" class="fixed inset-0 z-[100] hidden items-start justify-center bg-black/65 backdrop-blur-sm pt-16 px-4">
+    <div class="bg-surface-card w-full max-w-xl rounded-2xl border border-stroke shadow-2xl overflow-hidden">
       <div class="p-4 border-b border-stroke flex items-center gap-3 bg-surface-low">
         <span class="material-symbols-outlined text-primary text-[22px]">search</span>
-        <input id="cq-cmd-input" type="text" placeholder="Search courses, languages, or the 6 flagship games..." class="w-full bg-transparent text-sm font-medium text-ink focus:outline-none" />
+        <input id="cq-cmd-input" type="text" placeholder="Search 11 tracks, 50 modules, or 6 2D/3D games..." class="w-full bg-transparent text-sm font-medium text-ink focus:outline-none" />
         <button type="button" onclick="window.CQ.closeSearch()" class="px-2.5 py-1 rounded-lg bg-surface-card border border-stroke font-mono text-xs font-bold text-ink-muted">ESC</button>
       </div>
       <div id="cq-cmd-results" class="max-h-[55vh] overflow-y-auto p-3 space-y-1"></div>
@@ -420,7 +484,11 @@
             headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
             body: JSON.stringify({ theme: mode })
           }).catch(() => {});
-          CQ.toast(nextDark ? "Night Mode Active" : "Day Mode Active", nextDark ? "Switched to Obsidian Mission-Control theme." : "Switched to Lively Knowledge Engine light theme.", nextDark ? "dark_mode" : "light_mode");
+          CQ.toast(
+            nextDark ? "Obsidian Telemetry Active" : "Polar Blueprint Active",
+            nextDark ? "Switched to 2026–27 dark telemetry workspace." : "Switched to 2026–27 precision light blueprint.",
+            nextDark ? "dark_mode" : "light_mode"
+          );
         },
         toast: function (title, msg, icon) {
           const el = document.getElementById("cq-toast");
@@ -465,28 +533,54 @@
         renderSearch: function (query) {
           const box = document.getElementById("cq-cmd-results");
           if (!box || !catalogCache) return;
+          box.replaceChildren();
           const q = (query || "").toLowerCase().trim();
           const items = [];
           (catalogCache.games || []).forEach(g => items.push({
-            label: g.title, sub: g.category + " • " + g.total_levels + " Levels", url: "/games/" + g.slug + "/", tag: "Game"
+            label: String(g.title || ""),
+            sub: String(g.category || "") + " • " + String(g.total_levels || 6) + " Levels",
+            url: "/games/" + encodeURIComponent(String(g.slug || "")) + "/",
+            tag: "Game"
           }));
           (catalogCache.courses || []).forEach(c => items.push({
-            label: c.title, sub: c.language__name + " • " + c.level, url: "/courses/" + c.slug + "/", tag: "Course"
+            label: String(c.title || ""),
+            sub: String(c.language__name || "") + " • " + String(c.level || ""),
+            url: "/courses/" + encodeURIComponent(String(c.slug || "")) + "/",
+            tag: "Course"
           }));
           const hits = items.filter(it => !q || (it.label + " " + it.sub + " " + it.tag).toLowerCase().includes(q)).slice(0, 14);
           if (!hits.length) {
-            box.innerHTML = '<p class="p-4 text-center text-sm text-ink-subtle">No matching courses or games found.</p>';
+            const empty = document.createElement("p");
+            empty.className = "p-4 text-center text-sm text-ink-subtle";
+            empty.textContent = "No matching courses or games found.";
+            box.appendChild(empty);
             return;
           }
-          box.innerHTML = hits.map(it => `
-            <a href="${it.url}" class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-surface-low transition-colors">
-              <div class="min-w-0">
-                <p class="font-bold text-sm text-ink truncate">${it.label}</p>
-                <p class="text-xs text-ink-subtle truncate">${it.sub}</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-surface-low text-primary font-bold text-[11px] shrink-0">${it.tag}</span>
-            </a>
-          `).join("");
+          hits.forEach(it => {
+            if (!it.url.startsWith("/")) return;
+            const link = document.createElement("a");
+            link.href = it.url;
+            link.className = "flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-surface-low transition-colors gap-3";
+
+            const left = document.createElement("div");
+            left.className = "min-w-0";
+            const titleP = document.createElement("p");
+            titleP.className = "font-bold text-sm text-ink truncate";
+            titleP.textContent = it.label;
+            const subP = document.createElement("p");
+            subP.className = "text-xs text-ink-subtle truncate";
+            subP.textContent = it.sub;
+            left.appendChild(titleP);
+            left.appendChild(subP);
+
+            const badge = document.createElement("span");
+            badge.className = "px-2.5 py-1 rounded-full bg-surface-low border border-stroke text-primary font-mono font-bold text-[11px] shrink-0";
+            badge.textContent = it.tag;
+
+            link.appendChild(left);
+            link.appendChild(badge);
+            box.appendChild(link);
+          });
         }
       };
       window.CQ = CQ;

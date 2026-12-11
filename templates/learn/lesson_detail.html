@@ -4,190 +4,198 @@
 {% block title %}{{ lesson.title }} — {{ course.title }} — CodeQuest LMS{% endblock %}
 
 {% block content %}
-<section class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-5">
-  <!-- Clean Top Module Header -->
-  <div class="stitch-card px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+<section class="max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-5">
+  <!-- Clean Top Module Command Header -->
+  <div class="cq-panel px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-2.5 min-w-0">
-      <a href="{% url 'course_detail' course.slug %}" class="px-3 py-1.5 rounded-full bg-surface-low hover:bg-primary-soft text-xs font-bold text-ink inline-flex items-center gap-1 shrink-0">
+      <a href="{% url 'course_detail' course.slug %}" class="px-3 py-1.5 rounded-lg bg-surface-low hover:bg-primary-soft text-xs font-bold text-ink inline-flex items-center gap-1 shrink-0 transition-colors">
         <span class="material-symbols-outlined text-[16px]">arrow_back</span> {{ course.language.name }}
       </a>
-      <h1 class="text-sm sm:text-lg font-extrabold text-ink truncate">Module {{ lesson.order }}: {{ lesson.title }}</h1>
-      <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-secondary-soft text-secondary font-mono text-xs font-extrabold shrink-0">+{{ lesson.xp }} XP</span>
+      <h1 class="font-display text-sm sm:text-lg font-bold tracking-tight text-ink truncate">Module {{ lesson.order }}: {{ lesson.title }}</h1>
+      <span class="hidden sm:inline-block px-2.5 py-0.5 rounded-full bg-secondary-soft text-secondary font-mono text-xs font-bold tabular-nums shrink-0">+{{ lesson.xp }} XP</span>
     </div>
 
     <div class="flex items-center gap-2">
-      <select aria-label="Jump to module" onchange="if(this.value) window.location.href=this.value" class="px-3 py-1.5 rounded-full bg-surface-low border border-stroke text-xs font-bold text-ink max-w-[180px]">
+      <select aria-label="Jump to module" onchange="if(this.value) window.location.href=this.value" class="px-3 py-1.5 rounded-lg bg-surface-low border border-stroke text-xs font-bold text-ink max-w-[190px]">
         {% for l in all_lessons %}
         <option value="{% url 'lesson_detail' course.slug l.slug %}" {% if l.id == lesson.id %}selected{% endif %}>#{{ l.order }} {{ l.title }}</option>
         {% endfor %}
       </select>
       {% if prev_lesson %}
-      <a href="{% url 'lesson_detail' course.slug prev_lesson.slug %}" class="btn-stitch-secondary px-3 py-1.5 rounded-full text-xs font-bold">Prev</a>
+      <a href="{% url 'lesson_detail' course.slug prev_lesson.slug %}" class="btn-cq-secondary px-3 py-1.5 rounded-lg text-xs font-bold">Prev</a>
       {% endif %}
       {% if next_lesson %}
-      <a href="{% url 'lesson_detail' course.slug next_lesson.slug %}" class="btn-stitch-primary px-3.5 py-1.5 rounded-full text-xs font-extrabold">Next</a>
+      <a href="{% url 'lesson_detail' course.slug next_lesson.slug %}" class="btn-cq-primary px-3.5 py-1.5 rounded-lg text-xs font-extrabold">Next</a>
       {% endif %}
     </div>
   </div>
 
   {% if is_locked_for_guest %}
-  <!-- Clean Login Gate for Module 2+ (Overview & Module 1 remain 100% open!) -->
-  <div class="stitch-card p-8 md:p-12 text-center max-w-2xl mx-auto space-y-5">
+  <div class="cq-panel p-8 md:p-12 text-center max-w-2xl mx-auto space-y-5">
     <div class="w-14 h-14 rounded-2xl bg-primary-soft text-primary flex items-center justify-center mx-auto">
       <span class="material-symbols-outlined text-[30px]">lock_open</span>
     </div>
-    <h2 class="text-2xl font-extrabold text-ink">Sign in to continue Module {{ lesson.order }}</h2>
+    <h2 class="font-display text-2xl font-bold text-ink">Sign in to unlock Module {{ lesson.order }}</h2>
     <p class="text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
-      You can explore every syllabus and Module 1 freely. Create a free account or sign in to unlock all {{ all_lessons|length }} modules in <strong>{{ course.title }}</strong>, save your XP, and earn verified credentials.
+      Explore every syllabus and Module 1 freely. Sign in to unlock all {{ all_lessons|length }} modules in <strong>{{ course.title }}</strong>, save snippets, earn XP, and mint verified 300-DPI diplomas.
     </p>
     <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-      <a href="{% url 'login_view' %}?next={{ request.path }}" class="btn-stitch-primary px-7 py-3 rounded-full text-sm font-extrabold">Sign In to Continue</a>
-      <a href="{% url 'signup_view' %}?next={{ request.path }}" class="btn-stitch-secondary px-6 py-3 rounded-full text-sm font-bold">Create Free Account</a>
+      <a href="{% url 'login_view' %}?next={{ request.path }}" class="btn-cq-primary px-7 py-3 rounded-xl text-sm font-extrabold">Sign In to Continue</a>
+      <a href="{% url 'signup_view' %}?next={{ request.path }}" class="btn-cq-secondary px-6 py-3 rounded-xl text-sm font-bold">Create Free Account</a>
     </div>
   </div>
   {% else %}
 
   <!-- MOBILE 3-TAB SEGMENTED SWITCHER (< 1024px) -->
-  <div class="lg:hidden grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-surface-low border-2 border-stroke" role="tablist" aria-label="Lesson workspace tabs">
-    <button type="button" data-mob-tab="notes" class="mob-tab py-2.5 rounded-xl text-xs font-extrabold bg-surface-card text-primary shadow-sm min-h-[44px]">Concept &amp; Tips</button>
-    <button type="button" data-mob-tab="code" class="mob-tab py-2.5 rounded-xl text-xs font-bold text-ink-muted min-h-[44px]">Code IDE</button>
-    <button type="button" data-mob-tab="judge" class="mob-tab py-2.5 rounded-xl text-xs font-bold text-ink-muted min-h-[44px]">Tests &amp; Coach</button>
+  <div class="lg:hidden grid grid-cols-3 gap-1.5 p-1.5 rounded-xl bg-surface-low border border-stroke" role="tablist" aria-label="Lesson workspace tabs">
+    <button type="button" data-mob-tab="notes" class="mob-tab py-2.5 rounded-lg text-xs font-extrabold bg-surface-card text-primary shadow-sm min-h-[44px]">Video &amp; Notes</button>
+    <button type="button" data-mob-tab="code" class="mob-tab py-2.5 rounded-lg text-xs font-bold text-ink-muted min-h-[44px]">Code IDE</button>
+    <button type="button" data-mob-tab="judge" class="mob-tab py-2.5 rounded-lg text-xs font-bold text-ink-muted min-h-[44px]">Tests &amp; Coach</button>
   </div>
 
-  <!-- 12-COLUMN SPLIT WORKSPACE (Left 5: Bilingual Concept + Tips | Right 7: WASM/Cloud IDE + 3-Check Judge + Socratic Coach) -->
+  <!-- 12-COLUMN SPLIT WORKSPACE -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- Left 5 Cols: Deep Bilingual Concept + Memory Hook + Mission Task -->
+    <!-- Left 5 Cols: Per-Module Short Concept Video (TOP!) + Bilingual Guide + Mission + Tips -->
     <div id="pane-notes" class="lg:col-span-5 space-y-5">
+      <!-- Dedicated Per-Module Concept Video Card (Prominent, Above Mission Objective!) -->
+      <div class="cq-panel overflow-hidden">
+        <div class="px-4 py-2.5 bg-surface-low border-b border-stroke flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-ink">
+            <span class="material-symbols-outlined text-[18px] text-primary">smart_display</span>
+            <span>Module {{ lesson.order }} Concept Briefing</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-primary-soft text-primary font-mono text-[10px] font-bold">HD 720p &bull; Narrated</span>
+        </div>
+        <div class="aspect-video bg-[#06080D]">
+          <video controls preload="metadata" playsinline class="w-full h-full object-cover">
+            <source src="{{ lesson.video_url|default:course.video_url|default:'/static/videos/02_python_loops_rover.mp4' }}" type="video/mp4" />
+            Your browser does not support HTML5 video playback.
+          </video>
+        </div>
+      </div>
+
       <!-- Deep Concept Card with 1-Click EN / বাংলা Toggle -->
-      <div class="stitch-card p-6 space-y-5">
+      <div class="cq-panel p-6 space-y-5">
         <div class="flex items-center justify-between gap-2 pb-3 border-b border-stroke">
           <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-primary">10–15 Min Active Module</span>
-            <h2 class="text-lg font-extrabold text-ink mt-0.5">{{ lesson.title }}</h2>
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">{{ lesson.est_minutes|default:12 }} Min Active Module</span>
+            <h2 class="font-display text-lg font-bold text-ink mt-0.5">{{ lesson.title }}</h2>
           </div>
-          <!-- EN / বাংলা Bilingual Concept Switcher -->
           <div class="inline-flex items-center p-1 rounded-full bg-surface-low border border-stroke shrink-0" role="group" aria-label="Concept language toggle">
-            <button type="button" id="lang-btn-en" class="px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white transition-colors">EN</button>
+            <button type="button" id="lang-btn-en" class="px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white dark:text-[#06111E] transition-colors">EN</button>
             <button type="button" id="lang-btn-bn" class="px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink font-bn transition-colors">বাংলা</button>
           </div>
         </div>
 
         <textarea id="raw-lesson-body" class="hidden">{{ lesson.body_md }}</textarea>
-        <div id="lesson-body-rendered" class="text-sm text-ink-muted leading-relaxed space-y-3 whitespace-pre-line"></div>
+        <textarea id="raw-lesson-task" class="hidden">{{ lesson.task_prompt }}</textarea>
+        <textarea id="raw-lesson-tips" class="hidden">{{ lesson.tips_tricks }}</textarea>
+        <textarea id="raw-lesson-hints" class="hidden">{{ hints_json_str }}</textarea>
+        <textarea id="raw-lesson-tests" class="hidden">{{ tests_json_str }}</textarea>
 
-        <!-- Hands-On Mission Task -->
-        <div class="p-4 rounded-2xl bg-primary-soft/60 border-2 border-primary-bright/40 space-y-1.5">
-          <p class="text-xs font-extrabold uppercase tracking-wider text-primary-deep flex items-center gap-1.5">
+        <div id="lesson-body-rendered" class="text-sm text-ink-muted leading-relaxed space-y-3 max-w-[65ch]"></div>
+
+        <!-- Formatted Hands-On Mission Task (ZERO Raw Backticks!) -->
+        <div class="p-4 rounded-xl bg-primary-soft/60 border border-primary/35 space-y-1.5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[16px]">flag</span>
             <span>Mission Objective</span>
           </p>
-          <p class="text-sm font-bold text-ink leading-relaxed">{{ lesson.task_prompt }}</p>
+          <div id="lesson-task-rendered" class="text-sm font-semibold text-ink leading-relaxed"></div>
         </div>
 
-        <!-- Amber Tips & Tricks / Memory Hook Box -->
+        <!-- Formatted Amber Tips & Tricks / Memory Hook Box (ZERO Raw Backticks!) -->
         {% if lesson.tips_tricks %}
-        <div class="p-4 rounded-2xl bg-secondary-soft border-2 border-secondary-bright/50 space-y-1.5">
+        <div class="p-4 rounded-xl bg-secondary-soft border border-secondary-bright/35 space-y-1.5">
           <p class="text-xs font-extrabold text-secondary flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[16px]">lightbulb</span>
             <span>Tips &amp; Tricks &mdash; Memory Hook</span>
           </p>
-          <p class="text-xs sm:text-sm text-ink leading-relaxed">{{ lesson.tips_tricks }}</p>
+          <div id="lesson-tips-rendered" class="text-xs sm:text-sm text-ink leading-relaxed"></div>
         </div>
         {% endif %}
 
         <!-- Progressive Hints + Linked 2D/3D Game -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stroke">
-          <button type="button" id="lesson-hint-btn" class="px-3.5 py-2 rounded-full bg-surface-low border border-stroke text-xs font-extrabold text-tertiary hover:border-tertiary inline-flex items-center gap-1.5">
+          <button type="button" id="lesson-hint-btn" class="px-3.5 py-2 rounded-lg bg-surface-low border border-stroke text-xs font-extrabold text-primary hover:border-primary inline-flex items-center gap-1.5 transition-colors">
             <span class="material-symbols-outlined text-[16px]">psychology</span>
             <span id="lesson-hint-label">Progressive Hint (1/3)</span>
           </button>
           {% if linked_game %}
-          <a href="{% url 'game_play' linked_game.slug %}" class="px-3.5 py-2 rounded-full bg-primary-soft text-primary-deep text-xs font-extrabold hover:underline inline-flex items-center gap-1.5">
+          <a href="{% url 'game_play' linked_game.slug %}" class="px-3.5 py-2 rounded-lg bg-primary-soft text-primary text-xs font-extrabold hover:underline inline-flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[16px]">stadia_controller</span>
             <span>Play {{ linked_game.title }}</span>
           </a>
           {% endif %}
         </div>
-        <div id="lesson-hint-box" class="hidden p-3.5 rounded-xl bg-tertiary-soft border border-tertiary/30 text-xs font-medium text-ink leading-relaxed"></div>
+        <div id="lesson-hint-box" class="hidden p-3.5 rounded-xl bg-surface-low border border-primary/30 text-xs font-medium text-ink leading-relaxed"></div>
       </div>
-
-      <!-- Collapsible Track Video Explainer -->
-      <details class="stitch-card overflow-hidden group">
-        <summary class="px-5 py-3.5 bg-surface-low cursor-pointer flex items-center justify-between text-xs font-extrabold text-ink select-none">
-          <span class="inline-flex items-center gap-2">
-            <span class="material-symbols-outlined text-[18px] text-primary">smart_display</span>
-            <span>Watch Track Concept Video ({{ course.video_duration_label|default:"0:32" }})</span>
-          </span>
-          <span class="material-symbols-outlined text-[18px] text-ink-subtle group-open:rotate-180 transition-transform">expand_more</span>
-        </summary>
-        <div class="aspect-video bg-[#0b1424]">
-          <video controls preload="metadata" poster="{{ course.video_poster|default:'/static/img/videos/02_python_loops_rover.jpg' }}" class="w-full h-full object-cover">
-            <source src="{{ course.video_url|default:'/static/videos/02_python_loops_rover.mp4' }}" type="video/mp4" />
-          </video>
-        </div>
-      </details>
     </div>
 
     <!-- Right 7 Cols: Interactive WASM/Cloud IDE + Quick Syntax Bar + 3-Check Judge + Socratic Coach -->
     <div id="pane-code" class="lg:col-span-7 space-y-5 hidden lg:block">
-      <div class="stitch-card overflow-hidden">
+      <div class="cq-panel overflow-hidden">
         <div class="px-4 sm:px-5 py-3 bg-surface-low border-b border-stroke flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-2.5 h-2.5 rounded-full bg-primary-bright shrink-0"></span>
-            <span class="font-mono text-xs font-extrabold text-ink truncate">{{ course.language.name }}</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-signal-pass shrink-0"></span>
+            <span class="font-mono text-xs font-bold text-ink truncate">{{ course.language.name }}</span>
             <span id="lesson-engine-badge" class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary font-mono text-[11px] font-bold">Ready</span>
           </div>
           <div class="flex items-center gap-2">
-            <button type="button" id="lesson-reset-btn" class="px-3 py-1.5 rounded-full bg-surface-card border border-stroke text-xs font-bold text-ink-muted hover:text-ink">Reset</button>
-            <button type="button" id="lesson-run-btn" class="btn-stitch-primary px-5 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5">
+            {% if user.is_authenticated %}
+            <button type="button" id="lesson-save-snip-btn" class="px-3 py-1.5 rounded-lg bg-surface-card border border-stroke text-xs font-bold text-ink-muted hover:text-primary hover:border-primary inline-flex items-center gap-1 transition-colors" title="Save code to your User Panel Snippets">
+              <span class="material-symbols-outlined text-[15px]">bookmark_add</span>
+              <span class="hidden sm:inline">Save</span>
+            </button>
+            {% endif %}
+            <button type="button" id="lesson-reset-btn" class="px-3 py-1.5 rounded-lg bg-surface-card border border-stroke text-xs font-bold text-ink-muted hover:text-ink transition-colors">Reset</button>
+            <button type="button" id="lesson-run-btn" class="btn-cq-primary px-5 py-1.5 rounded-lg text-xs font-extrabold inline-flex items-center gap-1.5">
               <span class="material-symbols-outlined text-[16px]">play_arrow</span>
               <span>Run &amp; Verify</span>
             </button>
           </div>
         </div>
 
-        <!-- Quick Syntax Snippet Insert Bar -->
         <div id="quick-syntax-bar" class="px-4 py-2 bg-surface-card border-b border-stroke flex items-center gap-2 overflow-x-auto">
           <span class="text-[11px] font-bold text-ink-subtle shrink-0">Insert:</span>
         </div>
 
-        <div class="bg-[#0b1220] p-4">
+        <div class="bg-[#06080D] p-4">
           <label for="lesson-code-editor" class="sr-only">Lesson code editor</label>
-          <textarea id="lesson-code-editor" rows="13" spellcheck="false" class="w-full bg-transparent text-[#f8fafc] font-mono text-sm leading-relaxed focus:outline-none resize-y">{{ lesson.starter_code }}</textarea>
+          <textarea id="lesson-code-editor" rows="14" spellcheck="false" class="w-full bg-transparent text-[#F1F5F9] font-mono text-sm leading-relaxed focus:outline-none resize-y">{{ lesson.starter_code }}</textarea>
         </div>
 
-        <div class="px-5 py-4 bg-[#070b14] border-t border-slate-800 space-y-2.5">
+        <div class="px-5 py-4 bg-[#090C12] border-t border-[#232C3F] space-y-2.5">
           <div class="flex items-center justify-between text-xs font-mono">
             <span class="text-slate-400">CONSOLE OUTPUT</span>
-            <span id="lesson-status-pill" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">Ready</span>
+            <span id="lesson-status-pill" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold tabular-nums">Ready</span>
           </div>
-          <pre id="lesson-output" class="font-mono text-xs text-[#6ffbbe] whitespace-pre-wrap min-h-[76px]">Write your solution above and click "Run &amp; Verify" (or press Ctrl+Enter).</pre>
+          <pre id="lesson-output" class="font-mono text-xs text-[#34D399] whitespace-pre-wrap min-h-[76px]">Write your solution above and click "Run &amp; Verify" (or press Ctrl+Enter).</pre>
         </div>
       </div>
 
       {% if course.language.slug in "html,css" %}
-      <div class="stitch-card overflow-hidden">
+      <div class="cq-panel overflow-hidden">
         <div class="px-5 py-2.5 bg-surface-low border-b border-stroke text-xs font-extrabold text-ink">Live HTML5 / CSS3 Preview</div>
         <iframe id="lesson-preview-frame" title="Live HTML Preview" sandbox="allow-scripts" class="w-full h-56 bg-white"></iframe>
       </div>
       {% endif %}
 
-      <!-- 3-Check Automated Judge & Socratic Debugging Coach -->
       <div id="pane-judge-inner" class="grid grid-cols-1 md:grid-cols-12 gap-5">
-        <div class="md:col-span-7 stitch-card p-5 space-y-3">
+        <div class="md:col-span-7 cq-panel p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-ink">Automated 3-Check Judge</h3>
-            <span id="judge-summary" class="font-mono text-xs font-bold text-ink-subtle">0 / 3 passed</span>
+            <h3 class="font-display text-sm font-bold text-ink">Automated 3-Check Judge</h3>
+            <span id="judge-summary" class="font-mono text-xs font-bold text-ink-subtle tabular-nums">0 / 3 passed</span>
           </div>
           <ul id="judge-checklist" class="space-y-2 text-xs font-semibold text-ink-muted"></ul>
         </div>
 
-        <div class="md:col-span-5 stitch-card p-5 space-y-2.5 border-tertiary/40">
-          <div class="flex items-center gap-2 text-tertiary">
+        <div class="md:col-span-5 cq-panel p-5 space-y-2.5">
+          <div class="flex items-center gap-2 text-primary">
             <span class="material-symbols-outlined text-[18px]">psychology_alt</span>
-            <h3 class="text-sm font-extrabold text-ink">Socratic Debug Coach</h3>
+            <h3 class="font-display text-sm font-bold text-ink">Socratic Debug Coach</h3>
           </div>
-          <p id="socratic-en" class="text-xs text-ink-muted leading-relaxed">Run your code to get real-time logic diagnostics — never spoilers, always clear reasoning.</p>
+          <p id="socratic-en" class="text-xs text-ink-muted leading-relaxed">Run your code for real-time logic diagnostics — zero spoilers, clear engineering reasoning.</p>
           <p id="socratic-bn" class="text-xs text-primary font-bn leading-relaxed"></p>
         </div>
       </div>
@@ -201,48 +209,64 @@
 <script src="{% static 'js/engines/wasm_runtime.js' %}"></script>
 <script>
 (function () {
-  // 1. Bilingual Concept Renderer (splits on <!-- BN_GUIDE -->)
+  function escapeHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function formatCleanMarkdown(md) {
+    let safe = escapeHtml(md);
+    safe = safe.replace(/```[\w]*\n([\s\S]*?)```/g, '<pre class="p-3.5 rounded-xl bg-[#06080D] border border-[#232C3F] text-[#34D399] font-mono text-xs overflow-x-auto my-2">$1</pre>');
+    safe = safe.replace(/^###\s+(.+)$/gm, '<h3 class="font-display text-sm font-bold text-ink pt-1.5">$1</h3>');
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-extrabold text-ink">$1</strong>');
+    safe = safe.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded-md bg-surface-low border border-stroke font-mono text-xs text-primary font-bold">$1</code>');
+    safe = safe.replace(/\n/g, "<br/>");
+    return safe;
+  }
+
+  // Render Bilingual Notes, Mission Task & Tips cleanly (ZERO raw backticks!)
   const rawEl = document.getElementById("raw-lesson-body");
   const renderEl = document.getElementById("lesson-body-rendered");
+  const taskEl = document.getElementById("lesson-task-rendered");
+  const tipsEl = document.getElementById("lesson-tips-rendered");
   const btnEn = document.getElementById("lang-btn-en");
   const btnBn = document.getElementById("lang-btn-bn");
+
+  if (taskEl) taskEl.innerHTML = formatCleanMarkdown(document.getElementById("raw-lesson-task")?.value || "");
+  if (tipsEl) tipsEl.innerHTML = formatCleanMarkdown(document.getElementById("raw-lesson-tips")?.value || "");
+
   const rawBody = rawEl ? rawEl.value : "";
   const parts = rawBody.split("<!-- BN_GUIDE -->");
   const enText = (parts[0] || rawBody).trim();
   const bnText = (parts[1] || "এই মডিউলের মূল কনসেপ্ট বুঝতে উপরের ইংরেজি কোড উদাহরণটি দেখে নিজে রান করে পরীক্ষা করো।").trim();
-
-  function formatCleanMarkdown(md) {
-    let safe = (md || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    safe = safe.replace(/```[\w]*\n([\s\S]*?)```/g, '<pre class="p-3.5 rounded-xl bg-[#0b1220] text-[#6ffbbe] font-mono text-xs overflow-x-auto my-2">$1</pre>');
-    safe = safe.replace(/^###\s+(.+)$/gm, '<h3 class="text-sm font-extrabold text-ink pt-1">$1</h3>');
-    safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-extrabold text-ink">$1</strong>');
-    safe = safe.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-surface-low border border-stroke font-mono text-xs text-primary font-bold">$1</code>');
-    return safe;
-  }
 
   function renderNotes(lang) {
     if (!renderEl) return;
     renderEl.innerHTML = formatCleanMarkdown(lang === "bn" ? bnText : enText);
     renderEl.classList.toggle("font-bn", lang === "bn");
     if (btnEn && btnBn) {
-      btnEn.className = lang === "en" ? "px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white transition-colors" : "px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink transition-colors";
-      btnBn.className = lang === "bn" ? "px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white font-bn transition-colors" : "px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink font-bn transition-colors";
+      btnEn.className = lang === "en" ? "px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white dark:text-[#06111E] transition-colors" : "px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink transition-colors";
+      btnBn.className = lang === "bn" ? "px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white dark:text-[#06111E] font-bn transition-colors" : "px-3 py-1 rounded-full text-xs font-bold text-ink-muted hover:text-ink font-bn transition-colors";
     }
   }
   renderNotes("en");
   if (btnEn) btnEn.addEventListener("click", () => renderNotes("en"));
   if (btnBn) btnBn.addEventListener("click", () => renderNotes("bn"));
 
-  // 2. Mobile 3-Tab Switcher
+  // Safe JSON parse from hidden textareas (no raw |safe script injection!)
+  let hints = [];
+  let tests = [];
+  try { hints = JSON.parse(document.getElementById("raw-lesson-hints")?.value || "[]"); } catch (_) {}
+  try { tests = JSON.parse(document.getElementById("raw-lesson-tests")?.value || "[]"); } catch (_) {}
+
+  // Mobile 3-Tab Switcher
   const paneNotes = document.getElementById("pane-notes");
   const paneCode = document.getElementById("pane-code");
   document.querySelectorAll(".mob-tab").forEach(btn => {
     btn.addEventListener("click", () => {
       const tab = btn.getAttribute("data-mob-tab");
       document.querySelectorAll(".mob-tab").forEach(b => {
-        b.className = "mob-tab py-2.5 rounded-xl text-xs font-bold text-ink-muted min-h-[44px]";
+        b.className = "mob-tab py-2.5 rounded-lg text-xs font-bold text-ink-muted min-h-[44px]";
       });
-      btn.className = "mob-tab py-2.5 rounded-xl text-xs font-extrabold bg-surface-card text-primary shadow-sm min-h-[44px]";
+      btn.className = "mob-tab py-2.5 rounded-lg text-xs font-extrabold bg-surface-card text-primary shadow-sm min-h-[44px]";
       if (tab === "notes") {
         paneNotes.classList.remove("hidden");
         paneCode.classList.add("hidden");
@@ -257,7 +281,7 @@
     });
   });
 
-  // 3. Quick Syntax Snippet Insert Bar
+  // Quick Syntax Snippet Insert Bar + Tab = 4 spaces
   const langSlug = "{{ course.language.slug|escapejs }}";
   const SNIPPETS = {
     python: ["for i in range(5):", "if x > 0:", "def solve(n):", "print(f\"{val}\")"],
@@ -274,11 +298,21 @@
   };
   const ed = document.getElementById("lesson-code-editor");
   const bar = document.getElementById("quick-syntax-bar");
+  if (ed) {
+    ed.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const s = ed.selectionStart;
+        ed.value = ed.value.slice(0, s) + "    " + ed.value.slice(ed.selectionEnd);
+        ed.selectionStart = ed.selectionEnd = s + 4;
+      }
+    });
+  }
   if (bar && ed) {
     (SNIPPETS[langSlug] || SNIPPETS.python).forEach(snip => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "px-2.5 py-1 rounded-full bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary shrink-0";
+      b.className = "px-2.5 py-1 rounded-lg bg-surface-low border border-stroke font-mono text-[11px] font-bold text-ink hover:border-primary shrink-0 transition-colors";
       b.textContent = snip;
       b.addEventListener("click", () => {
         const s = ed.selectionStart || ed.value.length;
@@ -289,9 +323,7 @@
     });
   }
 
-  // 4. Progressive 3-Level Hint Ladder
-  const hints = {{ hints_json_str|safe }};
-  const tests = {{ tests_json_str|safe }};
+  // Progressive 3-Level Hint Ladder (strips duplicate "Hint N:" prefix + formats inline code!)
   let hintIdx = 0;
   const hintBtn = document.getElementById("lesson-hint-btn");
   const hintLabel = document.getElementById("lesson-hint-label");
@@ -299,14 +331,19 @@
   if (hintBtn && hintBox) {
     hintBtn.addEventListener("click", () => {
       hintBox.classList.remove("hidden");
-      const list = Array.isArray(hints) && hints.length ? hints : ["Break the problem into input, logic, and output.", "Check indentation, quotes, and variable names.", "Review the code walkthrough in the Concept panel."];
-      hintBox.textContent = "Hint " + (hintIdx + 1) + "/" + list.length + ": " + list[hintIdx % list.length];
+      const list = Array.isArray(hints) && hints.length ? hints : [
+        "Break the problem into input, logic, and output.",
+        "Check indentation, quotes, and variable names.",
+        "Review the code walkthrough in the Concept panel."
+      ];
+      const rawHint = String(list[hintIdx % list.length] || "").replace(/^Hint\s*\d+\s*:\s*/i, "");
+      hintBox.innerHTML = `<strong class="text-primary font-mono">Hint ${hintIdx + 1}/${list.length}:</strong> ${formatCleanMarkdown(rawHint)}`;
       hintIdx = (hintIdx + 1) % list.length;
       if (hintLabel) hintLabel.textContent = "Next Hint (" + (hintIdx + 1) + "/" + list.length + ")";
     });
   }
 
-  // 5. Render Initial 3-Check Judge List
+  // Render 3-Check Judge List safely (XSS-escaped)
   const judgeList = document.getElementById("judge-checklist");
   const judgeSummary = document.getElementById("judge-summary");
   function renderChecks(results) {
@@ -319,14 +356,34 @@
     let passCount = 0;
     judgeList.innerHTML = rows.map(r => {
       if (r.passed) passCount++;
-      const badge = r.passed === true ? '<span class="text-primary font-extrabold">✓</span>' : (r.passed === false ? '<span class="text-rose-500 font-extrabold">✕</span>' : '<span class="text-ink-subtle">○</span>');
-      return '<li class="p-2.5 rounded-xl bg-surface-low border border-stroke flex items-center gap-2">' + badge + '<span class="text-ink">' + r.desc + '</span></li>';
+      const badge = r.passed === true ? '<span class="text-signal-pass font-extrabold">✓</span>' : (r.passed === false ? '<span class="text-signal-fail font-extrabold">✕</span>' : '<span class="text-ink-subtle">○</span>');
+      return '<li class="p-2.5 rounded-lg bg-surface-low border border-stroke flex items-center gap-2">' + badge + '<span class="text-ink">' + escapeHtml(r.desc) + '</span></li>';
     }).join("");
     if (judgeSummary) judgeSummary.textContent = passCount + " / " + rows.length + " passed";
   }
   renderChecks(null);
 
-  // 6. Execute via Browser-Native WASM (Python/JS/HTML/CSS/SQL) or Real Cloud Compilers (C/C++/Rust/Java/PHP/Bash)
+  // Save Snippet to User Panel
+  const saveSnipBtn = document.getElementById("lesson-save-snip-btn");
+  if (saveSnipBtn && ed) {
+    saveSnipBtn.addEventListener("click", () => {
+      fetch("/api/snippets/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
+        body: JSON.stringify({
+          title: "{{ lesson.title|escapejs }} (" + langSlug + ")",
+          language: langSlug,
+          code: ed.value,
+          lesson_id: {{ lesson.id }}
+        })
+      }).then(r => r.json()).then(d => {
+        if (d.ok) window.CQ.toast("Snippet Saved!", "View or fork it anytime inside User Panel -> Snippets.", "bookmark_added");
+        else window.CQ.toast("Could not save", d.error || "Sign in required.", "error");
+      }).catch(() => {});
+    });
+  }
+
+  // Execute via Browser-Native WASM or Real Cloud Compilers
   const out = document.getElementById("lesson-output");
   const pill = document.getElementById("lesson-status-pill");
   const engBadge = document.getElementById("lesson-engine-badge");
@@ -389,7 +446,6 @@
         : "px-2.5 py-0.5 rounded-full bg-rose-900/70 text-rose-300 font-bold";
     }
 
-    // Fetch Socratic Debug Coach hint if needed or show success
     fetch("/api/socratic-hint/", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
@@ -399,18 +455,17 @@
       if (socBn && h.bn) socBn.textContent = h.bn;
     }).catch(() => {});
 
-    // Persist XP & Lesson Progress to Django DB
     fetch("{% url 'api_check_lesson' lesson.id %}", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRFToken": window.CQ.csrfToken() },
-      body: JSON.stringify({ code: ed.value, passed: allPassed })
+      body: JSON.stringify({ code: ed.value, stdout: res.stdout || "", passed: allPassed })
     }).then(r => r.json()).then(saveRes => {
       if (allPassed) {
         if (saveRes.requires_login_to_save) {
           window.CQ.toast("Module Verified!", "Sign in free to bank +" + {{ lesson.xp }} + " XP and unlock Module 2+.", "check_circle");
         } else {
           window.CQ.updateHeaderStats(saveRes.total_xp, saveRes.streak);
-          window.CQ.toast("Module Complete! +" + (saveRes.xp_awarded || {{ lesson.xp }}) + " XP", "All checks passed and progress saved.", "emoji_events");
+          window.CQ.toast("Module Complete! +" + (saveRes.xp_awarded || {{ lesson.xp }}) + " XP", "All checks passed and saved to Neon PostgreSQL.", "emoji_events");
         }
       }
     }).catch(() => {});
