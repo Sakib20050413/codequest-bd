@@ -41,7 +41,7 @@
   <!-- Uniform Stitch V2 Course Cards (Linked Flagship Game + XP + Progress Bar + 1 Emerald CTA) -->
   <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     {% for c in courses %}
-    <article class="course-item stitch-card stitch-card-hover p-6 flex flex-col justify-between gap-5"
+    <article class="course-item stitch-card stitch-card-hover cq-tilt-card p-6 flex flex-col justify-between gap-5" data-cq-reveal
              data-cat="{{ c.filter_cat }}"
              data-wasm="{% if c.is_wasm_core %}1{% else %}0{% endif %}"
              data-search="{{ c.title|lower }} {{ c.language.name|lower }} {{ c.linked_game_title|default:''|lower }} {{ c.description|lower }}">
@@ -53,7 +53,7 @@
             </div>
             <div class="min-w-0">
               <h2 class="text-base font-extrabold text-ink truncate">{{ c.language.name }}</h2>
-              <p class="text-xs font-semibold text-ink-subtle">{{ c.user_total }} Modules &bull; 10–15 min avg</p>
+              <p class="text-xs font-semibold text-ink-subtle">{{ c.user_total }} Modules &bull; HD AI Videos &bull; 10–15 min</p>
             </div>
           </div>
           <span class="px-2.5 py-1 rounded-full bg-secondary-soft text-secondary font-mono text-xs font-extrabold shrink-0">+{{ c.xp_reward }} XP</span>

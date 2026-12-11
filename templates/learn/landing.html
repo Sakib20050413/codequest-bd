@@ -207,36 +207,55 @@ rover.move_north()</textarea>
 </section>
 
 <!-- =========================================================================
-     ACT 4: 6 FLAGSHIP 2D & 3D INTERACTIVE GAME PORTALS
+     ACT 4: 6 FLAGSHIP 2D & 3D INTERACTIVE GAME PORTALS (Blender PBR Artwork + 3D Tilt)
      ========================================================================= -->
 <section class="max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20 space-y-8">
-  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4" data-cq-reveal>
     <div class="space-y-1.5">
       <span class="font-mono text-xs font-bold uppercase tracking-widest text-primary">03 // Sculpted Simulation Studios</span>
       <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">6 Curated Games &bull; {{ total_flagship_levels }} Real Code Puzzles</h2>
-      <p class="text-sm text-ink-muted max-w-2xl">Every single level requires real written logic — no pre-solved buttons, no childish block toys.</p>
+      <p class="text-sm text-ink-muted max-w-2xl">Every single level requires real written logic — Blender 5.3 PBR 3D worlds, zero pre-solved buttons, zero block toys.</p>
     </div>
     <a href="{% url 'games_hub' %}" class="text-xs font-extrabold text-primary hover:underline inline-flex items-center gap-1 shrink-0">
       Open Gaming Arena <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
     </a>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     {% for g in flagship_games %}
-    <article class="cq-panel cq-panel-hover p-6 flex flex-col justify-between gap-5">
-      <div class="space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <span class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold {% if '3D' in g.category %}bg-primary-soft text-primary{% elif 'Reflex' in g.category %}bg-secondary-soft text-secondary{% else %}bg-signal-pass/15 text-signal-pass{% endif %}">
-            {{ g.total_levels }} Levels
-          </span>
-          <span class="font-mono text-xs font-bold text-secondary tabular-nums">+{{ g.xp_per_win }} XP</span>
-        </div>
-        <h3 class="font-display text-xl font-bold text-ink">{{ g.title }}</h3>
-        <p class="text-sm text-ink-muted leading-relaxed">{{ g.tagline }}</p>
+    <article class="cq-panel cq-panel-hover cq-tilt-card overflow-hidden flex flex-col justify-between group" data-cq-reveal>
+      <div class="relative h-44 bg-[#06080D] overflow-hidden border-b border-stroke">
+        {% if g.engine_type == "rover_3d" %}
+          <img src="{% static 'img/games/rover_3d.jpg' %}" alt="{{ g.title }} 3D Blender PBR scene" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        {% elif g.engine_type == "drone_3d" %}
+          <img src="{% static 'img/games/drone_3d.jpg' %}" alt="{{ g.title }} 3D Blender PBR skyway" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        {% elif g.engine_type == "flexbox_2d" %}
+          <img src="{% static 'img/games/flexbox_2d.jpg' %}" alt="{{ g.title }} interactive layout arena" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        {% elif g.engine_type == "circuit_2d" %}
+          <img src="{% static 'img/games/circuit_2d.jpg' %}" alt="{{ g.title }} 2D radar defense arena" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        {% elif g.engine_type == "sql_detective" %}
+          <img src="{% static 'img/games/sql_detective.jpg' %}" alt="{{ g.title }} forensic SQL studio" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        {% else %}
+          <img src="{% static 'img/games/codetype.jpg' %}" alt="{{ g.title }} syntax velocity starship" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        {% endif %}
+        <div class="absolute inset-0 bg-gradient-to-t from-[#06080D]/80 via-transparent to-transparent"></div>
+        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#090C12]/85 backdrop-blur-md border border-white/10 font-mono text-[11px] font-bold text-[#F1F5F9]">
+          {{ g.total_levels }} Levels
+        </span>
+        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[#090C12]/85 backdrop-blur-md border border-[#FBBF24]/40 font-mono text-[11px] font-bold text-[#FBBF24] tabular-nums">
+          +{{ g.xp_per_win }} XP
+        </span>
       </div>
-      <div class="pt-4 border-t border-stroke flex items-center justify-between gap-2">
-        <span class="font-mono text-[11px] font-semibold text-ink-subtle truncate">{{ g.category }}</span>
-        <a href="{% url 'game_play' g.slug %}" class="btn-cq-primary px-4 py-2 rounded-lg text-xs font-extrabold shrink-0">Launch &rarr;</a>
+      <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+        <div class="space-y-2">
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">{{ g.category }}</span>
+          <h3 class="font-display text-xl font-bold text-ink">{{ g.title }}</h3>
+          <p class="text-sm text-ink-muted leading-relaxed">{{ g.tagline }}</p>
+        </div>
+        <div class="pt-4 border-t border-stroke flex items-center justify-between gap-2">
+          <span class="font-mono text-[11px] font-semibold text-ink-subtle truncate">{{ g.difficulty }}</span>
+          <a href="{% url 'game_play' g.slug %}" class="btn-cq-primary px-4 py-2 rounded-lg text-xs font-extrabold shrink-0">Launch &rarr;</a>
+        </div>
       </div>
     </article>
     {% endfor %}
@@ -244,27 +263,39 @@ rover.move_north()</textarea>
 </section>
 
 <!-- =========================================================================
-     ACT 5: 34-SECOND TOUR VIDEO + HONEST ENGINEERING COMPARISON
+     ACT 5: LIVE 50-MODULE AI CONCEPT VIDEO PREVIEWER + ACTIVE LEARNING METHOD
      ========================================================================= -->
 <section class="border-t border-stroke bg-surface-card py-16 md:py-20">
-  <div class="max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+  <div class="max-w-[1340px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-      <div class="lg:col-span-7">
-        <div class="rounded-2xl overflow-hidden border border-stroke bg-[#06080D] aspect-video">
-          <video controls preload="metadata" poster="{% static 'img/videos/01_platform_overview.jpg' %}" class="w-full h-full object-cover">
-            <source src="{% static 'videos/01_platform_overview.mp4' %}" type="video/mp4" />
-          </video>
+      <div class="lg:col-span-7 space-y-3" data-cq-reveal>
+        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Sample AI module concept videos">
+          <button type="button" data-vid-src="https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/01_py-variables-telemetry.mp4" data-vid-title="Module 01/50 • Python Telemetry &amp; Memory Refs" class="cq-vid-pill px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-primary text-white dark:text-[#06111E] transition-colors">01 Python</button>
+          <button type="button" data-vid-src="https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/09_js-let-const-templates.mp4" data-vid-title="Module 09/50 • JS Lexical Scope &amp; Templates" class="cq-vid-pill px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-surface-low border border-stroke text-ink-muted hover:text-ink transition-colors">09 JavaScript</button>
+          <button type="button" data-vid-src="https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/25_sql-select-projection.mp4" data-vid-title="Module 25/50 • SQL Relational Projection Engine" class="cq-vid-pill px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-surface-low border border-stroke text-ink-muted hover:text-ink transition-colors">25 SQL</button>
+          <button type="button" data-vid-src="https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/39_rust-immutability-ranges.mp4" data-vid-title="Module 39/50 • Rust Ownership &amp; Inclusive Ranges" class="cq-vid-pill px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-surface-low border border-stroke text-ink-muted hover:text-ink transition-colors">39 Rust 1.85</button>
+        </div>
+        <div class="rounded-2xl overflow-hidden border border-stroke bg-[#06080D] shadow-2xl">
+          <div class="px-4 py-2.5 bg-[#0B101B] border-b border-[#232C3F] flex items-center justify-between text-xs font-mono">
+            <span id="landing-vid-label" class="text-[#F1F5F9] font-bold truncate">Module 01/50 &bull; Python Telemetry &amp; Memory Refs</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#38BDF8] text-[10px] font-bold shrink-0">50/50 HD AI Studio</span>
+          </div>
+          <div class="aspect-video bg-[#06080D]">
+            <video id="landing-ai-video" controls preload="metadata" playsinline class="w-full h-full object-cover">
+              <source src="https://github.com/Sakib20050413/codequest-bd/releases/download/v2-module-videos/01_py-variables-telemetry.mp4" type="video/mp4" />
+            </video>
+          </div>
         </div>
       </div>
-      <div class="lg:col-span-5 space-y-5">
+      <div class="lg:col-span-5 space-y-5" data-cq-reveal>
         <span class="font-mono text-xs font-bold uppercase tracking-widest text-primary">04 // 50-Module Active Method</span>
         <h2 class="font-display text-3xl font-bold tracking-tight text-ink">Concept Video &rarr; Bilingual Guide &rarr; Real Execution</h2>
         <div class="space-y-4">
           <div class="flex items-start gap-3.5">
             <span class="w-8 h-8 rounded-lg bg-primary-soft text-primary font-mono font-bold text-xs flex items-center justify-center shrink-0">01</span>
             <div>
-              <h3 class="text-sm font-extrabold text-ink">30-Second Visual Concept Video Per Module</h3>
-              <p class="text-xs text-ink-muted mt-0.5 leading-relaxed">Every single one of our 50 modules opens with its own narrated animated concept breakdown before you write code.</p>
+              <h3 class="text-sm font-extrabold text-ink">50 Unique Narrated Concept Videos (1 Per Module)</h3>
+              <p class="text-xs text-ink-muted mt-0.5 leading-relaxed">Every single one of our 50 modules opens with its own animated 720p mental-model breakdown before you write code.</p>
             </div>
           </div>
           <div class="flex items-start gap-3.5">
@@ -277,8 +308,8 @@ rover.move_north()</textarea>
           <div class="flex items-start gap-3.5">
             <span class="w-8 h-8 rounded-lg bg-signal-pass/15 text-signal-pass font-mono font-bold text-xs flex items-center justify-center shrink-0">03</span>
             <div>
-              <h3 class="text-sm font-extrabold text-ink">Multi-Level User Panel &amp; Scannable 300-DPI Diplomas</h3>
-              <p class="text-xs text-ink-muted mt-0.5 leading-relaxed">Track mastery radar, saved snippets, game trophies, GitHub portfolio markdown, and HMAC-signed ISO-18004 QR diplomas.</p>
+              <h3 class="text-sm font-extrabold text-ink">8-Tab Multi-Level User Panel &amp; Scannable 300-DPI Diplomas</h3>
+              <p class="text-xs text-ink-muted mt-0.5 leading-relaxed">Track 6-axis mastery radar, saved snippets, 36-level game trophies, GitHub portfolio export, and HMAC-signed ISO-18004 QR diplomas.</p>
             </div>
           </div>
         </div>
@@ -294,13 +325,30 @@ rover.move_north()</textarea>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-<script src="{% static 'js/engines/codequest_stage3d.js' %}?v=4"></script>
+<script src="{% static 'js/engines/codequest_stage3d.js' %}?v=5"></script>
 <script src="{% static 'js/engines/hero_rover_playable.js' %}"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   if (window.CodeQuestHeroRover && typeof window.CodeQuestHeroRover.init === "function") {
     window.CodeQuestHeroRover.init();
   }
+  const vidEl = document.getElementById("landing-ai-video");
+  const vidLbl = document.getElementById("landing-vid-label");
+  document.querySelectorAll(".cq-vid-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const src = btn.getAttribute("data-vid-src");
+      const title = btn.getAttribute("data-vid-title");
+      if (!vidEl || !src) return;
+      document.querySelectorAll(".cq-vid-pill").forEach((b) => {
+        b.className = "cq-vid-pill px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-surface-low border border-stroke text-ink-muted hover:text-ink transition-colors";
+      });
+      btn.className = "cq-vid-pill px-3 py-1.5 rounded-lg font-mono text-xs font-bold bg-primary text-white dark:text-[#06111E] transition-colors";
+      vidEl.src = src;
+      vidEl.load();
+      vidEl.play().catch(() => {});
+      if (vidLbl && title) vidLbl.textContent = title;
+    });
+  });
 });
 </script>
 {% endblock %}

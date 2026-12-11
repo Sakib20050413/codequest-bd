@@ -252,6 +252,41 @@
       box-shadow: var(--cq-shadow-hover);
     }
 
+    /* Site-Wide 3D Perspective Tilt + Radial Telemetry Cursor Spotlight */
+    .cq-tilt-card {
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .cq-tilt-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.14), transparent 62%);
+    }
+    html:not(.dark) .cq-tilt-card::after {
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(29, 78, 216, 0.10), transparent 62%);
+    }
+    .cq-tilt-card:hover::after {
+      opacity: 1;
+    }
+
+    /* Smooth Scroll-Depth Reveal (never hides content if JS/motion disabled) */
+    .cq-reveal-ready [data-cq-reveal] {
+      opacity: 0;
+      transform: translateY(22px) scale(0.985);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cq-reveal-ready [data-cq-reveal].is-revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -591,6 +626,45 @@
         if (inp) inp.addEventListener("input", () => CQ.renderSearch(inp.value));
         const modal = document.getElementById("cq-cmd-modal");
         if (modal) modal.addEventListener("click", (e) => { if (e.target === modal) CQ.closeSearch(); });
+
+        // Site-wide 3D Magnetic Perspective Tilt + Cursor Telemetry Spotlight (desktop pointer only)
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+        if (!reduced && finePointer) {
+          document.querySelectorAll(".cq-tilt-card").forEach((card) => {
+            card.addEventListener("pointermove", (ev) => {
+              const r = card.getBoundingClientRect();
+              const px = (ev.clientX - r.left) / Math.max(1, r.width);
+              const py = (ev.clientY - r.top) / Math.max(1, r.height);
+              card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+              card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+              const rx = (0.5 - py) * 7.5;
+              const ry = (px - 0.5) * 9.0;
+              card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+            }, { passive: true });
+            card.addEventListener("pointerleave", () => {
+              card.style.transform = "";
+            });
+          });
+        }
+
+        // Scroll-Depth Choreography (safe IntersectionObserver with immediate above-fold reveal)
+        const revealEls = document.querySelectorAll("[data-cq-reveal]");
+        if (!reduced && revealEls.length && "IntersectionObserver" in window) {
+          document.documentElement.classList.add("cq-reveal-ready");
+          const io = new IntersectionObserver((entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) {
+                en.target.classList.add("is-revealed");
+                io.unobserve(en.target);
+              }
+            });
+          }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+          revealEls.forEach((el, idx) => {
+            el.style.transitionDelay = Math.min((idx % 6) * 55, 280) + "ms";
+            io.observe(el);
+          });
+        }
       });
 
       document.addEventListener("keydown", (e) => {

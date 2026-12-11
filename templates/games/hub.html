@@ -33,8 +33,8 @@
   <!-- Clean 3x2 Stitch V2 Flagship Studio Grid -->
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     {% for g in games %}
-    <article class="stitch-card stitch-card-hover overflow-hidden flex flex-col justify-between">
-      <div class="relative h-44 bg-[#0b1424] overflow-hidden border-b border-stroke">
+    <article class="stitch-card stitch-card-hover cq-tilt-card overflow-hidden flex flex-col justify-between group" data-cq-reveal>
+      <div class="relative h-44 bg-[#06080D] overflow-hidden border-b border-stroke">
         {% if g.engine_type == "rover_3d" %}
           <img src="{% static 'img/games/rover_3d.jpg' %}" alt="Mars Rover 3D Pathfinder Blender PBR render" class="w-full h-full object-cover" />
         {% elif g.engine_type == "drone_3d" %}
@@ -48,10 +48,10 @@
         {% else %}
           <img src="{% static 'img/games/codetype.jpg' %}" alt="CodeType Velocity Arena starship thruster artwork" class="w-full h-full object-cover" />
         {% endif %}
-        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-surface-card/95 text-ink font-mono text-[11px] font-extrabold shadow-sm">
+        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#090C12]/85 backdrop-blur-md border border-white/10 text-[#F1F5F9] font-mono text-[11px] font-bold shadow-sm">
           {{ g.total_levels }} Levels
         </span>
-        <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-primary-bright text-white font-mono text-[11px] font-extrabold shadow-sm">
+        <span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-[#090C12]/85 backdrop-blur-md border border-[#FBBF24]/40 text-[#FBBF24] font-mono text-[11px] font-bold shadow-sm">
           +{{ g.xp_per_win }} XP
         </span>
       </div>

@@ -455,7 +455,7 @@
       hoveredBody = hits.length ? bodies.find((b) => b.mesh === hits[0].object) : null;
       renderer.domElement.style.cursor = hoveredBody ? "pointer" : "grab";
       if (hoveredBody && statusBar) {
-        statusBar.innerHTML = `<span class="font-mono font-bold text-[var(--accent-primary)]">${hoveredBody.item.name}</span> &middot; <span>${hoveredBody.item.engine}</span> &middot; <span class="underline">Click sphere to launch track &rarr;</span>`;
+        statusBar.innerHTML = `<span class="font-mono font-bold text-primary">${hoveredBody.item.name}</span> &middot; <span>${hoveredBody.item.engine}</span> &middot; <span class="underline text-ink">Click sphere to launch track &rarr;</span>`;
       }
 
       if (!REDUCED_MOTION) {
