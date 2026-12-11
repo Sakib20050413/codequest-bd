@@ -97,7 +97,7 @@
     scene.add(fillLight);
 
     const heroGroup = new THREE.Group();
-    heroGroup.position.set(IS_MOBILE ? 0 : 1.55, 0.1, 0);
+    heroGroup.position.set(IS_MOBILE ? 0 : 2.15, IS_MOBILE ? -0.3 : 0.12, -0.35);
     scene.add(heroGroup);
 
     // Precision orbital syntax ring + particle constellation
@@ -139,7 +139,7 @@
     heroGroup.add(coreHolder);
 
     const roverHolder = new THREE.Group();
-    roverHolder.position.set(-1.65, -0.95, 0.6);
+    roverHolder.position.set(-0.95, -1.05, 0.78);
     heroGroup.add(roverHolder);
 
     const loader = THREE.GLTFLoader ? new THREE.GLTFLoader() : null;
@@ -234,11 +234,11 @@
         dustField.rotation.y += dt * 0.03;
       }
 
-      // Smooth scroll camera glide
-      camera.position.x = pointer.x * 0.45;
-      camera.position.y = 0.9 - scrollProg * 1.35 - pointer.y * 0.28;
-      camera.position.z = (IS_MOBILE ? 6.8 : 5.4) - scrollProg * 1.1;
-      camera.lookAt(IS_MOBILE ? 0 : 1.25 - scrollProg * 0.6, -scrollProg * 0.4, 0);
+      // Smooth scroll camera glide (keeps 3D hero core cleanly framed in right column on desktop)
+      camera.position.x = pointer.x * 0.35;
+      camera.position.y = 0.85 - scrollProg * 1.25 - pointer.y * 0.25;
+      camera.position.z = (IS_MOBILE ? 7.2 : 5.8) - scrollProg * 1.05;
+      camera.lookAt(0, -scrollProg * 0.35, 0);
 
       renderer.render(scene, camera);
     }
@@ -307,7 +307,7 @@
     ctx.fill();
 
     ctx.fillStyle = dark || item.code === "JS" ? "#090C12" : "#FFFFFF";
-    ctx.font = "800 54px 'Space Grotesk', 'Plus Jakarta Sans', sans-serif";
+    ctx.font = (item.code.length >= 3 ? "800 40px " : "800 54px ") + "'Space Grotesk', 'Plus Jakarta Sans', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(item.code, 256, 128);
